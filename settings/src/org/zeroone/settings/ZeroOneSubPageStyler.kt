@@ -23,6 +23,8 @@ import android.widget.Toolbar
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.WindowCompat
 import androidx.core.view.children
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -88,6 +90,10 @@ object ZeroOneSubPageStyler {
             activity.findViewById<View>(android.R.id.content)?.let { content ->
                 content.background = TopBand(content, paint.field, content.background)
             }
+            // The theme cannot tell: the field may be bright in the dark theme
+            val window = activity.window
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
+                ColorUtils.calculateLuminance(paint.onField) < ColorUtils.calculateLuminance(paint.field)
         }
         if (toolbar != null) styleNavigationButton(activity, toolbar, paint, field)
     }
