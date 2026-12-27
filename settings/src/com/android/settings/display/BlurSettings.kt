@@ -22,27 +22,23 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Adb
 import androidx.compose.material.icons.rounded.AirplanemodeActive
-import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brightness6
-import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -52,7 +48,6 @@ import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -73,12 +68,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,16 +86,19 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import org.zeroone.customizations.compose.components.SettingSlider
-import org.zeroone.customizations.compose.components.SettingSwitch
-import org.zeroone.customizations.compose.components.SettingsCard
-import org.zeroone.customizations.compose.components.StatusChip
-import org.zeroone.customizations.compose.theme.ZeroOneTheme
+import org.zeroone.settings.ZeroOneFullPage
+import org.zeroone.settings.rememberWayBack
+import org.zeroone.support.expressive.Section
+import org.zeroone.support.expressive.ZeroOneBarButton
+import org.zeroone.support.expressive.ZeroOneExpressiveTheme
+import org.zeroone.support.expressive.ZeroOneFrame
+import org.zeroone.support.expressive.ZeroOnePage
+import org.zeroone.support.expressive.ZeroOneSliderRow
+import org.zeroone.support.expressive.ZeroOneSwitchRow
 
 /**
- * Window blur page styled in ZeroEngine/ZeroLauncher's Bento Expressive language,
- * with independent blur intensity & opacity controls for the Shade, Heads-up notifications,
- * and Volume panel plus a live 3-surface glass preview.
+ * How strongly the shade, pop-up notifications and the volume panel blur what is behind them, and
+ * how opaque they are, with a small phone that shows it.
  */
 class BlurSettings : Fragment() {
 
@@ -110,11 +106,14 @@ class BlurSettings : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
-    ): View = ComposeView(requireContext()).apply {
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent {
-            ZeroOneTheme {
-                BlurSettingsScreen()
+    ): View {
+        ZeroOneFullPage.claim(requireActivity())
+        return ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                ZeroOneExpressiveTheme {
+                    ZeroOneFrame(key = null) { BlurSettingsScreen() }
+                }
             }
         }
     }
@@ -128,7 +127,6 @@ class BlurSettings : Fragment() {
     private fun BlurSettingsScreen() {
         val context = LocalContext.current
         val cr = context.contentResolver
-        val nestedScrollInterop = rememberNestedScrollInteropConnection()
 
         fun readBlursEnabled() =
             Settings.Global.getInt(cr, Settings.Global.DISABLE_WINDOW_BLURS, 0) == 0
@@ -212,280 +210,207 @@ class BlurSettings : Fragment() {
                 volumeIntensity != DEFAULT_BLUR_INTENSITY ||
                 volumeOpacity != DEFAULT_OPACITY
 
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-        ) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(nestedScrollInterop)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp),
-            ) {
-                item {
-                    BlurIllustration(
-                        enabled = blursEnabled,
-                        shadeIntensityPct = shadeIntensity.toFloat(),
-                        shadeOpacityPct = shadeOpacity,
-                        headsUpFrosted = blursEnabled && headsUpBlur && headsUpIntensity > 0,
-                        headsUpOpacityPct = headsUpOpacity,
-                        headsUpCornerRadiusDp = headsUpCornerRadius,
-                        volumeFrosted = blursEnabled && volumeIntensity > 0,
-                        volumeOpacityPct = volumeOpacity,
+        fun reset() {
+            blursEnabled = true
+            Settings.Global.putInt(cr, Settings.Global.DISABLE_WINDOW_BLURS, 0)
+            headsUpBlur = true
+            Settings.System.putInt(cr, Settings.System.HEADS_UP_BLUR, 1)
+            shadeIntensity = DEFAULT_BLUR_INTENSITY
+            headsUpIntensity = DEFAULT_BLUR_INTENSITY
+            volumeIntensity = DEFAULT_BLUR_INTENSITY
+            listOf(
+                Settings.System.BLUR_INTENSITY,
+                Settings.System.HEADS_UP_BLUR_INTENSITY,
+                Settings.System.VOLUME_BLUR_INTENSITY,
+            ).forEach { Settings.System.putInt(cr, it, DEFAULT_BLUR_INTENSITY) }
+            shadeOpacity = DEFAULT_OPACITY
+            headsUpOpacity = DEFAULT_OPACITY
+            volumeOpacity = DEFAULT_OPACITY
+            listOf(
+                Settings.System.SHADE_BLUR_OPACITY,
+                Settings.System.HEADS_UP_BLUR_OPACITY,
+                Settings.System.VOLUME_BLUR_OPACITY,
+            ).forEach { Settings.System.putInt(cr, it, DEFAULT_OPACITY) }
+            headsUpCornerRadius = DEFAULT_CORNER_RADIUS_DP
+            Settings.System.putInt(cr, Settings.System.HEADS_UP_CORNER_RADIUS, DEFAULT_CORNER_RADIUS_DP)
+        }
+
+        val default = stringResource(R.string.zeroone_blur_opacity_default)
+        ZeroOnePage(
+            title = stringResource(R.string.window_blurs),
+            onBack = rememberWayBack(),
+            actions = {
+                if (blursEnabled && hasCustomValues) {
+                    ZeroOneBarButton(
+                        icon = Icons.Rounded.Refresh,
+                        contentDescription = stringResource(R.string.zeroone_blur_reset),
+                        onClick = ::reset,
                     )
                 }
-
-                // 1. Master Glass & Blur Card
-                item {
-                    SettingsCard(
-                        title = stringResource(R.string.zeroone_blur_controls_title),
+            },
+            hero = {
+                BlurIllustration(
+                    enabled = blursEnabled,
+                    shadeIntensityPct = shadeIntensity.toFloat(),
+                    shadeOpacityPct = shadeOpacity,
+                    headsUpFrosted = blursEnabled && headsUpBlur && headsUpIntensity > 0,
+                    headsUpOpacityPct = headsUpOpacity,
+                    headsUpCornerRadiusDp = headsUpCornerRadius,
+                    volumeFrosted = blursEnabled && volumeIntensity > 0,
+                    volumeOpacityPct = volumeOpacity,
+                )
+            },
+        ) {
+            item(key = "blur") {
+                Section(stringResource(R.string.zeroone_blur_controls_title)) {
+                    ZeroOneSwitchRow(
+                        title = stringResource(R.string.window_blurs),
+                        summary = if (blursEnabled) {
+                            stringResource(R.string.blur_settings_summary_on, shadeIntensity)
+                        } else {
+                            stringResource(R.string.blur_settings_summary_off)
+                        },
+                        checked = blursEnabled,
                         icon = Icons.Rounded.BlurOn,
-                        trailing = if (blursEnabled && hasCustomValues) {
-                            {
-                                StatusChip(
-                                    label = stringResource(R.string.zeroone_blur_reset),
-                                    icon = Icons.Rounded.Refresh,
-                                    onHero = false,
-                                    onClick = {
-                                        shadeIntensity = DEFAULT_BLUR_INTENSITY
-                                        shadeOpacity = DEFAULT_OPACITY
-                                        headsUpBlur = true
-                                        headsUpIntensity = DEFAULT_BLUR_INTENSITY
-                                        headsUpOpacity = DEFAULT_OPACITY
-                                        headsUpCornerRadius = DEFAULT_CORNER_RADIUS_DP
-                                        volumeIntensity = DEFAULT_BLUR_INTENSITY
-                                        volumeOpacity = DEFAULT_OPACITY
-                                        Settings.System.putInt(cr, Settings.System.BLUR_INTENSITY, DEFAULT_BLUR_INTENSITY)
-                                        Settings.System.putInt(cr, Settings.System.SHADE_BLUR_OPACITY, DEFAULT_OPACITY)
-                                        Settings.System.putInt(cr, Settings.System.HEADS_UP_BLUR, 1)
-                                        Settings.System.putInt(cr, Settings.System.HEADS_UP_BLUR_INTENSITY, DEFAULT_BLUR_INTENSITY)
-                                        Settings.System.putInt(cr, Settings.System.HEADS_UP_BLUR_OPACITY, DEFAULT_OPACITY)
-                                        Settings.System.putInt(cr, Settings.System.HEADS_UP_CORNER_RADIUS, DEFAULT_CORNER_RADIUS_DP)
-                                        Settings.System.putInt(cr, Settings.System.VOLUME_BLUR_INTENSITY, DEFAULT_BLUR_INTENSITY)
-                                        Settings.System.putInt(cr, Settings.System.VOLUME_BLUR_OPACITY, DEFAULT_OPACITY)
-                                    },
-                                )
-                            }
-                        } else null,
-                    ) {
-                        SettingSwitch(
-                            title = stringResource(R.string.window_blurs),
-                            subtitle = if (blursEnabled) {
-                                stringResource(R.string.blur_settings_summary_on, shadeIntensity)
-                            } else {
-                                stringResource(R.string.blur_settings_summary_off)
-                            },
-                            checked = blursEnabled,
-                            icon = Icons.Rounded.BlurOn,
-                            onCheckedChange = { newValue ->
-                                blursEnabled = newValue
-                                Settings.Global.putInt(
-                                    cr,
-                                    Settings.Global.DISABLE_WINDOW_BLURS,
-                                    if (newValue) 0 else 1,
-                                )
-                            },
-                        )
-                    }
+                        onCheckedChange = {
+                            blursEnabled = it
+                            Settings.Global.putInt(cr, Settings.Global.DISABLE_WINDOW_BLURS, if (it) 0 else 1)
+                        },
+                    )
                 }
-
-                // 2. Notification Shade Card
-                item {
-                    SettingsCard(
-                        title = stringResource(R.string.zeroone_blur_section_shade),
-                        icon = Icons.Rounded.DashboardCustomize,
-                    ) {
-                        SettingSlider(
-                            title = stringResource(R.string.blur_intensity_title),
-                            value = shadeIntensity,
-                            min = MIN_BLUR_INTENSITY,
-                            max = MAX_BLUR_INTENSITY,
-                            step = 5,
-                            continuous = true,
-                            enabled = blursEnabled,
-                            valueLabel = { pct -> stringResource(R.string.blur_intensity_value, pct) },
-                            onValueChange = { shadeIntensity = it },
-                            onValueChangeFinished = { finalPct ->
-                                Settings.System.putInt(
-                                    cr,
-                                    Settings.System.BLUR_INTENSITY,
-                                    finalPct.coerceIn(MIN_BLUR_INTENSITY, MAX_BLUR_INTENSITY),
-                                )
-                            },
-                        )
-
-                        SettingSlider(
-                            title = stringResource(R.string.zeroone_blur_opacity_title),
-                            value = if (shadeOpacity < 0) DEFAULT_SHADE_OPACITY_UI else shadeOpacity,
-                            min = 0,
-                            max = 100,
-                            step = 5,
-                            continuous = true,
-                            enabled = blursEnabled,
-                            valueLabel = { pct ->
-                                if (shadeOpacity < 0) stringResource(R.string.zeroone_blur_opacity_default)
-                                else stringResource(R.string.zeroone_blur_opacity_value, pct)
-                            },
-                            onValueChange = { shadeOpacity = it },
-                            onValueChangeFinished = { finalPct ->
-                                Settings.System.putInt(
-                                    cr,
-                                    Settings.System.SHADE_BLUR_OPACITY,
-                                    finalPct.coerceIn(0, 100),
-                                )
-                            },
-                        )
-                    }
+            }
+            item(key = "shade") {
+                Section(stringResource(R.string.zeroone_blur_section_shade)) {
+                    IntensitySlider(
+                        stringResource(R.string.blur_intensity_title),
+                        Settings.System.BLUR_INTENSITY,
+                        shadeIntensity,
+                        blursEnabled,
+                    ) { shadeIntensity = it }
+                    OpacitySlider(
+                        Settings.System.SHADE_BLUR_OPACITY,
+                        shadeOpacity,
+                        DEFAULT_SHADE_OPACITY_UI,
+                        blursEnabled,
+                    ) { shadeOpacity = it }
                 }
-
-                // 3. Heads-up Notifications Card
-                item {
-                    val headsUpControlsEnabled = blursEnabled && headsUpBlur
-                    SettingsCard(
-                        title = stringResource(R.string.zeroone_blur_section_headsup),
+            }
+            item(key = "headsup") {
+                val enabled = blursEnabled && headsUpBlur
+                Section(stringResource(R.string.zeroone_blur_section_headsup)) {
+                    ZeroOneSwitchRow(
+                        title = stringResource(R.string.heads_up_blur_title),
+                        summary = stringResource(R.string.heads_up_blur_summary),
+                        checked = enabled,
+                        enabled = blursEnabled,
                         icon = Icons.Rounded.NotificationsActive,
-                    ) {
-                        SettingSwitch(
-                            title = stringResource(R.string.heads_up_blur_title),
-                            subtitle = stringResource(R.string.heads_up_blur_summary),
-                            checked = headsUpBlur && blursEnabled,
-                            enabled = blursEnabled,
-                            icon = Icons.Rounded.NotificationsActive,
-                            onCheckedChange = { newValue ->
-                                headsUpBlur = newValue
-                                Settings.System.putInt(
-                                    cr,
-                                    Settings.System.HEADS_UP_BLUR,
-                                    if (newValue) 1 else 0,
-                                )
-                            },
-                        )
-
-                        SettingSlider(
-                            title = stringResource(R.string.zeroone_blur_headsup_intensity_title),
-                            value = headsUpIntensity,
-                            min = MIN_BLUR_INTENSITY,
-                            max = MAX_BLUR_INTENSITY,
-                            step = 5,
-                            continuous = true,
-                            enabled = headsUpControlsEnabled,
-                            valueLabel = { pct -> stringResource(R.string.blur_intensity_value, pct) },
-                            onValueChange = { headsUpIntensity = it },
-                            onValueChangeFinished = { finalPct ->
-                                Settings.System.putInt(
-                                    cr,
-                                    Settings.System.HEADS_UP_BLUR_INTENSITY,
-                                    finalPct.coerceIn(MIN_BLUR_INTENSITY, MAX_BLUR_INTENSITY),
-                                )
-                            },
-                        )
-
-                        SettingSlider(
-                            title = stringResource(R.string.zeroone_blur_opacity_title),
-                            value = if (headsUpOpacity < 0) DEFAULT_HEADSUP_OPACITY_UI else headsUpOpacity,
-                            min = 0,
-                            max = 100,
-                            step = 5,
-                            continuous = true,
-                            enabled = headsUpControlsEnabled,
-                            valueLabel = { pct ->
-                                if (headsUpOpacity < 0) stringResource(R.string.zeroone_blur_opacity_default)
-                                else stringResource(R.string.zeroone_blur_opacity_value, pct)
-                            },
-                            onValueChange = { headsUpOpacity = it },
-                            onValueChangeFinished = { finalPct ->
-                                Settings.System.putInt(
-                                    cr,
-                                    Settings.System.HEADS_UP_BLUR_OPACITY,
-                                    finalPct.coerceIn(0, 100),
-                                )
-                            },
-                        )
-
-                        SettingSlider(
-                            title = stringResource(R.string.zeroone_blur_headsup_corner_radius_title),
-                            value = if (headsUpCornerRadius < 0) DEFAULT_CORNER_RADIUS_UI else headsUpCornerRadius,
-                            min = 0,
-                            max = MAX_CORNER_RADIUS_DP,
-                            step = 1,
-                            continuous = true,
-                            enabled = true,
-                            valueLabel = { dp ->
-                                if (headsUpCornerRadius < 0) stringResource(R.string.zeroone_blur_opacity_default)
-                                else stringResource(R.string.zeroone_blur_corner_radius_value, dp)
-                            },
-                            onValueChange = { headsUpCornerRadius = it },
-                            onValueChangeFinished = { finalDp ->
-                                Settings.System.putInt(
-                                    cr,
-                                    Settings.System.HEADS_UP_CORNER_RADIUS,
-                                    finalDp.coerceIn(0, MAX_CORNER_RADIUS_DP),
-                                )
-                            },
-                        )
-                    }
+                        onCheckedChange = {
+                            headsUpBlur = it
+                            Settings.System.putInt(cr, Settings.System.HEADS_UP_BLUR, if (it) 1 else 0)
+                        },
+                    )
+                    IntensitySlider(
+                        stringResource(R.string.zeroone_blur_headsup_intensity_title),
+                        Settings.System.HEADS_UP_BLUR_INTENSITY,
+                        headsUpIntensity,
+                        enabled,
+                    ) { headsUpIntensity = it }
+                    OpacitySlider(
+                        Settings.System.HEADS_UP_BLUR_OPACITY,
+                        headsUpOpacity,
+                        DEFAULT_HEADSUP_OPACITY_UI,
+                        enabled,
+                    ) { headsUpOpacity = it }
+                    BlurSlider(
+                        title = stringResource(R.string.zeroone_blur_headsup_corner_radius_title),
+                        label = if (headsUpCornerRadius < 0) {
+                            default
+                        } else {
+                            stringResource(R.string.zeroone_blur_corner_radius_value, headsUpCornerRadius)
+                        },
+                        key = Settings.System.HEADS_UP_CORNER_RADIUS,
+                        value = if (headsUpCornerRadius < 0) DEFAULT_CORNER_RADIUS_UI else headsUpCornerRadius,
+                        range = 0..MAX_CORNER_RADIUS_DP,
+                        enabled = true,
+                    ) { headsUpCornerRadius = it }
                 }
-
-                // 4. Volume Panel Card
-                item {
-                    SettingsCard(
-                        title = stringResource(R.string.zeroone_blur_section_volume),
-                        icon = Icons.Rounded.VolumeUp,
-                    ) {
-                        SettingSlider(
-                            title = stringResource(R.string.zeroone_blur_volume_intensity_title),
-                            value = volumeIntensity,
-                            min = MIN_BLUR_INTENSITY,
-                            max = MAX_BLUR_INTENSITY,
-                            step = 5,
-                            continuous = true,
-                            enabled = blursEnabled,
-                            valueLabel = { pct -> stringResource(R.string.blur_intensity_value, pct) },
-                            onValueChange = { volumeIntensity = it },
-                            onValueChangeFinished = { finalPct ->
-                                Settings.System.putInt(
-                                    cr,
-                                    Settings.System.VOLUME_BLUR_INTENSITY,
-                                    finalPct.coerceIn(MIN_BLUR_INTENSITY, MAX_BLUR_INTENSITY),
-                                )
-                            },
-                        )
-
-                        SettingSlider(
-                            title = stringResource(R.string.zeroone_blur_opacity_title),
-                            value = if (volumeOpacity < 0) DEFAULT_VOLUME_OPACITY_UI else volumeOpacity,
-                            min = 0,
-                            max = 100,
-                            step = 5,
-                            continuous = true,
-                            enabled = blursEnabled,
-                            valueLabel = { pct ->
-                                if (volumeOpacity < 0) stringResource(R.string.zeroone_blur_opacity_default)
-                                else stringResource(R.string.zeroone_blur_opacity_value, pct)
-                            },
-                            onValueChange = { volumeOpacity = it },
-                            onValueChangeFinished = { finalPct ->
-                                Settings.System.putInt(
-                                    cr,
-                                    Settings.System.VOLUME_BLUR_OPACITY,
-                                    finalPct.coerceIn(0, 100),
-                                )
-                            },
-                        )
-
-                        Text(
-                            text = stringResource(R.string.zeroone_blur_volume_zero_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 4.dp),
-                        )
-                    }
+            }
+            item(key = "volume") {
+                Section(
+                    stringResource(R.string.zeroone_blur_section_volume),
+                    note = stringResource(R.string.zeroone_blur_volume_zero_note),
+                ) {
+                    IntensitySlider(
+                        stringResource(R.string.zeroone_blur_volume_intensity_title),
+                        Settings.System.VOLUME_BLUR_INTENSITY,
+                        volumeIntensity,
+                        blursEnabled,
+                    ) { volumeIntensity = it }
+                    OpacitySlider(
+                        Settings.System.VOLUME_BLUR_OPACITY,
+                        volumeOpacity,
+                        DEFAULT_VOLUME_OPACITY_UI,
+                        blursEnabled,
+                    ) { volumeOpacity = it }
                 }
             }
         }
+    }
+
+    @Composable
+    private fun IntensitySlider(title: String, key: String, value: Int, enabled: Boolean, onChange: (Int) -> Unit) =
+        BlurSlider(
+            title = title,
+            label = stringResource(R.string.blur_intensity_value, value),
+            key = key,
+            value = value,
+            range = MIN_BLUR_INTENSITY..MAX_BLUR_INTENSITY,
+            enabled = enabled,
+            onChange = onChange,
+        )
+
+    /** Below zero the surface keeps the opacity it was made with; [shown] is about that. */
+    @Composable
+    private fun OpacitySlider(key: String, value: Int, shown: Int, enabled: Boolean, onChange: (Int) -> Unit) =
+        BlurSlider(
+            title = stringResource(R.string.zeroone_blur_opacity_title),
+            label = if (value < 0) {
+                stringResource(R.string.zeroone_blur_opacity_default)
+            } else {
+                stringResource(R.string.zeroone_blur_opacity_value, value)
+            },
+            key = key,
+            value = if (value < 0) shown else value,
+            range = 0..100,
+            enabled = enabled,
+            onChange = onChange,
+        )
+
+    /** The preview follows the finger; [key] is only written once it lets go. */
+    @Composable
+    private fun BlurSlider(
+        title: String,
+        label: String,
+        key: String,
+        value: Int,
+        range: IntRange,
+        enabled: Boolean,
+        onChange: (Int) -> Unit,
+    ) {
+        val resolver = LocalContext.current.contentResolver
+        val last = remember(value) { intArrayOf(value) }
+        ZeroOneSliderRow(
+            title = title,
+            valueText = label,
+            value = value.toFloat(),
+            range = range.first.toFloat()..range.last.toFloat(),
+            enabled = enabled,
+            onFinished = { Settings.System.putInt(resolver, key, last[0].coerceIn(range)) },
+            onChange = {
+                last[0] = it.roundToInt()
+                onChange(last[0])
+            },
+        )
     }
 
     @Composable
@@ -531,21 +456,7 @@ class BlurSettings : Fragment() {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(332.dp)
-                .clip(MaterialTheme.shapes.extraLarge)
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            colors.primaryContainer.copy(alpha = 0.45f),
-                            colors.tertiaryContainer.copy(alpha = 0.35f),
-                        ),
-                    ),
-                )
-                .border(
-                    1.dp,
-                    colors.outlineVariant.copy(alpha = 0.3f),
-                    MaterialTheme.shapes.extraLarge,
-                ),
+                .height(300.dp),
             contentAlignment = Alignment.Center,
         ) {
             Box(

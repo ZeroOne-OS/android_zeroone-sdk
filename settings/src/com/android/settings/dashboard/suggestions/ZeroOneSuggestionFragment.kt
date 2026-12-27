@@ -28,6 +28,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.zeroone.settings.HomeSuggestion
+import org.zeroone.settings.ZeroOneHomepageEnhancer
 
 private const val SUGGESTIONS = "zeroone_suggestions"
 private const val TAG = "ZeroOneSuggestionFrag"
@@ -134,6 +136,7 @@ class ZeroOneSuggestionFragment : InstrumentedFragment(), SplitLayoutListener {
         if (suggestions.isEmpty()) {
             Log.d(TAG, "No suggestions available, removing")
             suggestionTile.visibility = View.GONE
+            ZeroOneHomepageEnhancer.onSuggestion(activity, null)
             (activity as? SettingsHomepageActivity)?.findViewById<View>(R.id.suggestion_content)
                 ?.visibility = View.GONE
             showSuggestionTile(false)
@@ -167,6 +170,7 @@ class ZeroOneSuggestionFragment : InstrumentedFragment(), SplitLayoutListener {
                     val dismissedId = suggestion.id
                     currentSuggestions.clear()
                     suggestionTile.visibility = View.GONE
+                    ZeroOneHomepageEnhancer.onSuggestion(activity, null)
                     showSuggestionTile(false)
                     scope.launch(Dispatchers.IO) {
                         context?.let { ctx ->
@@ -201,6 +205,19 @@ class ZeroOneSuggestionFragment : InstrumentedFragment(), SplitLayoutListener {
             }
         }
         suggestionTile.visibility = View.VISIBLE
+        ZeroOneHomepageEnhancer.onSuggestion(
+            activity,
+            HomeSuggestion(
+                title = suggestion.title.toString(),
+                summary = suggestionSummary?.toString(),
+                onOpen = { suggestionTile.callOnClick() },
+                onDismiss = if (suggestion.flags and FLAG_IS_DISMISSIBLE != 0) {
+                    { dismiss?.callOnClick() }
+                } else {
+                    null
+                },
+            ),
+        )
         // Homepage only applies the first visibility update; keep the container shown
         // when replacing a dismissed card in the same session.
         (activity as? SettingsHomepageActivity)?.findViewById<View>(R.id.suggestion_content)

@@ -5,24 +5,52 @@
 
 package org.zeroone.settings
 
+import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.Toolbar
+import androidx.annotation.ColorInt
+import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.children
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import com.android.settings.R
 import com.android.settings.core.SettingsBaseActivity
 import com.android.settingslib.widget.theme.R as ThemeR
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import org.zeroone.support.expressive.ZeroOneStyle
+
+/** The colors our look gives to views; the same ones its composables use. */
+internal class PagePaint(private val context: Context) {
+    val expressive = ZeroOneStyle.read(context) == ZeroOneStyle.EXPRESSIVE
+
+    @ColorInt val page = color(R.color.zeroone_page)
+    @ColorInt val row = color(R.color.zeroone_row)
+    @ColorInt val ink = color(ThemeR.color.settingslib_materialColorOnSurface)
+    @ColorInt val accent = color(ThemeR.color.settingslib_materialColorPrimary)
+    @ColorInt val field = color(ThemeR.color.settingslib_materialColorPrimaryContainer)
+    @ColorInt val onField = color(ThemeR.color.settingslib_materialColorOnPrimaryContainer)
+
+    @ColorInt
+    fun color(@ColorRes id: Int): Int = ContextCompat.getColor(context, id)
+}
 
 /**
- * Applies ZeroOne OS's expressive header styling to every category & sub-page inside
- * [SettingsBaseActivity]: 48 dp touch-target back button, bold system-font collapsing title,
- * and zero elevation seam over the tonal surface.
+ * Gives the bar above the pages of Settings the look chosen in the Hub: a field of color that the
+ * page goes on from ([SlashDecoration]), or the plain ground with a round back button.
  */
 object ZeroOneSubPageStyler {
 
@@ -33,74 +61,117 @@ object ZeroOneSubPageStyler {
         collapsingToolbar: CollapsingToolbarLayout?,
         appBarLayout: AppBarLayout?,
     ) {
+        val paint = PagePaint(activity)
+        followStyle(activity, paint.expressive)
+
+        // Without the collapsing layout the bar is part of a second pane and stays plain
+        val field = !paint.expressive && collapsingToolbar != null && appBarLayout != null
         val density = activity.resources.displayMetrics.density
         val dp = { v: Int -> (v * density).toInt() }
-
         collapsingToolbar?.apply {
             setExpandedTitleTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD))
             setCollapsedTitleTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD))
             expandedTitleMarginStart = dp(20)
             expandedTitleMarginEnd = dp(20)
             expandedTitleMarginBottom = dp(16)
-        }
-
-        appBarLayout?.elevation = 0f
-
-        if (toolbar != null) {
-            val listener = object : ViewTreeObserver.OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    if (styleNavigationButton(activity, toolbar, dp)) {
-                        if (toolbar.viewTreeObserver.isAlive) {
-                            toolbar.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                        }
-                    }
-                }
+            setContentScrimColor(if (field) paint.field else paint.page)
+            if (field) {
+                setExpandedTitleColor(paint.onField)
+                setCollapsedTitleTextColor(paint.onField)
             }
-            toolbar.viewTreeObserver.addOnGlobalLayoutListener(listener)
-            toolbar.post { styleNavigationButton(activity, toolbar, dp) }
         }
+        appBarLayout?.elevation = 0f
+        if (field) {
+            appBarLayout!!.setBackgroundColor(paint.field)
+            appBarLayout.setTag(R.id.zeroone_tag_field, true)
+            // The activity keeps its content clear of the status bar with a padding
+            activity.findViewById<View>(android.R.id.content)?.let { content ->
+                content.background = TopBand(content, paint.field, content.background)
+            }
+        }
+        if (toolbar != null) styleNavigationButton(activity, toolbar, paint, field)
     }
 
+    /** A page that was opened before the other look was chosen takes it on when one comes back. */
+    private fun followStyle(activity: SettingsBaseActivity, expressive: Boolean) {
+        activity.lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onResume(owner: LifecycleOwner) {
+                    if ((ZeroOneStyle.read(activity) == ZeroOneStyle.EXPRESSIVE) != expressive) {
+                        activity.recreate()
+                    }
+                }
+            },
+        )
+    }
+
+    /** The button is only there once the action bar is set up, after the views are created. */
     private fun styleNavigationButton(
         activity: SettingsBaseActivity,
         toolbar: Toolbar,
-        dp: (Int) -> Int,
-    ): Boolean {
-        val navButton = findNavigationButton(toolbar) ?: return false
-        if (navButton.getTag(R.id.zeroone_tag_nav_styled) == true) return true
-        navButton.setTag(R.id.zeroone_tag_nav_styled, true)
-
-        // Ensure >= 48 dp accessible touch target while keeping a clean 40 dp visual disc.
-        // Replace SettingsLib's layered expressive back drawable (which embeds its own filled
-        // circle and turns into a solid dot when imageTintList is applied) with a crisp vector
-        // arrow over ZeroOne's borderless tonal circular disc.
-        val size = dp(48)
-        navButton.minimumWidth = size
-        navButton.minimumHeight = size
-        navButton.setBackgroundResource(R.drawable.zeroone_circle_nav_bg)
-        navButton.setImageResource(R.drawable.ic_arrow_back)
-        navButton.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
-        navButton.imageTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(activity, ThemeR.color.settingslib_materialColorOnSurface),
-        )
-        navButton.setPadding(dp(12), dp(12), dp(12), dp(12))
-        (navButton.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            lp.width = size
-            lp.height = size
-            lp.marginStart = dp(8)
-            lp.marginEnd = dp(4)
-            navButton.layoutParams = lp
-        }
-        return true
-    }
-
-    private fun findNavigationButton(toolbar: Toolbar): ImageButton? {
-        for (i in 0 until toolbar.childCount) {
-            val child: View = toolbar.getChildAt(i)
-            if (child is ImageButton) {
-                return child
+        paint: PagePaint,
+        field: Boolean,
+    ) {
+        val listener = object : ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                val button = toolbar.children.firstOrNull { it is ImageButton } as? ImageButton ?: return
+                style(activity, button, paint, field)
+                if (toolbar.viewTreeObserver.isAlive) toolbar.viewTreeObserver.removeOnGlobalLayoutListener(this)
             }
         }
-        return null
+        toolbar.viewTreeObserver.addOnGlobalLayoutListener(listener)
+    }
+
+    private fun style(context: Context, button: ImageButton, paint: PagePaint, field: Boolean) {
+        if (button.getTag(R.id.zeroone_tag_nav_styled) == true) return
+        button.setTag(R.id.zeroone_tag_nav_styled, true)
+        // SettingsLib's drawable holds a filled circle of its own that a tint would turn into a dot
+        button.setImageResource(R.drawable.ic_arrow_back)
+        button.imageTintList = ColorStateList.valueOf(if (field) paint.onField else paint.ink)
+        button.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        if (field) {
+            val ripple = TypedValue()
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+            button.setBackgroundResource(ripple.resourceId)
+        } else {
+            button.setBackgroundResource(R.drawable.zeroone_circle_nav_bg)
+        }
+        val density = context.resources.displayMetrics.density
+        val size = (48 * density).toInt()
+        val pad = (12 * density).toInt()
+        button.minimumWidth = size
+        button.minimumHeight = size
+        button.setPadding(pad, pad, pad, pad)
+        (button.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+            params.width = size
+            params.height = size
+            params.marginStart = (8 * density).toInt()
+            params.marginEnd = (4 * density).toInt()
+            button.layoutParams = params
+        }
+    }
+
+    /** Colors what is behind the status bar: the padding on top of [view]. */
+    private class TopBand(
+        private val view: View,
+        @ColorInt color: Int,
+        private val below: Drawable?,
+    ) : Drawable() {
+        private val paint = Paint().apply { this.color = color }
+
+        override fun draw(canvas: Canvas) {
+            below?.let {
+                it.bounds = bounds
+                it.draw(canvas)
+            }
+            canvas.drawRect(0f, 0f, bounds.width().toFloat(), view.paddingTop.toFloat(), paint)
+        }
+
+        override fun setAlpha(alpha: Int) = Unit
+
+        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 }

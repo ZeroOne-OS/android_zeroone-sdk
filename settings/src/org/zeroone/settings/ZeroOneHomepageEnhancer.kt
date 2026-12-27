@@ -5,238 +5,94 @@
 
 package org.zeroone.settings
 
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.Drawable
-import android.util.TypedValue
-import android.view.Gravity
+import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.core.content.ContextCompat
-import androidx.preference.Preference
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import com.android.settings.R
 import com.android.settings.activityembedding.ActivityEmbeddingUtils
 import com.android.settings.homepage.SettingsHomepageActivity
 import com.android.settings.homepage.TopLevelSettings
-import com.android.settingslib.widget.theme.R as ThemeR
-import com.google.android.material.card.MaterialCardView
-import org.zeroone.support.expressive.CookieBadgeDrawable
 
 /**
- * Snapshot of a live top-level preference or injected dashboard tile from [TopLevelSettings].
- */
-data class LiveHomepageItem(
-    val key: String,
-    val title: String,
-    val summary: String?,
-    val icon: Drawable?,
-    val order: Int,
-)
-
-/** Reactive bridge between [TopLevelSettings]'s live PreferenceScreen and the Compose Bento home. */
-class HomepageBentoState {
-    val items = mutableStateOf<List<LiveHomepageItem>>(emptyList())
-    val layoutSheetTrigger = mutableStateOf(0)
-    var onItemClick: (String) -> Unit = {}
-}
-
-/**
- * Wires ZeroOne OS's Material 3 Expressive homepage into [SettingsHomepageActivity]:
- * - 40 sp expressive "Settings" header + scalloped ZeroOne Hub avatar button
- * - Styled real [SearchFeatureProvider] search pill
- * - Live-bound Bento dashboard (Device Hero, Hub card, 10 category cards, and More settings group)
- *   populated directly from [TopLevelSettings] so injected tiles & live summaries stay intact.
+ * Puts [ZeroOneHome] over Settings' own home page. The page below stays alive without being shown:
+ * its controllers fill the rows with their summaries, and a tap is passed on to its preferences.
+ *
+ * Beside a second pane, on a tablet or an open foldable, Settings' own list is shown instead,
+ * because it marks the page that is open.
  */
 object ZeroOneHomepageEnhancer {
-    private const val TAG_HEADER_ROW = "zeroone_editorial_header"
-    private const val TAG_BENTO_DASHBOARD = "zeroone_bento_dashboard"
+
+    /** Whether our page is in front, up to the edges of the window. */
+    @JvmStatic
+    fun ownsWindow(activity: Activity): Boolean = !ActivityEmbeddingUtils.isAlreadyEmbedded(activity)
 
     @JvmStatic
     fun attach(activity: SettingsHomepageActivity) {
-        restyleTopAppBar(activity)
-        injectBentoDashboard(activity)
+        val root = activity.findViewById<ViewGroup>(R.id.settings_homepage_container) ?: return
+        if (root.findViewById<View>(R.id.zeroone_home) != null) return
+        val state = ZeroOneHomeState()
+        // SearchFeatureProvider has set the bar up, or left it alone when there is no search
+        activity.findViewById<View>(R.id.search_action_bar)?.takeIf { it.hasOnClickListeners() }?.let { bar ->
+            state.onSearch = { bar.callOnClick() }
+        }
+        val home = ComposeView(activity).apply {
+            id = R.id.zeroone_home
+            setTag(R.id.zeroone_tag_home_state, state)
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent { ZeroOneHome(state) }
+        }
+        root.addView(
+            home,
+            CoordinatorLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        updateMode(activity)
+    }
+
+    /** Shows our page or Settings' own list, whichever suits the window now. */
+    @JvmStatic
+    fun updateMode(activity: SettingsHomepageActivity) {
+        val home = activity.findViewById<View>(R.id.zeroone_home) ?: return
+        val owns = ownsWindow(activity)
+        if (home.isVisible == owns && home.isAttachedToWindow) return
+        home.isVisible = owns
+        activity.findViewById<View>(R.id.main_content_scrollable_container)?.isVisible = !owns
+        activity.findViewById<View>(R.id.app_bar)?.isVisible = !owns
+        activity.findViewById<View>(android.R.id.content)?.let(ViewCompat::requestApplyInsets)
     }
 
     @JvmStatic
     fun onPreferencesChanged(activity: SettingsHomepageActivity, fragment: TopLevelSettings) {
-        val homepageContainer = activity.findViewById<LinearLayout>(R.id.homepage_container) ?: return
-        val composeView = homepageContainer.findViewWithTag<View>(TAG_BENTO_DASHBOARD) ?: return
-        val state = composeView.getTag(R.id.zeroone_tag_bento_state) as? HomepageBentoState ?: return
-
-        val isTwoPane = ActivityEmbeddingUtils.isAlreadyEmbedded(activity)
-        val mainContent = activity.findViewById<View>(R.id.main_content)
-
-        if (isTwoPane) {
-            // Preserve native 2-pane left rail selection highlighting on tablets/foldables.
-            composeView.visibility = View.GONE
-            mainContent?.visibility = View.VISIBLE
-            return
-        }
-
-        val visiblePrefs: List<Preference> = fragment.collectVisibleHomepagePreferences()
+        val state = stateOf(activity) ?: return
+        updateMode(activity)
         val placeholder = activity.getString(R.string.summary_placeholder)
-        val snapshot = visiblePrefs.mapNotNull { pref ->
-            val key = pref.key ?: return@mapNotNull null
-            val title = pref.title?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            val rawSummary = pref.summary?.toString()?.trim()
-            val cleanSummary = rawSummary?.takeIf { it.isNotEmpty() && it != placeholder }
+        state.onItemClick = { key -> fragment.triggerHomepagePreferenceClick(key) }
+        state.items = fragment.collectVisibleHomepagePreferences().mapNotNull { preference ->
+            val key = preference.key ?: return@mapNotNull null
+            val title = preference.title?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             LiveHomepageItem(
                 key = key,
                 title = title,
-                summary = cleanSummary,
-                icon = pref.icon,
-                order = pref.order,
-            )
-        }
-
-        state.onItemClick = { key -> fragment.triggerHomepagePreferenceClick(key) }
-        state.items.value = snapshot
-
-        composeView.visibility = View.VISIBLE
-        // Keep TopLevelSettings alive for DashboardFragment/controllers while avoiding duplicate rows.
-        mainContent?.visibility = if (snapshot.isNotEmpty()) View.GONE else View.VISIBLE
-    }
-
-    private fun restyleTopAppBar(activity: SettingsHomepageActivity) {
-        val appBarContainer = activity.findViewById<LinearLayout>(R.id.app_bar_container) ?: return
-        val density = activity.resources.displayMetrics.density
-        val dp = { v: Int -> (v * density).toInt() }
-
-        appBarContainer.orientation = LinearLayout.VERTICAL
-        if (appBarContainer.paddingBottom < dp(10)) {
-            appBarContainer.setPadding(
-                appBarContainer.paddingLeft,
-                appBarContainer.paddingTop,
-                appBarContainer.paddingRight,
-                dp(10),
-            )
-        }
-
-        if (appBarContainer.findViewWithTag<View>(TAG_HEADER_ROW) == null) {
-            val headerRow = LinearLayout(activity).apply {
-                tag = TAG_HEADER_ROW
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply {
-                    bottomMargin = dp(14)
-                }
-                setPadding(dp(4), dp(8), dp(2), 0)
-            }
-
-            val titleView = TextView(activity).apply {
-                text = activity.getString(R.string.settings_label)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                letterSpacing = -0.02f
-                maxLines = 2
-                setTextColor(
-                    ContextCompat.getColor(activity, ThemeR.color.settingslib_materialColorOnSurface),
-                )
-                layoutParams = LinearLayout.LayoutParams(
-                    0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    1f,
-                )
-            }
-
-            val layoutButtonSize = dp(44)
-            val layoutButton = ImageButton(activity).apply {
-                contentDescription = activity.getString(R.string.zeroone_home_sheet_title)
-                background = CookieBadgeDrawable(
-                    fillColor = ContextCompat.getColor(
-                        activity,
-                        ThemeR.color.settingslib_materialColorSurfaceContainerHigh,
-                    ),
-                    lobes = 8,
-                    styleMode = CookieBadgeDrawable.STYLE_CIRCLE,
-                )
-                setImageResource(R.drawable.ic_zeroone_tune)
-                imageTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(
-                        activity,
-                        ThemeR.color.settingslib_materialColorOnSurface,
-                    ),
-                )
-                scaleType = ImageView.ScaleType.CENTER_INSIDE
-                setPadding(dp(11), dp(11), dp(11), dp(11))
-                layoutParams = LinearLayout.LayoutParams(layoutButtonSize, layoutButtonSize)
-                setOnClickListener {
-                    val container = activity.findViewById<LinearLayout>(R.id.homepage_container)
-                    val compose = container?.findViewWithTag<View>(TAG_BENTO_DASHBOARD)
-                    val bentoState = compose?.getTag(R.id.zeroone_tag_bento_state) as? HomepageBentoState
-                    if (bentoState != null) {
-                        bentoState.layoutSheetTrigger.value += 1
-                    } else {
-                        runCatching { activity.startActivity(ZeroOneHubLink.intent("settings_style")) }
-                    }
-                }
-            }
-
-            headerRow.addView(titleView)
-            headerRow.addView(layoutButton)
-            appBarContainer.addView(headerRow, 0)
-        }
-
-        val searchActionBar = activity.findViewById<View>(R.id.search_action_bar) ?: return
-        searchActionBar.minimumHeight = dp(52)
-        searchActionBar.setPaddingRelative(dp(18), dp(0), dp(18), dp(0))
-        searchActionBar.setBackgroundResource(R.drawable.zeroone_search_pill_bg)
-
-        val cardParent = searchActionBar.parent as? MaterialCardView
-        cardParent?.apply {
-            setCardBackgroundColor(Color.TRANSPARENT)
-            strokeWidth = 0
-            cardElevation = 0f
-            radius = dp(26).toFloat()
-        }
-
-        activity.findViewById<ImageView>(R.id.imageView)?.imageTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(activity, ThemeR.color.settingslib_materialColorOnSurfaceVariant),
-        )
-        activity.findViewById<TextView>(R.id.search_bar_title)?.apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setTextColor(
-                ContextCompat.getColor(activity, ThemeR.color.settingslib_materialColorOnSurfaceVariant),
+                summary = preference.summary?.toString()?.trim()
+                    ?.takeIf { it.isNotEmpty() && it != placeholder },
+                icon = preference.icon,
             )
         }
     }
 
-    private fun injectBentoDashboard(activity: SettingsHomepageActivity) {
-        val homepageContainer = activity.findViewById<LinearLayout>(R.id.homepage_container) ?: return
-        if (homepageContainer.findViewWithTag<View>(TAG_BENTO_DASHBOARD) != null) return
-
-        (homepageContainer.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            if (lp.topMargin < 0) {
-                lp.topMargin = 0
-                homepageContainer.layoutParams = lp
-            }
-        }
-
-        val state = HomepageBentoState()
-        val composeView = ComposeView(activity).apply {
-            tag = TAG_BENTO_DASHBOARD
-            setTag(R.id.zeroone_tag_bento_state, state)
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
-            setContent {
-                ZeroOneHomepageDashboard(state = state)
-            }
-        }
-
-        homepageContainer.addView(composeView, 0)
+    /** The tip of this visit, or null when there is none or it was put away. */
+    @JvmStatic
+    fun onSuggestion(activity: Activity?, suggestion: HomeSuggestion?) {
+        stateOf(activity ?: return)?.suggestion = suggestion
     }
+
+    private fun stateOf(activity: Activity): ZeroOneHomeState? =
+        activity.findViewById<View>(R.id.zeroone_home)?.getTag(R.id.zeroone_tag_home_state) as? ZeroOneHomeState
 }

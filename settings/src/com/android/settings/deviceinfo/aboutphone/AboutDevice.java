@@ -43,6 +43,8 @@ import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.Indexable;
 import com.android.settingslib.search.SearchIndexable;
 
+import org.zeroone.settings.ZeroOneFullPage;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,13 +88,16 @@ public class AboutDevice extends SettingsPreferenceFragment
             @NonNull LayoutInflater inflater,
             @Nullable ViewGroup container,
             @Nullable Bundle savedInstanceState) {
+        ZeroOneFullPage.claim(requireActivity());
         return AboutDeviceScreenKt.createAboutDeviceComposeView(
                 requireContext(),
                 mRefreshState,
                 new AboutDeviceActions() {
                     @Override
-                    public void onRequestRenameDevice(@NonNull String newName) {
-                        showDeviceNameWarningDialog(newName);
+                    public void onRenameDevice(@NonNull String newName) {
+                        // The page has said already who can see the name
+                        mPendingDeviceName = newName;
+                        onSetDeviceNameConfirm(true);
                     }
 
                     @Override
