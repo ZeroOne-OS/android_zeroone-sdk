@@ -18,18 +18,15 @@ import android.text.format.DateUtils
 import android.view.View
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -147,7 +144,6 @@ private fun AboutDeviceScreen(refresh: AboutDeviceRefreshState, actions: AboutDe
         title = stringResource(R.string.about_settings),
         onBack = rememberWayBack(),
         tone = FieldTone.NEUTRAL,
-        heroFlush = true,
         hero = { DeviceField(data) { renaming = true } },
     ) {
         if (data == null) return@ZeroOnePage
@@ -171,23 +167,17 @@ private fun AboutDeviceScreen(refresh: AboutDeviceRefreshState, actions: AboutDe
     }
 }
 
-/** The name of the phone, with the mark behind it, as large as it goes. */
+/** The name of the phone, with the whole mark beside it. */
 @Composable
 private fun DeviceField(data: AboutDeviceFacts?, onRename: () -> Unit) {
     val colors = LocalField.current ?: rememberFieldColors(FieldTone.NEUTRAL)
-    Box(Modifier.fillMaxWidth().heightIn(min = 348.dp)) {
-        ZeroMark(
-            progress = 1f,
-            colors = colors,
-            modifier = Modifier.align(Alignment.TopEnd).offset(x = 104.dp, y = (-6).dp).width(306.dp),
-        )
-        if (data != null) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .widthIn(max = 230.dp)
-                    .padding(top = 120.dp, bottom = 52.dp),
-            ) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            if (data != null) {
                 Text(
                     text = data.name,
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = 42.sp, lineHeight = 43.sp),
@@ -208,6 +198,7 @@ private fun DeviceField(data: AboutDeviceFacts?, onRename: () -> Unit) {
                 )
             }
         }
+        ZeroMark(progress = 1f, colors = colors, modifier = Modifier.width(128.dp))
     }
 }
 
