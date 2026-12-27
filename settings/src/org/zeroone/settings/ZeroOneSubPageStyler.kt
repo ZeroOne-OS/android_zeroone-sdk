@@ -25,7 +25,6 @@ import androidx.annotation.ColorRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import androidx.core.view.children
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -36,6 +35,7 @@ import com.android.settingslib.widget.theme.R as ThemeR
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import org.zeroone.support.expressive.ZeroOneStyle
+import org.zeroone.support.expressive.darkIconsOn
 import org.zeroone.support.expressive.fieldColors
 
 /** The colors our look gives to views; the same ones its composables use. */
@@ -103,7 +103,7 @@ object ZeroOneSubPageStyler {
             // The theme cannot tell: the field may be bright in the dark theme
             val window = activity.window
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
-                ColorUtils.calculateLuminance(paint.onField) < ColorUtils.calculateLuminance(paint.field)
+                darkIconsOn(Color(paint.field))
         }
         if (toolbar != null) styleNavigationButton(activity, toolbar, paint, field)
     }
