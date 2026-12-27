@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.graphics.createBitmap
+import com.android.settingslib.widget.AdaptiveIcon
 
 /** The icon of a page Settings always has: our drawing of it, and its names in icon packs. */
 private class HomeIcon(val icon: ImageVector, vararg val themed: String)
@@ -103,11 +104,31 @@ private fun themedIcon(context: Context, names: Array<out String>): ImageBitmap?
     return null
 }
 
-private fun Drawable.render(size: Int = 96): ImageBitmap? = runCatching {
+/** Drawn at its own size and scaled as a whole: layers with a fixed size do not follow the bounds. */
+private fun Drawable.render(size: Int = 160): ImageBitmap? = runCatching {
     val copy = constantState?.newDrawable()?.mutate() ?: this
+    val width = intrinsicWidth.takeIf { it > 0 } ?: size
+    val height = intrinsicHeight.takeIf { it > 0 } ?: size
+    val scale = size / maxOf(width, height).toFloat()
     val bitmap = createBitmap(size, size)
-    copy.setBounds(0, 0, size, size)
-    copy.draw(Canvas(bitmap))
+    val canvas = Canvas(bitmap)
+    canvas.translate((size - width * scale) / 2f, (size - height * scale) / 2f)
+    canvas.scale(scale, scale)
+    copy.setBounds(0, 0, width, height)
+    copy.draw(canvas)
+    bitmap.asImageBitmap()
+}.getOrNull()
+
+/** Both layers up to the edges, without the mask of the launcher: the badge gives the shape. */
+private fun AdaptiveIconDrawable.renderFull(size: Int = 160): ImageBitmap? = runCatching {
+    val bitmap = createBitmap(size, size)
+    val canvas = Canvas(bitmap)
+    val extra = (size * AdaptiveIconDrawable.getExtraInsetFraction()).toInt()
+    listOfNotNull(background, foreground).forEach { layer ->
+        val copy = layer.constantState?.newDrawable()?.mutate() ?: layer
+        copy.setBounds(-extra, -extra, size + extra, size + extra)
+        copy.draw(canvas)
+    }
     bitmap.asImageBitmap()
 }.getOrNull()
 
@@ -119,8 +140,15 @@ internal fun homeGlyph(context: Context, item: LiveHomepageItem, iconPack: Boole
         return if (themed != null) HomeGlyph.Tinted(themed) else HomeGlyph.Vector(known.icon)
     }
     if ("wellbeing" in item.key) return HomeGlyph.Vector(Icons.Rounded.SelfImprovement)
-    val own = item.icon ?: return HomeGlyph.Vector(Icons.Rounded.Info)
-    val bitmap = own.render() ?: return HomeGlyph.Vector(Icons.Rounded.Info)
-    val picture = own is AdaptiveIconDrawable || own is LayerDrawable || own is BitmapDrawable
-    return if (picture) HomeGlyph.Picture(bitmap) else HomeGlyph.Tinted(bitmap)
+    val own = item.icon
+    return when (own) {
+        null -> null
+        // Settings has put the glyph of the app on a ground of its own color; ours takes its place
+        is AdaptiveIcon -> own.getDrawable(1)?.render()?.let(HomeGlyph::Tinted)
+        is AdaptiveIconDrawable ->
+            own.monochrome?.render()?.let(HomeGlyph::Tinted) ?: own.renderFull()?.let(HomeGlyph::Picture)
+        // The photo of the account
+        is LayerDrawable, is BitmapDrawable -> own.render()?.let(HomeGlyph::Picture)
+        else -> own.render()?.let(HomeGlyph::Tinted)
+    } ?: HomeGlyph.Vector(Icons.Rounded.Info)
 }

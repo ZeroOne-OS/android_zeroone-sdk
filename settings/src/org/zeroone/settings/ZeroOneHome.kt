@@ -15,7 +15,6 @@ import android.os.UserManager
 import android.provider.Settings
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -176,6 +175,9 @@ private enum class HomeGroup(val title: Int, vararg val keys: String) {
 
 /** These close the page, after whatever other apps have added to Settings. */
 private val LAST_KEYS = listOf("top_level_support", "top_level_about_device")
+
+/** Settings' own list has a row for the Hub too; here the Hub is at the top, with our apps. */
+private const val HUB_KEY = "top_level_zeroone_hub"
 
 private class HomeEntry(
     val key: String,
@@ -401,6 +403,7 @@ private fun homeGroups(
     return remember(state.items, apps, phone?.update, titles, configuration) {
         val iconPack = hasIconPack(context)
         val left = LinkedHashMap(state.items.associateBy { it.key })
+        left.remove(HUB_KEY)
         fun entry(item: LiveHomepageItem) = HomeEntry(
             key = item.key,
             title = item.title,
@@ -438,14 +441,9 @@ private fun EntryRow(entry: HomeEntry) {
         summary = entry.summary,
         icon = (glyph as? HomeGlyph.Vector)?.icon,
         painter = (glyph as? HomeGlyph.Tinted)?.let { remember(it) { BitmapPainter(it.bitmap) } },
-        leading = (glyph as? HomeGlyph.Picture)?.let { { PictureIcon(it) } },
+        leading = (glyph as? HomeGlyph.Picture)?.let { { RowBadge(null, picture = it.bitmap) } },
         onClick = entry.onClick,
     )
-}
-
-@Composable
-private fun PictureIcon(glyph: HomeGlyph.Picture) {
-    Image(glyph.bitmap, contentDescription = null, modifier = Modifier.size(44.dp))
 }
 
 @Composable
@@ -521,7 +519,7 @@ private fun EntryTile(entry: HomeEntry, turn: Int, modifier: Modifier) {
             is HomeGlyph.Vector -> RowBadge(glyph.icon, size = 46.dp, turn = turn)
             is HomeGlyph.Tinted ->
                 RowBadge(null, remember(glyph) { BitmapPainter(glyph.bitmap) }, size = 46.dp, turn = turn)
-            is HomeGlyph.Picture -> PictureIcon(glyph)
+            is HomeGlyph.Picture -> RowBadge(null, size = 46.dp, turn = turn, picture = glyph.bitmap)
         }
         Column(Modifier.padding(top = 16.dp)) {
             Text(entry.title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
