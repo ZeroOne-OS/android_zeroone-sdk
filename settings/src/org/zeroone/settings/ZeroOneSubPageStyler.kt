@@ -22,6 +22,8 @@ import android.widget.ImageView
 import android.widget.Toolbar
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
@@ -34,6 +36,7 @@ import com.android.settingslib.widget.theme.R as ThemeR
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import org.zeroone.support.expressive.ZeroOneStyle
+import org.zeroone.support.expressive.fieldColors
 
 /** The colors our look gives to views; the same ones its composables use. */
 internal class PagePaint(private val context: Context) {
@@ -43,8 +46,15 @@ internal class PagePaint(private val context: Context) {
     @ColorInt val row = color(R.color.zeroone_row)
     @ColorInt val ink = color(ThemeR.color.settingslib_materialColorOnSurface)
     @ColorInt val accent = color(ThemeR.color.settingslib_materialColorPrimary)
-    @ColorInt val field = color(ThemeR.color.settingslib_materialColorPrimaryContainer)
-    @ColorInt val onField = color(ThemeR.color.settingslib_materialColorOnPrimaryContainer)
+
+    private val onSystemColor = fieldColors(
+        container = Color(color(ThemeR.color.settingslib_materialColorPrimaryContainer)),
+        content = Color(color(ThemeR.color.settingslib_materialColorOnPrimaryContainer)),
+        accent = Color(accent),
+        dark = context.resources.configuration.isNightModeActive,
+    )
+    @ColorInt val field = onSystemColor.container.toArgb()
+    @ColorInt val onField = onSystemColor.content.toArgb()
 
     @ColorInt
     fun color(@ColorRes id: Int): Int = ContextCompat.getColor(context, id)
