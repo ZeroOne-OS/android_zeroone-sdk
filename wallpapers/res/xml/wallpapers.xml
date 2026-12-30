@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Read by WallpaperParserImpl of WallpaperPicker2. The attributes have no namespace. Every title has
+     to be different: the row of wallpapers in Wallpaper & style takes it as the id of the item. -->
+<wallpapers>
+    <category
+        id="zeroone_wallpapers"
+        featured="zeroone_big_cobalt"
+        title="@string/collection_title">
+        <static-wallpaper
+            id="zeroone_big_cobalt"
+            src="@drawable/zeroone_big_cobalt"
+            thumbnail="@drawable/zeroone_big_cobalt_small"
+            title="@string/zeroone_big_cobalt_title" />
+        <static-wallpaper
+            id="zeroone_big_daylight"
+            src="@drawable/zeroone_big_daylight"
+            thumbnail="@drawable/zeroone_big_daylight_small"
+            title="@string/zeroone_big_daylight_title" />
+        <static-wallpaper
+            id="zeroone_big_violet"
+            src="@drawable/zeroone_big_violet"
+            thumbnail="@drawable/zeroone_big_violet_small"
+            title="@string/zeroone_big_violet_title" />
+        <static-wallpaper
+            id="zeroone_big_emerald"
+            src="@drawable/zeroone_big_emerald"
+            thumbnail="@drawable/zeroone_big_emerald_small"
+            title="@string/zeroone_big_emerald_title" />
+        <static-wallpaper
+            id="zeroone_big_ember"
+            src="@drawable/zeroone_big_ember"
+            thumbnail="@drawable/zeroone_big_ember_small"
+            title="@string/zeroone_big_ember_title" />
+        <static-wallpaper
+            id="zeroone_big_rose"
+            src="@drawable/zeroone_big_rose"
+            thumbnail="@drawable/zeroone_big_rose_small"
+            title="@string/zeroone_big_rose_title" />
+        <static-wallpaper
+            id="zeroone_big_sand"
+            src="@drawable/zeroone_big_sand"
+            thumbnail="@drawable/zeroone_big_sand_small"
+            title="@string/zeroone_big_sand_title" />
+        <static-wallpaper
+            id="zeroone_big_midnight"
+            src="@drawable/zeroone_big_midnight"
+            thumbnail="@drawable/zeroone_big_midnight_small"
+            title="@string/zeroone_big_midnight_title" />
+        <static-wallpaper
+            id="zeroone_mark_cobalt"
+            src="@drawable/zeroone_mark_cobalt"
+            thumbnail="@drawable/zeroone_mark_cobalt_small"
+            title="@string/zeroone_mark_cobalt_title" />
+        <static-wallpaper
+            id="zeroone_mark_daylight"
+            src="@drawable/zeroone_mark_daylight"
+            thumbnail="@drawable/zeroone_mark_daylight_small"
+            title="@string/zeroone_mark_daylight_title" />
+        <static-wallpaper
+            id="zeroone_mark_violet"
+            src="@drawable/zeroone_mark_violet"
+            thumbnail="@drawable/zeroone_mark_violet_small"
+            title="@string/zeroone_mark_violet_title" />
+        <static-wallpaper
+            id="zeroone_mark_emerald"
+            src="@drawable/zeroone_mark_emerald"
+            thumbnail="@drawable/zeroone_mark_emerald_small"
+            title="@string/zeroone_mark_emerald_title" />
+        <static-wallpaper
+            id="zeroone_mark_ember"
+            src="@drawable/zeroone_mark_ember"
+            thumbnail="@drawable/zeroone_mark_ember_small"
+            title="@string/zeroone_mark_ember_title" />
+        <static-wallpaper
+            id="zeroone_mark_rose"
+            src="@drawable/zeroone_mark_rose"
+            thumbnail="@drawable/zeroone_mark_rose_small"
+            title="@string/zeroone_mark_rose_title" />
+        <static-wallpaper
+            id="zeroone_mark_sand"
+            src="@drawable/zeroone_mark_sand"
+            thumbnail="@drawable/zeroone_mark_sand_small"
+            title="@string/zeroone_mark_sand_title" />
+        <static-wallpaper
+            id="zeroone_mark_midnight"
+            src="@drawable/zeroone_mark_midnight"
+            thumbnail="@drawable/zeroone_mark_midnight_small"
+            title="@string/zeroone_mark_midnight_title" />
+    </category>
+</wallpapers>

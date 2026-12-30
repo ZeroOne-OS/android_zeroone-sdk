@@ -18,6 +18,7 @@ Apps of ZeroOne, like ZeroOne Hub or ZeroEngine, have repositories of their own.
 | `wmshell/src` | WindowManager Shell | `zeroone-sdk-wmshell-sources` |
 | `settings/src` | Settings | `zeroone-sdk-settings-sources` |
 | `overlays` | packages of their own | `zeroone-sdk-overlays` |
+| `wallpapers` | `ZeroOneWallpapers`, an app without code | |
 | `tools` | not in the ROM | |
 
 The groups are sources, not libraries: each file is compiled together with the part it belongs to

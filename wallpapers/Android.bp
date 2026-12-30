@@ -1,0 +1,15 @@
+//
+// SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["zeroone-sdk_license"],
+}
+
+// The wallpapers of ZeroOne in Wallpaper & style. No code: the picker reads res/xml/wallpapers.xml.
+android_app {
+    name: "ZeroOneWallpapers",
+    sdk_version: "current",
+    product_specific: true,
+}

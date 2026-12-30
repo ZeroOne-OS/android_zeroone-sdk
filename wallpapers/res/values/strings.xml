@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Names, the same in every language -->
+<resources>
+    <string name="app_name" translatable="false">ZeroOne Wallpapers</string>
+    <string name="collection_title" translatable="false">ZeroOne</string>
+    <string name="zeroone_big_cobalt_title" translatable="false">Cobalt</string>
+    <string name="zeroone_big_daylight_title" translatable="false">Daylight</string>
+    <string name="zeroone_big_violet_title" translatable="false">Violet</string>
+    <string name="zeroone_big_emerald_title" translatable="false">Emerald</string>
+    <string name="zeroone_big_ember_title" translatable="false">Ember</string>
+    <string name="zeroone_big_rose_title" translatable="false">Rose</string>
+    <string name="zeroone_big_sand_title" translatable="false">Sand</string>
+    <string name="zeroone_big_midnight_title" translatable="false">Midnight</string>
+    <string name="zeroone_mark_cobalt_title" translatable="false">Cobalt Mark</string>
+    <string name="zeroone_mark_daylight_title" translatable="false">Daylight Mark</string>
+    <string name="zeroone_mark_violet_title" translatable="false">Violet Mark</string>
+    <string name="zeroone_mark_emerald_title" translatable="false">Emerald Mark</string>
+    <string name="zeroone_mark_ember_title" translatable="false">Ember Mark</string>
+    <string name="zeroone_mark_rose_title" translatable="false">Rose Mark</string>
+    <string name="zeroone_mark_sand_title" translatable="false">Sand Mark</string>
+    <string name="zeroone_mark_midnight_title" translatable="false">Midnight Mark</string>
+</resources>
