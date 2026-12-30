@@ -1,0 +1,367 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.zeroone.settings
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
+import android.util.TypedValue
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
+import androidx.preference.PreferenceGroupAdapter
+import androidx.recyclerview.widget.RecyclerView
+import com.android.settings.R
+import com.android.settings.SettingsPreferenceFragment
+import com.android.settings.homepage.TopLevelSettings
+import com.android.settingslib.widget.FooterPreference
+import com.android.settingslib.widget.GroupSectionDividerMixin
+import com.android.settingslib.widget.LayoutPreference
+import com.android.settingslib.widget.MainSwitchPreference
+import com.android.settingslib.widget.SpacePreference
+import com.android.settingslib.widget.UntitledPreferenceCategory
+import com.android.settingslib.widget.theme.R as ThemeR
+import org.zeroone.support.expressive.ConnectedRowDrawable
+import org.zeroone.support.expressive.CookieBadgeDrawable
+import org.zeroone.support.expressive.GroupPosition
+
+/**
+ * Gives the preferences of all pages the look of our own rows (ZeroOneRow in ZeroOneExpressiveUI):
+ * the grounds and gaps, the titles of the groups and the icons. Icons in full color, such as those
+ * of apps, stay as they are.
+ */
+object ZeroOnePreferenceStyler {
+
+    private val LOBES = intArrayOf(9, 4, 8, 6)
+    private val DEPTHS = floatArrayOf(0.06f, 0.11f, 0.09f, 0.05f)
+    private val GROUNDS = intArrayOf(
+        ThemeR.color.settingslib_materialColorPrimary,
+        ThemeR.color.settingslib_materialColorTertiary,
+        ThemeR.color.settingslib_materialColorOnPrimaryContainer,
+        ThemeR.color.settingslib_materialColorOnTertiaryContainer,
+    )
+    private val INKS = intArrayOf(
+        ThemeR.color.settingslib_materialColorOnPrimary,
+        ThemeR.color.settingslib_materialColorOnTertiary,
+        ThemeR.color.settingslib_materialColorPrimaryContainer,
+        ThemeR.color.settingslib_materialColorTertiaryContainer,
+    )
+
+    private data class OrigTitleState(
+        val typeface: Typeface?,
+        val textColors: ColorStateList?,
+        val textSizePx: Float,
+        val letterSpacing: Float,
+        val allCaps: Boolean,
+        val padStart: Int,
+        val padTop: Int,
+        val padEnd: Int,
+        val padBottom: Int,
+    )
+
+    private data class OrigIconState(
+        val width: Int,
+        val height: Int,
+        val padStart: Int,
+        val padTop: Int,
+        val padEnd: Int,
+        val padBottom: Int,
+        val background: Drawable?,
+        val tint: ColorStateList?,
+    )
+
+    @JvmStatic
+    fun attach(fragment: SettingsPreferenceFragment, recyclerView: RecyclerView?) {
+        if (recyclerView == null) return
+        val isHomepage = fragment is TopLevelSettings
+        if (isHomepage) return
+
+        recyclerView.itemAnimator?.changeDuration = 120L
+        val paint = PagePaint(recyclerView.context)
+        addSlash(fragment, recyclerView, paint)
+
+        var observedAdapter: RecyclerView.Adapter<*>? = null
+        val restyleRunnable = Runnable {
+            for (i in 0 until recyclerView.childCount) {
+                styleChild(recyclerView, recyclerView.getChildAt(i), paint)
+            }
+        }
+        val dataObserver = object : RecyclerView.AdapterDataObserver() {
+            private fun scheduleRestyle() {
+                recyclerView.removeCallbacks(restyleRunnable)
+                recyclerView.post(restyleRunnable)
+            }
+
+            override fun onChanged() = scheduleRestyle()
+            override fun onItemRangeChanged(positionStart: Int, itemCount: Int) = scheduleRestyle()
+            override fun onItemRangeChanged(positionStart: Int, itemCount: Int, payload: Any?) = scheduleRestyle()
+            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = scheduleRestyle()
+            override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = scheduleRestyle()
+            override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) = scheduleRestyle()
+        }
+
+        fun ensureAdapterObserved() {
+            val adapter = recyclerView.adapter
+            if (adapter === observedAdapter) return
+            try {
+                observedAdapter?.unregisterAdapterDataObserver(dataObserver)
+            } catch (_: IllegalStateException) {
+            }
+            observedAdapter = adapter
+            if (adapter != null) {
+                try {
+                    adapter.registerAdapterDataObserver(dataObserver)
+                } catch (_: IllegalStateException) {
+                }
+            }
+        }
+
+        recyclerView.addOnAttachStateChangeListener(
+            object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    ensureAdapterObserved()
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    recyclerView.removeCallbacks(restyleRunnable)
+                    try {
+                        observedAdapter?.unregisterAdapterDataObserver(dataObserver)
+                    } catch (_: IllegalStateException) {
+                    }
+                    observedAdapter = null
+                }
+            },
+        )
+
+        recyclerView.addOnChildAttachStateChangeListener(
+            object : RecyclerView.OnChildAttachStateChangeListener {
+                override fun onChildViewAttachedToWindow(view: View) {
+                    ensureAdapterObserved()
+                    styleChild(recyclerView, view, paint)
+                }
+
+                override fun onChildViewDetachedFromWindow(view: View) = Unit
+            },
+        )
+    }
+
+    /** Only under the bar itself: a list inside of tabs, or below something else, is not there. */
+    private fun addSlash(fragment: SettingsPreferenceFragment, recyclerView: RecyclerView, paint: PagePaint) {
+        val bar = fragment.activity?.findViewById<View>(R.id.app_bar)
+        if (bar?.getTag(R.id.zeroone_tag_field) != true || fragment.parentFragment != null) return
+        // A page with a field of its own goes on from the bar by itself
+        val first = fragment.preferenceScreen?.takeIf { it.preferenceCount > 0 }?.getPreference(0)
+        if (first is BatteryFieldPreference) return
+        recyclerView.addItemDecoration(
+            SlashDecoration(recyclerView.context, paint.field) {
+                fragment.activity?.findViewById<View>(R.id.switch_bar)?.isShown != true &&
+                    fragment.view?.findViewById<View>(R.id.pinned_header)?.isShown != true
+            },
+        )
+    }
+
+    private fun styleChild(recyclerView: RecyclerView, view: View, paint: PagePaint) {
+        val adapter = recyclerView.adapter as? PreferenceGroupAdapter ?: return
+        val pos = recyclerView.getChildAdapterPosition(view)
+        if (pos == RecyclerView.NO_POSITION || pos >= adapter.itemCount) return
+        val pref = adapter.getItem(pos) ?: return
+        val context = view.context
+
+        applyConnectedRowBackground(context, adapter, pos, pref, view, paint)
+        styleCategoryTitle(context, pref, view, paint)
+        styleIconBadge(context, pref, pos, view, paint)
+    }
+
+    private fun isRowItem(pref: Preference?): Boolean {
+        if (pref == null) return false
+        if (pref is PreferenceCategory) return false
+        if (pref is GroupSectionDividerMixin) return false
+        if (pref is SpacePreference) return false
+        if (pref is LayoutPreference) return false
+        if (pref is MainSwitchPreference) return false
+        if (pref is FooterPreference) return false
+        return true
+    }
+
+    private fun applyConnectedRowBackground(
+        context: Context,
+        adapter: PreferenceGroupAdapter,
+        pos: Int,
+        pref: Preference,
+        view: View,
+        paint: PagePaint,
+    ) {
+        if (!isRowItem(pref)) return
+        val prevIsRow = pos > 0 && isRowItem(adapter.getItem(pos - 1)) &&
+            adapter.getItem(pos - 1)?.parent === pref.parent
+        val nextIsRow = pos + 1 < adapter.itemCount && isRowItem(adapter.getItem(pos + 1)) &&
+            adapter.getItem(pos + 1)?.parent === pref.parent
+
+        val groupPos = when {
+            !prevIsRow && !nextIsRow -> GroupPosition.SINGLE
+            !prevIsRow && nextIsRow -> GroupPosition.FIRST
+            prevIsRow && nextIsRow -> GroupPosition.MIDDLE
+            else -> GroupPosition.LAST
+        }
+
+        val density = context.resources.displayMetrics.density
+        // settingslib_expressive_preference already enforces minHeight=72dp and 16dp vertical
+        // text-frame padding; keep the vertical padding small (matching
+        // SettingsLib's round background) and report the exact same padding from the drawable so
+        // SettingsPreferenceGroupAdapter in-place rebinds (e.g. toggling a SwitchPreferenceCompat)
+        // never shrink or shift the row.
+        val padH = (32 * density).toInt()
+        val padV = (2 * density).toInt()
+        view.background = ConnectedRowDrawable.create(
+            context = context,
+            position = groupPos,
+            surfaceColor = paint.row,
+            horizontalInsetDp = 16f,
+            outerRadiusDp = 28f,
+            innerRadiusDp = 7f,
+            gapDp = 3f,
+            contentPaddingHorizontalDp = 32f,
+            contentPaddingVerticalDp = 2f,
+        )
+        view.setPaddingRelative(padH, padV, padH, padV)
+    }
+
+    private fun styleCategoryTitle(context: Context, pref: Preference, view: View, paint: PagePaint) {
+        val title = view.findViewById<TextView>(android.R.id.title) ?: return
+        val isTitledCategory = pref is PreferenceCategory &&
+            pref !is UntitledPreferenceCategory &&
+            !pref.title.isNullOrBlank()
+
+        if (isTitledCategory) {
+            if (title.getTag(R.id.zeroone_tag_orig_title_state) == null) {
+                title.setTag(
+                    R.id.zeroone_tag_orig_title_state,
+                    OrigTitleState(
+                        typeface = title.typeface,
+                        textColors = title.textColors,
+                        textSizePx = title.textSize,
+                        letterSpacing = title.letterSpacing,
+                        allCaps = title.isAllCaps,
+                        padStart = title.paddingStart,
+                        padTop = title.paddingTop,
+                        padEnd = title.paddingEnd,
+                        padBottom = title.paddingBottom,
+                    ),
+                )
+            }
+            val dp = { v: Int -> (v * context.resources.displayMetrics.density).toInt() }
+            title.isAllCaps = false
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (paint.expressive) 20f else 15f)
+            title.letterSpacing = 0f
+            title.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            title.setTextColor(if (paint.expressive) paint.ink else paint.accent)
+            title.setPaddingRelative(dp(12), dp(14), dp(12), dp(8))
+        } else {
+            val orig = title.getTag(R.id.zeroone_tag_orig_title_state) as? OrigTitleState
+            if (orig != null) {
+                title.isAllCaps = orig.allCaps
+                title.setTextSize(TypedValue.COMPLEX_UNIT_PX, orig.textSizePx)
+                title.letterSpacing = orig.letterSpacing
+                title.typeface = orig.typeface
+                if (orig.textColors != null) {
+                    title.setTextColor(orig.textColors)
+                }
+                title.setPaddingRelative(orig.padStart, orig.padTop, orig.padEnd, orig.padBottom)
+                title.setTag(R.id.zeroone_tag_orig_title_state, null)
+            }
+        }
+    }
+
+    private fun styleIconBadge(context: Context, pref: Preference, pos: Int, view: View, paint: PagePaint) {
+        val iconView = view.findViewById<ImageView>(android.R.id.icon) ?: return
+        if (shouldBadgeIcon(context, pref, iconView)) {
+            applyCookieIconBadge(context, iconView, pos, paint)
+        } else {
+            restoreIconIfNeeded(iconView)
+        }
+    }
+
+    private fun shouldBadgeIcon(
+        context: Context,
+        pref: Preference,
+        iconView: ImageView,
+    ): Boolean {
+        if (!isRowItem(pref)) return false
+        if (iconView.visibility != View.VISIBLE) return false
+        val drawable = iconView.drawable ?: return false
+        if (drawable is BitmapDrawable || drawable is AdaptiveIconDrawable || drawable is LayerDrawable) {
+            return false
+        }
+        val maxPx = (28 * context.resources.displayMetrics.density).toInt()
+        if (drawable.intrinsicWidth > maxPx || drawable.intrinsicHeight > maxPx) {
+            return false
+        }
+        return true
+    }
+
+    private fun applyCookieIconBadge(context: Context, iconView: ImageView, pos: Int, paint: PagePaint) {
+        if (iconView.getTag(R.id.zeroone_tag_orig_icon_state) == null) {
+            val lp = iconView.layoutParams
+            iconView.setTag(
+                R.id.zeroone_tag_orig_icon_state,
+                OrigIconState(
+                    width = lp?.width ?: ViewGroup.LayoutParams.WRAP_CONTENT,
+                    height = lp?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT,
+                    padStart = iconView.paddingStart,
+                    padTop = iconView.paddingTop,
+                    padEnd = iconView.paddingEnd,
+                    padBottom = iconView.paddingBottom,
+                    background = iconView.background,
+                    tint = iconView.imageTintList,
+                ),
+            )
+        }
+        val dp = { v: Int -> (v * context.resources.displayMetrics.density).toInt() }
+        val styleMode = CookieBadgeDrawable.readStyleMode(context)
+        val badgeSize = dp(40)
+        val pad = if (styleMode == CookieBadgeDrawable.STYLE_NONE) dp(6) else dp(9)
+        // One quiet color, or colors and shapes in turn: the same ones RowBadge takes
+        val look = if (paint.expressive) pos % 4 else 0
+        val bare = styleMode == CookieBadgeDrawable.STYLE_NONE
+        val ground = if (paint.expressive) paint.color(GROUNDS[look]) else paint.field
+        val ink = if (paint.expressive) paint.color(INKS[look]) else paint.onField
+        iconView.background = if (bare) {
+            null
+        } else {
+            CookieBadgeDrawable(ground, LOBES[look], DEPTHS[look], styleMode)
+        }
+        iconView.setPaddingRelative(pad, pad, pad, pad)
+        iconView.scaleType = ImageView.ScaleType.FIT_CENTER
+        iconView.imageTintList = ColorStateList.valueOf(if (bare) paint.accent else ink)
+        iconView.layoutParams?.let { lp ->
+            if (lp.width != badgeSize || lp.height != badgeSize) {
+                lp.width = badgeSize
+                lp.height = badgeSize
+                iconView.layoutParams = lp
+            }
+        }
+    }
+
+    private fun restoreIconIfNeeded(iconView: ImageView) {
+        val orig = iconView.getTag(R.id.zeroone_tag_orig_icon_state) as? OrigIconState ?: return
+        iconView.background = orig.background
+        iconView.setPaddingRelative(orig.padStart, orig.padTop, orig.padEnd, orig.padBottom)
+        iconView.imageTintList = orig.tint
+        iconView.layoutParams?.let { lp ->
+            lp.width = orig.width
+            lp.height = orig.height
+            iconView.layoutParams = lp
+        }
+        iconView.setTag(R.id.zeroone_tag_orig_icon_state, null)
+    }
+}
