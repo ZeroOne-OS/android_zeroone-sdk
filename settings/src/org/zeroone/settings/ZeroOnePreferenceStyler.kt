@@ -44,17 +44,16 @@ object ZeroOnePreferenceStyler {
 
     private val LOBES = intArrayOf(9, 4, 8, 6)
     private val DEPTHS = floatArrayOf(0.06f, 0.11f, 0.09f, 0.05f)
+    // The accents only, they are about as bright as each other in every theme
     private val GROUNDS = intArrayOf(
         ThemeR.color.settingslib_materialColorPrimary,
         ThemeR.color.settingslib_materialColorTertiary,
-        ThemeR.color.settingslib_materialColorOnPrimaryContainer,
-        ThemeR.color.settingslib_materialColorOnTertiaryContainer,
+        ThemeR.color.settingslib_materialColorSecondary,
     )
     private val INKS = intArrayOf(
         ThemeR.color.settingslib_materialColorOnPrimary,
         ThemeR.color.settingslib_materialColorOnTertiary,
-        ThemeR.color.settingslib_materialColorPrimaryContainer,
-        ThemeR.color.settingslib_materialColorTertiaryContainer,
+        ThemeR.color.settingslib_materialColorOnSecondary,
     )
 
     private data class OrigTitleState(
@@ -333,8 +332,8 @@ object ZeroOnePreferenceStyler {
         // One quiet color, or colors and shapes in turn: the same ones RowBadge takes
         val look = if (paint.expressive) pos % 4 else 0
         val bare = styleMode == CookieBadgeDrawable.STYLE_NONE
-        val ground = if (paint.expressive) paint.color(GROUNDS[look]) else paint.field
-        val ink = if (paint.expressive) paint.color(INKS[look]) else paint.onField
+        val ground = if (paint.expressive) paint.color(GROUNDS[pos % GROUNDS.size]) else paint.field
+        val ink = if (paint.expressive) paint.color(INKS[pos % INKS.size]) else paint.onField
         iconView.background = if (bare) {
             null
         } else {
