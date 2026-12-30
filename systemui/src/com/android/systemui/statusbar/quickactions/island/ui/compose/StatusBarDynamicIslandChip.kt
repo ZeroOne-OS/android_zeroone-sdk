@@ -76,15 +76,13 @@ import com.android.systemui.statusbar.quickactions.island.shared.DynamicIslandFe
 import com.android.systemui.statusbar.quickactions.island.shared.DynamicIslandFeatureSettings.observeDynamicIslandWidth
 import kotlin.math.ceil
 
-/** The height of the pill and how wide it may get, from the settings and the status bar. */
+/** The height of the pill and how wide it may get, from the settings. */
 @Immutable
 internal data class IslandPillSize(val height: Dp, val minWidth: Dp, val maxWidth: Dp)
 
 @Composable
 internal fun rememberIslandPillSize(ink: Boolean): IslandPillSize {
-    val statusBarHeight = dimensionResource(R.dimen.status_bar_height)
-    val fits = (statusBarHeight - PillVerticalMargin * 2).coerceIn(MinPillHeight, MaxPillHeight)
-    val height = fits * rememberDynamicIslandHeightScale() * if (ink) INK_HEIGHT else 1f
+    val height = PillHeight * rememberDynamicIslandHeightScale() * if (ink) INK_HEIGHT else 1f
     return IslandPillSize(height, rememberDynamicIslandWidth(), MaxDynamicIslandWidth)
 }
 
@@ -145,7 +143,7 @@ internal fun IslandPillRow(
     height: Dp,
     cameraGap: Dp,
     modifier: Modifier = Modifier,
-    sidePadding: Dp = if (colors.ink) 12.dp else 5.dp,
+    sidePadding: Dp = if (colors.ink) 12.dp else 4.dp,
 ) {
     CameraSplitRow(
         leadingCount = 1,
@@ -156,7 +154,7 @@ internal fun IslandPillRow(
             IslandBadge(
                 activity = activity,
                 colors = colors,
-                size = if (colors.ink) height * 0.53f else height - 10.dp,
+                size = if (colors.ink) height * 0.53f else height - 8.dp,
             )
         }
         val isPlaying = activity.isPlaying
@@ -165,9 +163,9 @@ internal fun IslandPillRow(
                 AudioReactiveBars(
                     isPlaying = isPlaying,
                     color = colors.accent,
-                    barWidth = 3.5.dp,
-                    maxBarHeight = 16.dp,
-                    spacing = 3.dp,
+                    barWidth = 3.dp,
+                    maxBarHeight = 13.dp,
+                    spacing = 2.5.dp,
                 )
             }
         } else {
@@ -330,9 +328,7 @@ private fun CameraSplitRow(
 
 private val CameraSplitSpacing = 6.dp
 private val NoCameraGap = 10.dp
-private val PillVerticalMargin = 3.dp
-private val MinPillHeight = 32.dp
-private val MaxPillHeight = 40.dp
+private val PillHeight = 32.dp
 private const val INK_HEIGHT = 0.95f
 internal val CallExtraHeight = 2.dp
 internal val CallMinWidth = 146.dp

@@ -134,8 +134,8 @@ import kotlinx.coroutines.isActive
 private val PlayPauseSize = 42.dp
 private val ControlButtonSize = 36.dp
 private val ControlIconSize = 18.dp
-private val MediaCardArtSize = 96.dp
-private val MediaEndIconSize = 22.dp
+private val MediaCardArtSize = 56.dp
+private val MediaEndIconSize = 20.dp
 private val SeekBarHeight = 24.dp
 
 /** Compact scrub hit-area + sleek linear bar for obsidian capsule media. */
@@ -580,7 +580,7 @@ internal fun MediaCard(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             IslandTopRow(
                 app = rememberAppLabel(event.packageName),
@@ -602,7 +602,7 @@ internal fun MediaCard(
                             onClick = openApp,
                         ),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 MediaCardArt(art, event.appIcon, look)
                 val title =
@@ -620,18 +620,18 @@ internal fun MediaCard(
                         Text(
                             text = trackLine,
                             color = look.text,
-                            fontSize = 24.sp,
-                            lineHeight = 30.sp,
+                            fontSize = 17.sp,
+                            lineHeight = 22.sp,
                             fontWeight = if (look.ink) FontWeight.Normal else FontWeight.Bold,
-                            maxLines = 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (artistLine.isNotEmpty()) {
                             Text(
                                 text = artistLine,
                                 color = look.secondary,
-                                fontSize = 16.sp,
-                                lineHeight = 22.sp,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -654,6 +654,7 @@ internal fun MediaCard(
                     interactor = interactor,
                     accent = look.accent,
                     look = look,
+                    cinematic = true,
                 )
             }
 
@@ -678,13 +679,13 @@ private fun MediaCardArt(
 ) {
     val shape =
         if (look.ink) {
-            RoundedCornerShape(24.dp)
+            RoundedCornerShape(14.dp)
         } else {
             RoundedCornerShape(
-                topStart = 32.dp,
-                topEnd = 32.dp,
-                bottomEnd = 32.dp,
-                bottomStart = 10.dp,
+                topStart = 18.dp,
+                topEnd = 18.dp,
+                bottomEnd = 18.dp,
+                bottomStart = 6.dp,
             )
         }
     Box(
@@ -704,16 +705,16 @@ private fun MediaCardArt(
                 )
             appIcon != null ->
                 Image(
-                    bitmap = appIcon.toScaledBitmap(48.dp),
+                    bitmap = appIcon.toScaledBitmap(32.dp),
                     contentDescription = null,
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(32.dp),
                 )
             else ->
                 Icon(
                     Icons.Filled.MusicNote,
                     contentDescription = null,
                     tint = look.accent,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(26.dp),
                 )
         }
     }
@@ -730,7 +731,7 @@ private fun MediaCardButtons(
     onToggleLyrics: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(if (look.ink) 56.dp else 64.dp),
+        modifier = Modifier.fillMaxWidth().height(48.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -800,14 +801,14 @@ private fun RowScope.MediaTransportButton(
 ) {
     val iconSize =
         when {
-            look.ink -> if (isMain) 46.dp else 34.dp
-            else -> if (isMain) 28.dp else 24.dp
+            look.ink -> if (isMain) 38.dp else 30.dp
+            else -> if (isMain) 26.dp else 22.dp
         }
     Box(
         modifier =
             Modifier.weight(if (isMain && !look.ink) 1.7f else 1f)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(if (isMain) 32.dp else 20.dp))
+                .clip(RoundedCornerShape(if (isMain) 24.dp else 16.dp))
                 .background(
                     when {
                         look.ink -> Color.Transparent
@@ -1674,7 +1675,7 @@ private fun MediaSeekBar(
     interactor: IslandActions,
     accent: Color,
     cinematic: Boolean = false,
-    /** The colors of the island's look, for its card. The times then go below the bar. */
+    /** The colors of the island's look, for its card. */
     look: IslandLookColors? = null,
 ) {
     val mediaProgress = rememberMediaProgress(event)
@@ -1751,7 +1752,7 @@ private fun MediaSeekBar(
         look?.secondary ?: if (cinematic) Color.White.copy(alpha = 0.55f) else SubtleGray
     val timeStyle =
         if (look != null) {
-            TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
+            TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
         } else if (cinematic) {
             TextStyle(
                 color = labelColor,
@@ -1871,17 +1872,6 @@ private fun MediaSeekBar(
                     accent = accent,
                     isScrubbing = isScrubbing,
                 )
-            } else if (look != null) {
-                ExpressiveWavySeekBarView(
-                    displayFraction = displayFraction,
-                    accent = look.accent,
-                    isPlaying = isPlaying,
-                    isScrubbing = isScrubbing,
-                    modifier = Modifier.fillMaxWidth(),
-                    trackColor = look.track,
-                    thumbColor = look.accent,
-                    thickness = 4.dp,
-                )
             } else {
                 MediaSquiggleSeekBarView(
                     displayFraction = displayFraction,
@@ -1952,6 +1942,17 @@ private fun MediaSeekBar(
                             accent = accent,
                             isScrubbing = isScrubbing || seekPointerDown,
                             modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else if (look != null) {
+                        ExpressiveWavySeekBarView(
+                            displayFraction = displayFraction,
+                            accent = look.accent,
+                            isPlaying = isPlaying,
+                            isScrubbing = isScrubbing || seekPointerDown,
+                            modifier = Modifier.fillMaxWidth(),
+                            trackColor = look.track,
+                            thumbColor = look.accent,
+                            thickness = 4.dp,
                         )
                     } else if (expressiveMedia) {
                         ExpressiveWavySeekBarView(

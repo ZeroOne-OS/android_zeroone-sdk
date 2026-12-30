@@ -139,7 +139,7 @@ fun StatusBarPopup(
     sideEdge: DynamicIslandCutoutEdge? = null,
     cameraCenterY: Float? = null,
     cameraGap: Dp = 0.dp,
-    pillHeight: Dp = 40.dp,
+    pillHeight: Dp = 32.dp,
     isQuick: Boolean = false,
     onExpand: () -> Unit = {},
     stackedChips: List<PopupChipModel.Shown>? = null,

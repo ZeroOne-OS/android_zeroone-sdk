@@ -146,7 +146,7 @@ internal fun islandCardPadding(ink: Boolean, camera: IslandCardCamera?): Padding
         start = side,
         end = side,
         top = camera?.let { (it.centerY - TopRowHeight / 2).coerceAtLeast(4.dp) } ?: top,
-        bottom = if (ink) 12.dp else 18.dp,
+        bottom = if (ink) 12.dp else 14.dp,
     )
 }
 
@@ -157,9 +157,9 @@ internal fun IslandActivityBody(
     colors: IslandLookColors = islandLookColors(activity.tone),
     camera: IslandCardCamera? = null,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier =
                 if (activity.onOpen != null) {
                     Modifier.clickable(
@@ -230,7 +230,7 @@ internal fun IslandTopRow(
 private fun IslandStripRow(strip: IslandStrip, colors: IslandLookColors) {
     val style =
         TextStyle(
-            fontSize = if (colors.ink) 15.sp else 14.sp,
+            fontSize = 14.sp,
             fontWeight = if (colors.ink) FontWeight.Medium else FontWeight.SemiBold,
         )
     val open =
@@ -239,11 +239,11 @@ private fun IslandStripRow(strip: IslandStrip, colors: IslandLookColors) {
         Row(
             modifier =
                 if (colors.ink) {
-                    Modifier.fillMaxWidth().then(open).padding(bottom = 12.dp)
+                    Modifier.fillMaxWidth().then(open).padding(bottom = 10.dp)
                 } else {
                     Modifier.fillMaxWidth()
-                        .height(40.dp)
-                        .clip(RoundedCornerShape(20.dp))
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(18.dp))
                         .background(colors.strip)
                         .then(open)
                         .padding(horizontal = 16.dp)
@@ -275,7 +275,7 @@ private fun IslandHeadline(activity: IslandActivity, colors: IslandLookColors) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (colors.ink) 16.dp else 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         activity.lead?.let { IslandLeadMark(it, colors) }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -297,7 +297,7 @@ private fun IslandHeadline(activity: IslandActivity, colors: IslandLookColors) {
                 Text(
                     text = activity.sub,
                     color = colors.secondary,
-                    style = TextStyle(fontSize = 16.sp, lineHeight = 22.sp),
+                    style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -309,9 +309,9 @@ private fun IslandHeadline(activity: IslandActivity, colors: IslandLookColors) {
 /** Large for a time or a name, smaller for a sentence. */
 private fun titleSize(activity: IslandActivity): TextUnit =
     when {
-        activity.title.length > 34 -> 20.sp
-        activity.isLongTitle || activity.title.length > 16 -> 24.sp
-        else -> 30.sp
+        activity.title.length > 34 -> 15.sp
+        activity.isLongTitle || activity.title.length > 16 -> 17.sp
+        else -> 22.sp
     }
 
 @Composable
@@ -328,7 +328,7 @@ private fun IslandLeadMark(lead: IslandLead, colors: IslandLookColors) {
         is IslandLead.Letter ->
             Box(
                 modifier =
-                    Modifier.size(if (colors.ink) 58.dp else LeadSize)
+                    Modifier.size(LeadSize)
                         .clip(if (colors.ink) CircleShape else LobedShape(6))
                         .background(colors.letter),
                 contentAlignment = Alignment.Center,
@@ -336,7 +336,7 @@ private fun IslandLeadMark(lead: IslandLead, colors: IslandLookColors) {
                 Text(
                     lead.text,
                     color = colors.onLetter,
-                    fontSize = if (colors.ink) 24.sp else 25.sp,
+                    fontSize = 20.sp,
                     fontWeight = if (colors.ink) FontWeight.Medium else FontWeight.Bold,
                     maxLines = 1,
                 )
@@ -347,7 +347,7 @@ private fun IslandLeadMark(lead: IslandLead, colors: IslandLookColors) {
                     lead.icon,
                     contentDescription = null,
                     tint = colors.accent,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(34.dp),
                 )
             } else {
                 Box(
@@ -359,7 +359,7 @@ private fun IslandLeadMark(lead: IslandLead, colors: IslandLookColors) {
                         lead.icon,
                         contentDescription = null,
                         tint = colors.onAccent,
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
@@ -420,7 +420,7 @@ private fun IslandExtraRow(extra: IslandExtra, colors: IslandLookColors) {
         is IslandExtra.Sound ->
             WaveformAnimation(
                 color = if (extra.isLive) colors.accent else colors.secondary,
-                modifier = Modifier.fillMaxWidth().height(28.dp),
+                modifier = Modifier.fillMaxWidth().height(24.dp),
                 isAnimating = extra.isLive,
                 barCount = 44,
             )
@@ -514,7 +514,7 @@ private fun IslandSlider(slider: IslandExtra.Slider, colors: IslandLookColors) {
                 },
         contentAlignment = Alignment.Center,
     ) {
-        IslandBar(level.toFloat() / maxLevel, colors, if (colors.ink) 14.dp else 28.dp)
+        IslandBar(level.toFloat() / maxLevel, colors, if (colors.ink) 12.dp else 24.dp)
     }
 }
 
@@ -523,7 +523,7 @@ internal fun IslandButtonRow(
     buttons: List<IslandButton>,
     colors: IslandLookColors,
     modifier: Modifier = Modifier,
-    height: Dp = if (colors.ink) 52.dp else 56.dp,
+    height: Dp = 48.dp,
 ) {
     val shown = buttons.take(MAX_BUTTONS)
     Row(
@@ -596,14 +596,14 @@ private fun RowScope.IslandActionButton(
                 it,
                 contentDescription = button.label.takeUnless { showsLabel },
                 tint = content,
-                modifier = Modifier.size(if (showsLabel) 22.dp else 26.dp),
+                modifier = Modifier.size(if (showsLabel) 20.dp else 24.dp),
             )
         }
         if (showsLabel) {
             Text(
                 text = button.label,
                 color = content,
-                fontSize = if (isCrowded && button.label.length > 9) 13.sp else 15.sp,
+                fontSize = if (isCrowded && button.label.length > 9) 12.sp else 14.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -722,6 +722,6 @@ private fun edgeFromTop(bounds: Rect, corner: Float): Path =
     }
 
 private val TopRowHeight = 20.dp
-private val LeadSize = 60.dp
+private val LeadSize = 48.dp
 private val InkCardRimTrack = Color(0xFF23292B)
 private const val MAX_BUTTONS = 3
