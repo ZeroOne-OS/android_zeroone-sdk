@@ -30,6 +30,13 @@ filegroup {
     visibility: ["//frameworks/base/core/java"],
 }
 
+// libandroid_runtime.so, see frameworks/base/core/jni/Android.bp
+filegroup {
+    name: "zeroone-sdk-framework-jni-sources",
+    srcs: ["framework/jni/**/*.cpp"],
+    visibility: ["//frameworks/base/core/jni"],
+}
+
 // services.jar, see frameworks/base/services/core/Android.bp and frameworks/base/services/Android.bp
 filegroup {
     name: "zeroone-sdk-services-sources",
@@ -47,6 +54,14 @@ filegroup {
         "systemui/compose/**/*.kt",
     ],
     visibility: ["//frameworks/base/packages/SystemUI"],
+}
+
+// WindowManager-Shell, see frameworks/base/libs/WindowManager/Shell/Android.bp
+filegroup {
+    name: "zeroone-sdk-wmshell-sources",
+    srcs: ["wmshell/src/**/*.java"],
+    path: "wmshell/src",
+    visibility: ["//frameworks/base/libs/WindowManager/Shell"],
 }
 
 // Settings-core, see packages/apps/Settings/Android.bp
