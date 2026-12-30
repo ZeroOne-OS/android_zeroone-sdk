@@ -1,0 +1,168 @@
+/*
+ * Copyright (C) 2025 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.systemui.statusbar.pipeline.shared.ui.composable
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement.spacedBy
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.LayoutDirection
+import com.android.compose.ui.graphics.painter.rememberDrawablePainter
+import com.android.systemui.statusbar.connectivity.ThemeIconController
+import com.android.systemui.statusbar.pipeline.mobile.ui.model.DualSim
+import com.android.systemui.statusbar.pipeline.shared.ui.composable.StackedMobileIconDimensions.BarsLevelIncrementSp
+import com.android.systemui.statusbar.pipeline.shared.ui.composable.StackedMobileIconDimensions.BarsVerticalPaddingSp
+import com.android.systemui.statusbar.pipeline.shared.ui.composable.StackedMobileIconDimensions.IconHeightSp
+import com.android.systemui.statusbar.pipeline.shared.ui.composable.StackedMobileIconDimensions.IconSpacingSp
+import com.android.systemui.statusbar.pipeline.shared.ui.composable.StackedMobileIconDimensions.RoamingIconPaddingTopSp
+import com.android.systemui.statusbar.pipeline.shared.ui.composable.StackedMobileIconDimensions.SecondaryBarHeightSp
+import kotlin.math.max
+
+@Composable
+internal fun StackedMobileIconOverlay(
+    viewModel: DualSim,
+    color: Color,
+    themeVersion: Long,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val iconHeight = with(density) { IconHeightSp.toDp() }
+    val paddingTop = with(density) { RoamingIconPaddingTopSp.toDp() }
+
+    val primaryDrawable = remember(viewModel.primary.level, viewModel.primary.numberOfLevels, themeVersion) {
+        ThemeIconController.getThemedSignalIcon(
+            context, viewModel.primary.level, viewModel.primary.numberOfLevels
+        )
+    }
+    val secondaryDrawable = remember(viewModel.secondary.level, viewModel.secondary.numberOfLevels, themeVersion) {
+        ThemeIconController.getThemedSignalIcon(
+            context, viewModel.secondary.level, viewModel.secondary.numberOfLevels
+        )
+    }
+
+    if (primaryDrawable == null) {
+        StackedMobileIconCanvas(viewModel, color, modifier)
+        return
+    }
+
+    val spacing = with(density) { spacedBy(IconSpacingSp.toDp()) }
+
+    Row(
+        horizontalArrangement = spacing,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.padding(top = paddingTop),
+    ) {
+        Image(
+            painter = rememberDrawablePainter(primaryDrawable),
+            contentDescription = null, // set on the top level Row
+            modifier = Modifier.height(iconHeight),
+            colorFilter = ColorFilter.tint(color, BlendMode.SrcIn),
+            contentScale = ContentScale.FillHeight,
+        )
+        Image(
+            painter = rememberDrawablePainter(secondaryDrawable),
+            contentDescription = null,
+            modifier = Modifier.height(iconHeight),
+            colorFilter = ColorFilter.tint(color, BlendMode.SrcIn),
+            contentScale = ContentScale.FillHeight,
+        )
+    }
+}
+
+@Composable
+internal fun StackedMobileIconCanvas(
+    viewModel: DualSim,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    // Removing 1 to get the real number of bars
+    val numberOfBars = max(viewModel.primary.numberOfLevels, viewModel.secondary.numberOfLevels) - 1
+    val dimensions = if (numberOfBars == 5) FiveBarsDimensions else FourBarsDimensions
+    val iconSize =
+        with(LocalDensity.current) { dimensions.totalWidth.toDp() to IconHeightSp.toDp() }
+
+    Canvas(
+        modifier.width(iconSize.first).height(iconSize.second).graphicsLayer {
+            compositingStrategy = CompositingStrategy.Offscreen
+        }
+    ) {
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        scale(if (rtl) -1f else 1f, 1f) {
+            val verticalPaddingPx = BarsVerticalPaddingSp.roundToPx()
+            val horizontalPaddingPx = dimensions.barsHorizontalPadding.roundToPx()
+            val totalPaddingWidthPx = horizontalPaddingPx * (numberOfBars - 1)
+
+            val barWidthPx = (size.width - totalPaddingWidthPx) / numberOfBars
+            val dotHeightPx = SecondaryBarHeightSp.toPx()
+            val baseBarHeightPx = dimensions.barBaseHeight.toPx()
+
+            var xOffsetPx = 0f
+            for (bar in 1..numberOfBars) {
+                // Bottom dots representing secondary sim
+                val dotYOffsetPx = size.height - dotHeightPx
+                if (bar <= viewModel.secondary.numberOfLevels) {
+                    drawMobileIconBar(
+                        level = viewModel.secondary.level,
+                        bar = bar,
+                        topLeft = Offset(xOffsetPx, dotYOffsetPx),
+                        size = Size(barWidthPx, dotHeightPx),
+                        activeColor = color,
+                    )
+                }
+
+                // Top bars representing primary sim
+                if (bar <= viewModel.primary.numberOfLevels) {
+                    val barHeightPx = baseBarHeightPx + (BarsLevelIncrementSp.toPx() * (bar - 1))
+                    val barYOffsetPx = dotYOffsetPx - verticalPaddingPx - barHeightPx
+                    drawMobileIconBar(
+                        level = viewModel.primary.level,
+                        bar = bar,
+                        topLeft = Offset(xOffsetPx, barYOffsetPx),
+                        size = Size(barWidthPx, barHeightPx),
+                        activeColor = color,
+                    )
+                }
+
+                xOffsetPx += barWidthPx + horizontalPaddingPx
+            }
+
+            if (viewModel.primary.showExclamationMark) {
+                drawExclamationCutout(color)
+            }
+        }
+    }
+}
