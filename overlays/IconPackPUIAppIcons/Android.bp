@@ -14,10 +14,6 @@
 // limitations under the License.
 //
 
-package {
-    default_applicable_licenses: ["frameworks_base_license"],
-}
-
 android_app {
     name: "IconPackPUIAppIcons",
     srcs: ["src/**/*.java"],

@@ -1,0 +1,61 @@
+//
+// SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["zeroone-sdk_license"],
+}
+
+license {
+    name: "zeroone-sdk_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "SPDX-license-identifier-BSD-3-Clause-Clear",
+        "SPDX-license-identifier-MIT",
+    ],
+    license_text: ["NOTICE"],
+}
+
+// Each group is compiled into the part of Android it belongs to, so it can use everything in
+// there. The files keep the package that they had in that part.
+
+// framework.jar, see frameworks/base/core/java/Android.bp
+filegroup {
+    name: "zeroone-sdk-framework-sources",
+    srcs: ["framework/java/**/*.java"],
+    path: "framework/java",
+    visibility: ["//frameworks/base/core/java"],
+}
+
+// services.jar, see frameworks/base/services/core/Android.bp and frameworks/base/services/Android.bp
+filegroup {
+    name: "zeroone-sdk-services-sources",
+    srcs: ["services/java/**/*.java"],
+    path: "services/java",
+    visibility: ["//frameworks/base/services:__subpackages__"],
+}
+
+// SystemUI-core, see frameworks/base/packages/SystemUI/Android.bp
+filegroup {
+    name: "zeroone-sdk-systemui-sources",
+    srcs: [
+        "systemui/src/**/*.java",
+        "systemui/src/**/*.kt",
+        "systemui/compose/**/*.kt",
+    ],
+    visibility: ["//frameworks/base/packages/SystemUI"],
+}
+
+// Settings-core, see packages/apps/Settings/Android.bp
+filegroup {
+    name: "zeroone-sdk-settings-sources",
+    srcs: [
+        "settings/src/**/*.java",
+        "settings/src/**/*.kt",
+    ],
+    path: "settings/src",
+    visibility: ["//packages/apps/Settings"],
+}
