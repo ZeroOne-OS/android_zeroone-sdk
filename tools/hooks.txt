@@ -1,0 +1,890 @@
+# file of Android, what it uses of zeroone-sdk, how often, and how many of these never run.
+# Written by hooks.py.
+# "unknown": an import of ours that hooks.py cannot find, but that is fine.
+frameworks/base/apex/jobscheduler/service/java/com/android/server/alarm/AlarmManagerService.java	com.android.server.ZeroOnePushKeepAliveService	1	0
+frameworks/base/core/java/android/animation/AnimationHandler.java	android.animation.AnimationPacer	3	0
+frameworks/base/core/java/android/app/ActivityThread.java	android.util.BoostFramework	6	0
+frameworks/base/core/java/android/app/ActivityThread.java	com.android.internal.util.android.FontController	3	0
+frameworks/base/core/java/android/app/ApplicationPackageManager.java	android.app.ZeroOnePhotosFeatures	1	0
+frameworks/base/core/java/android/app/ApplicationPackageManager.java	com.android.internal.util.PropImitationHooks	3	0
+frameworks/base/core/java/android/app/Instrumentation.java	com.android.internal.util.AdvancedAppSpoofUtils	2	0
+frameworks/base/core/java/android/app/Instrumentation.java	com.android.internal.util.PerAppsPropsUtils	2	0
+frameworks/base/core/java/android/app/Instrumentation.java	com.android.internal.util.PropImitationHooks	2	0
+frameworks/base/core/java/android/app/SystemServiceRegistry.java	android.pocket.PocketManager	4	0
+frameworks/base/core/java/android/content/ContentProvider.java	com.android.internal.util.zeroone.EmptyPersonalData	1	0
+frameworks/base/core/java/android/content/res/Resources.java	android.content.res.ThemeEngine	6	0
+frameworks/base/core/java/android/database/sqlite/SQLiteGlobal.java	android.util.BoostFramework	2	0
+frameworks/base/core/java/android/hardware/SystemSensorManager.java	android.hardware.ZeroOneSensorBlocker	2	0
+frameworks/base/core/java/android/os/AsyncTask.java	android.util.BoostFramework	2	0
+frameworks/base/core/java/android/os/VibrationEffect.java	android.os.Envelope	25	0
+frameworks/base/core/java/android/os/VibrationEffect.java	android.os.RichTapVibrationEffect	3	0
+frameworks/base/core/java/android/os/Vibrator.java	android.os.Envelope	1	0
+frameworks/base/core/java/android/provider/Settings.java	android.provider.ZeroOneGlobalSettings	1	0
+frameworks/base/core/java/android/provider/Settings.java	android.provider.ZeroOneSecureSettings	1	0
+frameworks/base/core/java/android/provider/Settings.java	android.provider.ZeroOneSettings	1	0
+frameworks/base/core/java/android/provider/Settings.java	android.provider.ZeroOneSystemSettings	1	0
+frameworks/base/core/java/android/provider/Settings.java	com.android.internal.util.HideDeveloperStatusUtils	9	0
+frameworks/base/core/java/android/provider/Settings.java	com.android.internal.util.zeroone.DeviceConfigUtils	4	0
+frameworks/base/core/java/android/util/apk/ApkSignatureVerifier.java	android.util.BoostFramework	3	0
+frameworks/base/core/java/android/view/Choreographer.java	android.animation.AnimationPacer	4	0
+frameworks/base/core/java/android/view/ViewGroup.java	android.view.ZeroOneScrollAnimation	3	0
+frameworks/base/core/java/android/view/Window.java	android.view.ZeroOneIgnoreSecure	1	0
+frameworks/base/core/java/android/view/inputmethod/InputMethodManager.java	android.util.BoostFramework	1	0
+frameworks/base/core/java/android/widget/AbsListView.java	android.view.ZeroOneScrollAnimation	3	0
+frameworks/base/core/java/com/android/internal/app/AppLockActivity.java	android.app.AppLockExtras	1	0
+frameworks/base/core/java/com/android/internal/app/AppLockActivity.java	com.android.internal.app.AppLockCredentialActivity	1	0
+frameworks/base/core/java/com/android/internal/app/LockedAppActivity.java	android.app.AppLockExtras	3	0
+frameworks/base/core/java/com/android/internal/app/LockedAppActivity.java	com.android.internal.app.AppLockCredentialActivity	1	0
+frameworks/base/graphics/java/android/graphics/Typeface.java	com.android.internal.util.android.FontController	7	0
+frameworks/base/keystore/java/android/security/KeyStoreSecurityLevel.java	com.android.internal.util.KeyboxImitationHooks	2	0
+frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java	com.android.wm.shell.transition.ZeroOneTransitionAnimations	2	0
+frameworks/base/packages/SystemUI/application/src/com/android/systemui/dagger/ReferenceSysUIComponent.java	com.android.systemui.dagger.ZeroStartableModule	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/bouncer/ui/composable/BouncerContent.kt	com.android.systemui.bouncer.ui.composable.SideBySideInput	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/bouncer/ui/composable/BouncerContent.kt	com.android.systemui.bouncer.ui.composable.TabletPinLayout	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/bouncer/ui/composable/BouncerContent.kt	com.android.systemui.bouncer.ui.composable.bouncerLayoutWithUserSwitcher	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/bouncer/ui/composable/BouncerContent.kt	com.android.systemui.bouncer.ui.composable.usesTabletPinLayout	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/bouncer/ui/composable/BouncerOverlay.kt	com.android.systemui.bouncer.ui.composable.usesTabletPinLayout	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/LockscreenContent.kt	com.android.systemui.zeroone.charging.ZeroOneChargingBackdrop	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/LockscreenContent.kt	com.android.systemui.zeroone.lockstudio.ZeroOneLockStudioBackdropLayer	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/LockscreenContent.kt	com.android.systemui.zeroone.lockstudio.ZeroOneLockStudioRuntimeState	9	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/LockscreenContent.kt	com.android.systemui.zeroone.lockstudio.rememberZeroOneLockStudioConfig	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/ClockRegionElementProvider.kt	com.android.systemui.keyguard.ui.composable.elements.LockscreenAmbientBounds	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/ClockRegionElementProvider.kt	com.android.systemui.zeroone.lockinfo.LockInfoKeys	3	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/ClockRegionElementProvider.kt	com.android.systemui.zeroone.lockinfo.ZeroOneLockInfo	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/ClockRegionElementProvider.kt	com.android.systemui.zeroone.lockinfo.rememberLockInfoLook	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/ClockRegionElementProvider.kt	com.android.systemui.zeroone.lockstudio.ZeroOneLockStudioRuntimeState	4	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/ClockRegionElementProvider.kt	com.android.systemui.zeroone.lockstudio.rememberZeroOneLockStudioConfig	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenLowerRegionElementProvider.kt	com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenLowerRegionElementProvider.kt	com.android.systemui.axdynamicbar.ui.compose.AxDynamicBarKeyguardChip	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenRootElementProvider.kt	com.android.systemui.axdynamicbar.ui.AxDynamicBarKeyguardExpansion	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenRootElementProvider.kt	com.android.systemui.keyguard.ui.composable.elements.LockscreenAmbientBounds	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenRootElementProvider.kt	com.android.systemui.keyguard.ui.composable.elements.ambientSlotMaxHeight	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenRootElementProvider.kt	com.android.systemui.keyguard.ui.composable.elements.ambientSlotTop	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenRootElementProvider.kt	com.android.systemui.zeroone.charging.ZeroOneChargingState	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenRootElementProvider.kt	com.android.systemui.zeroone.lockinfo.ZeroOneLockInfoOverStudio	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenRootElementProvider.kt	com.android.systemui.zeroone.lockstudio.ZeroOneLockStudioDepthForegroundLayer	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt	com.android.systemui.zeroone.lockinfo.LockInfoKeys	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt	com.android.systemui.zeroone.lockinfo.heightPx	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt	com.android.systemui.zeroone.lockinfo.rememberLockInfoLook	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt	com.android.systemui.zeroone.lockstudio.LockStudioKeys	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt	com.android.systemui.zeroone.lockstudio.ZeroOneLockStudioConfig	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt	com.android.systemui.zeroone.lockstudio.ZeroOneLockStudioRuntimeState	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt	com.android.systemui.zeroone.lockstudio.computeLockStudioStackTop	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/LockscreenUpperRegionElementProvider.kt	com.android.systemui.zeroone.lockstudio.rememberZeroOneLockStudioConfig	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/SmartspaceElementProvider.kt	com.android.systemui.keyguard.ui.composable.elements.FallbackLockscreenDwa	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/SmartspaceElementProvider.kt	com.android.systemui.keyguard.ui.composable.elements.FallbackLockscreenDwaController	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/StatusBarElementProvider.kt	com.android.systemui.statusbar.policy.NetworkSpeedController	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/StatusBarElementProvider.kt	com.android.systemui.statusbar.policy.networkspeed.NetworkSpeedStatusBarIcon	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/NotificationsShadeOverlay.kt	com.android.systemui.shade.ui.composable.DualShadeNotificationRows	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/NotificationsShadeOverlay.kt	com.android.systemui.shade.ui.composable.dualShadeControlGesture	3	1
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/NotificationsShadeOverlay.kt	com.android.systemui.shade.ui.composable.dualShadePart	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/NotificationsShadeOverlay.kt	com.android.systemui.shade.ui.composable.rememberDualShadeScrollState	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/NotificationsShadeOverlay.kt	com.android.systemui.shade.ui.composable.shadePanelSwipe	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/footer/ui/compose/FooterActions.kt	com.android.systemui.qs.panels.ui.compose.zeroone.hasPlainPowerButton	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/footer/ui/compose/FooterActions.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/footer/ui/compose/FooterActions.kt	com.android.systemui.qs.ui.compose.rememberQsSystemBoolSetting	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsContent.kt	com.android.systemui.qs.panels.ui.compose.QsShadeComponentsColumn	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsContent.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneControlCenterLayout	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsContent.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsContent.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsContent.kt	com.android.systemui.qs.ui.composable.QsVolumeSliderRow	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsContent.kt	com.android.systemui.qs.ui.composable.rememberQsVolumeSliderViewModel	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt	com.android.systemui.qs.panels.ui.compose.zeroone.LocalQsContentHeight	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneStyleTheme	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt	com.android.systemui.qs.ui.composable.activeTileDetailsWhileVisible	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsScene.kt	com.android.systemui.shade.ui.composable.QsHeaderImage	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.panels.ui.compose.QsShadeComponentsColumn	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneControlCenterLayout	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneQsPreset	9	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneStyleTheme	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneCcStyleSpec	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsBackdrop	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	3	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.ui.composable.QsVolumeSliderRow	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.ui.composable.ZeroOneM3DualShadeUtilityHeader	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.ui.composable.ZeroOneOemShadeHeader	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.qs.ui.composable.activeTileDetailsWhileVisible	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.shade.ui.composable.QsHeaderImage	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.shade.ui.composable.dualShadeControlGesture	4	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.shade.ui.composable.dualShadePart	11	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.shade.ui.composable.rememberDualShadeScrollState	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.shade.ui.composable.shadePanelSwipe	6	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/SceneContainer.kt	com.android.systemui.scene.ui.viewmodel.QuickPulldownSwipeDetector	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/SceneContainer.kt	com.android.systemui.shade.shared.model.QuickPulldown	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/SceneContainerTransitions.kt	com.android.systemui.scene.ui.composable.transitions.betweenShadePanelsTransition	3	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/OverlayShade.kt	com.android.systemui.shade.ui.composable.DualShadeMotionContent	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/OverlayShade.kt	com.android.systemui.statusbar.SurfaceBlurSettings	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt	com.android.systemui.shade.ui.composable.ExpandedClockScale	4	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt	com.android.systemui.shade.ui.composable.ShadeHorizontalPadding	4	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt	com.android.systemui.shade.ui.composable.clockIntrinsicWidth	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt	com.android.systemui.shade.ui.composable.holdIdleWindowX	3	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt	com.android.systemui.shade.ui.composable.overlayHeaderHorizontalPadding	2	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt	com.android.systemui.shade.ui.composable.rememberResolvedQsStatusChipHighlight	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt	com.android.systemui.shade.ui.composable.shadeClockIdleWindowX	3	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeHeader.kt	com.android.systemui.shade.ui.composable.shadeHeaderDoubleTapToSleep	4	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadePanelScrim.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsBackdrop	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadePanelScrim.kt	com.android.systemui.statusbar.SurfaceBlurSettings	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeScene.kt	com.android.systemui.qs.panels.ui.compose.QqsShadeComponentsLayout	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeScene.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeScene.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneQuickControlCenterLayout	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeScene.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeScene.kt	com.android.systemui.qs.ui.composable.QsVolumeSliderRow	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeScene.kt	com.android.systemui.qs.ui.composable.activeTileDetailsWhileVisible	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeScene.kt	com.android.systemui.qs.ui.composable.rememberQsVolumeSliderViewModel	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/shade/ui/composable/ShadeScene.kt	com.android.systemui.shade.LandscapeSplitShadeCutout	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/volume/panel/component/volume/ui/composable/VolumeSlider.kt	com.android.systemui.brightness.ui.compose.QsSliderThumb	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/volume/panel/component/volume/ui/composable/VolumeSlider.kt	com.android.systemui.brightness.ui.compose.qsSliderThumbGap	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/volume/panel/component/volume/ui/composable/VolumeSlider.kt	com.android.systemui.volume.dialog.sliders.ui.compose.rememberVolumeSliderGradient	1	0
+frameworks/base/packages/SystemUI/pods/auth/biometrics/fingerprint/udfps/src/main/controller/PhoneUdfpsController.java	com.android.systemui.biometrics.MtkUdfpsScrimController	3	0
+frameworks/base/packages/SystemUI/pods/auth/biometrics/fingerprint/udfps/src/main/controller/PhoneUdfpsController.java	com.android.systemui.biometrics.UdfpsAnimation	2	0
+frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityContainer.java	com.android.systemui.bouncer.shared.model.TabletPinPosition	7	0
+frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java	android.pocket.PocketManager	3	0
+frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java	com.android.systemui.util.ScrimUtils	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/battery/AccessorizedBatteryDrawable.kt	com.android.systemui.battery.ThemedBatteryDrawable	7	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/battery/BatteryMeterView.java	com.android.systemui.battery.ThemedBatteryDrawable	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/battery/BatteryMeterView.java	com.android.systemui.statusbar.phone.StatusBarIconTintHelper	12	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/battery/BatterySaverModule.kt	com.google.android.systemui.qs.tiles.BatterySaverTileGoogle	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/battery/BatterySpecs.kt	com.android.systemui.battery.ThemedBatteryDrawable	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/bluetooth/qsdialog/BluetoothDetailsContentManager.kt	com.android.systemui.qs.tiles.dialog.readableColorOn	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/bouncer/data/repository/BouncerRepository.kt	com.android.systemui.bouncer.shared.model.TabletPinPosition	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/bouncer/domain/interactor/BouncerInteractor.kt	com.android.systemui.bouncer.shared.model.TabletPinPosition	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.QsSliderThumb	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.brightnessGradient	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.qsSliderButtonShape	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.qsSliderIconSize	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.qsSliderThumbGap	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.qsSliderThumbHeight	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.qsSliderTrackCornerSize	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.qsSliderTrackHeight	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.rememberQsSliderThickness	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.rememberQsSliderThumbShape	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.brightness.ui.compose.rememberSliderShapeMode	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneCcStyleSpec	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.panels.ui.compose.zeroone.zeroOneHorizontalSliderCorner	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.ui.compose.qsGradientMidColor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.ui.compose.rememberContrastColorOn	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/clock/domain/interactor/ClockInteractor.kt	com.android.systemui.util.settings.repository.LineageSystemSettingsRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/clock/domain/interactor/ClockInteractor.kt	com.android.systemui.util.time.ChineseLunarCalendarUtil	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/clock/ui/composable/Clock.kt	com.android.systemui.clock.ui.composable.toAnnotatedString	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/clock/ui/composable/Clock.kt	com.android.systemui.clock.ui.composable.withDate	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/DefaultBroadcastReceiverBinder.java	com.android.systemui.screenshot.LensScreenshotReceiver	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SysUIComponent.java	com.android.systemui.dagger.ZeroStartableModule	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SysUIComponent.java	com.android.systemui.edgelight.EdgeLightViewController	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SysUIComponent.java	com.android.systemui.media.MediaViewController	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SysUIComponent.java	com.android.systemui.pulse.PulseViewController	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt	com.android.systemui.axdynamicbar.domain.AxDynamicBarChipsRefiner	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt	com.android.systemui.axdynamicbar.ui.AxDynamicBarManager	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreStartableModule.kt	com.android.systemui.statusbar.phone.LyricDebugStartable	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/development/ui/compose/BuildNumber.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/deviceentry/domain/interactor/SystemUIDeviceEntryFaceAuthInteractor.kt	android.pocket.PocketManager	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/flashlight/ui/dialog/FlashlightDialogDelegate.kt	com.android.systemui.flashlight.ui.viewmodel.FlashlightSliderViewModelLegacy	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java	com.android.systemui.keyguard.KeyguardSliceWeather	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/binder/AlternateBouncerUdfpsViewBinder.kt	com.android.internal.util.zeroone.zeroUtils	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/binder/AlternateBouncerUdfpsViewBinder.kt	com.android.systemui.biometrics.UdfpsIconDrawable	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/binder/DeviceEntryIconViewBinder.kt	com.android.internal.util.zeroone.zeroUtils	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/DeviceEntryIconView.kt	com.android.systemui.biometrics.UdfpsFpIconDrawable	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/DeviceEntryIconView.kt	com.android.systemui.biometrics.UdfpsIconDrawable	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/blueprints/DefaultKeyguardBlueprint.kt	com.android.systemui.keyguard.ui.view.layout.sections.AxDynamicBarKeyguardChipSection	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/blueprints/SplitShadeKeyguardBlueprint.kt	com.android.systemui.keyguard.ui.view.layout.sections.AxDynamicBarKeyguardChipSection	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt	com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.AdaptiveToneTile	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.AutoBrightnessTile	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.CPUInfoTile	6	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.CompassTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.DataSwitchTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.DnsTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.LocaleTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.MusicTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.NrSaTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.PreferredNetworkTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.RefreshRateTile	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.ReverseChargingTile	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.ScreenshotTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.SoundTile	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt	com.android.systemui.qs.tiles.VPNTetheringTile	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/controls/domain/MediaDomainModule.kt	com.android.systemui.media.MediaSessionManager	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/KeyguardMediaController.kt	com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/KeyguardMediaController.kt	com.android.systemui.axdynamicbar.domain.allowsStockLockscreenMediaPlayer	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaCarouselController.kt	com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaCarouselController.kt	com.android.systemui.axdynamicbar.domain.allowsStockLockscreenMediaPlayer	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaHierarchyManager.kt	com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings	2	1
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/MediaHierarchyManager.kt	com.android.systemui.axdynamicbar.domain.allowsStockLockscreenMediaPlayer	2	1
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/remedia/data/repository/MediaPipelineRepository.kt	com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/media/remedia/data/repository/MediaPipelineRepository.kt	com.android.systemui.axdynamicbar.domain.allowsStockLockscreenMediaPlayer	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java	com.android.systemui.statusbar.policy.BurnInProtectionController	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/BackPanel.kt	com.android.systemui.navigationbar.gestural.ZeroOneBackArrow	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java	com.android.systemui.statusbar.policy.Offset	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/power/EnhancedEstimatesImpl.java	com.android.internal.util.zeroone.zeroUtils	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/power/PowerNotificationWarnings.java	com.android.systemui.power.BatterySaverConfirmationDialog	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/power/PowerNotificationWarnings.java	com.android.systemui.power.FlipendoUtils	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/QSHostAdapter.kt	android.content.res.ThemeEngine	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/QSHostAdapter.kt	com.android.systemui.statusbar.connectivity.ThemeIconController	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt	com.android.systemui.qs.panels.ui.compose.QqsShadeComponentsLayout	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt	com.android.systemui.qs.panels.ui.compose.QsShadeComponentsColumn	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneControlCenterLayout	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneQsPreset	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneQuickControlCenterLayout	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt	com.android.systemui.qs.ui.composable.QsVolumeSliderRow	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt	com.android.systemui.qs.ui.composable.rememberQsVolumeSliderViewModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java	com.axion.applocker.AxAppLockerHelper	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/footer/dagger/FooterActionsModule.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/footer/ui/viewmodel/FooterActionsViewModel.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/dagger/PanelsModule.kt	com.android.systemui.qs.panels.domain.interactor.QsBrightnessSliderVisibilityInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/dagger/PanelsModule.kt	com.android.systemui.qs.panels.domain.interactor.QsBrightnessSliderVisibilityInteractorImpl	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/dagger/PanelsModule.kt	com.android.systemui.qs.panels.domain.interactor.QsVolumeSliderVisibilityInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/dagger/PanelsModule.kt	com.android.systemui.qs.panels.domain.interactor.QsVolumeSliderVisibilityInteractorImpl	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/dagger/PanelsModuleBase.kt	com.android.systemui.qs.panels.data.repository.QSBrightnessSliderSettingsRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/dagger/PanelsModuleBase.kt	com.android.systemui.qs.panels.data.repository.QSBrightnessSliderSettingsRepositoryImpl	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/EditMode.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneControlCenterEditMode	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/EditMode.kt	com.android.systemui.qs.panels.ui.compose.zeroone.ZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/EditMode.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSPanelStyle	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.qs.ui.compose.rememberQsSystemBoolSetting	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.shade.ui.composable.LocalDualShadeMotion	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.shade.ui.composable.LocalDualShadePaging	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.shade.ui.composable.dualShadePart	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/QuickQuickSettings.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSPanelStyle	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/EditTile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.PassThroughBottomGestureZone	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/EditTile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.QSTileIconShapes	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/EditTile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.drawCenteredIconShape	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/EditTile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.editTileShape	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/EditTile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSPanelStyle	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/EditTile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSTileIconShapeKey	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/EditTile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberTileShapeMode	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/InfiniteGridLayout.kt	com.android.systemui.qs.panels.domain.interactor.QsBrightnessSliderVisibilityInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/InfiniteGridLayout.kt	com.android.systemui.qs.panels.domain.interactor.QsVolumeSliderVisibilityInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/InfiniteGridLayout.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSPanelStyle	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/InfiniteGridLayout.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSTileLabelHide	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/InfiniteGridLayout.kt	com.android.systemui.qs.ui.composable.QsVolumeSliderRow	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/InfiniteGridLayout.kt	com.android.systemui.shade.ui.composable.DualShadeMotion	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/InfiniteGridLayout.kt	com.android.systemui.shade.ui.composable.LocalDualShadeMotion	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/InfiniteGridLayout.kt	com.android.systemui.shade.ui.composable.dualShadePart	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.ClassicTileContent	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.QSTileStyles	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSPanelStyle	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSTileAnimationStyle	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSTileIconShapeKey	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSTileLabelHide	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSTileStyle	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQsGradientEnabled	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberTileShapeMode	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.tileToggleAnimation	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.zeroone.zeroOnePresetTileBorder	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.panels.ui.compose.zeroone.zeroOnePresetTileColors	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.tiles.impl.ringer.QSTileRingerSlider	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.ui.compose.qsGradientBrush	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.ui.compose.rememberContrastColorOn	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.qs.ui.compose.rememberQsGradientColors	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.shade.ui.composable.DualShadeMotion	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.shade.ui.composable.LocalDualShadeMotion	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.shade.ui.composable.dualShadeControlGesture	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt	com.android.systemui.shade.ui.composable.dualShadePress	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/selection/Selection.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.QSTileIconShapes	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/selection/Selection.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.drawCenteredIconShape	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/selection/Selection.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSPanelStyle	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/selection/Selection.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSTileIconShapeKey	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/selection/Selection.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberTileShapeMode	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/toolbar/Toolbar.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/toolbar/Toolbar.kt	com.android.systemui.qs.ui.compose.rememberQsSystemBoolSetting	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/toolbar/Toolbar.kt	com.android.systemui.shade.ui.composable.dualShadePart	7	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/viewmodel/PaginatedGridViewModel.kt	com.android.systemui.qs.panels.domain.interactor.QSPaginatedRowsInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/viewmodel/QuickQuickSettingsViewModel.kt	com.android.systemui.qs.panels.data.repository.QSBrightnessSliderSettingsRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/viewmodel/QuickQuickSettingsViewModel.kt	com.android.systemui.qs.panels.shared.model.BrightnessSliderPosition	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/viewmodel/QuickQuickSettingsViewModel.kt	com.android.systemui.qs.panels.shared.model.BrightnessSliderVisibility	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/tiles/FlashlightTile.java	com.android.systemui.qs.tiles.dialog.FlashlightDialogDelegate	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/CastDetailsContent.kt	com.android.systemui.qs.tiles.dialog.ContrastingRouteAdapter	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetAdapter.java	com.android.systemui.qs.tiles.dialog.TileDetailsColorsKt	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetAdapter.java	com.android.systemui.qs.tiles.dialog.readableColorOn	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/tiles/dialog/InternetDetailsContentManager.kt	com.android.systemui.qs.tiles.dialog.readableColorOn	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/QuickSettingsContainerViewModel.kt	com.android.systemui.qs.panels.domain.interactor.QsBrightnessSliderVisibilityInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/QuickSettingsContainerViewModel.kt	com.android.systemui.qs.panels.domain.interactor.QsVolumeSliderVisibilityInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/QuickSettingsSceneContentViewModel.kt	com.android.systemui.zeroone.header.QsHeaderImageViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/QuickSettingsShadeOverlayContentViewModel.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/QuickSettingsShadeOverlayContentViewModel.kt	com.android.systemui.zeroone.header.QsHeaderImageViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerSwipeDetector.kt	com.android.systemui.scene.ui.viewmodel.QuickPulldownSwipeDetector	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt	com.android.systemui.shade.domain.interactor.QuickPulldownInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt	com.android.systemui.shade.shared.model.QuickPulldown	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ActionIntentCreator.kt	com.android.systemui.screenshot.LensScreenshotReceiver	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/settings/UserSettingsRepositoryModule.kt	com.android.systemui.util.settings.repository.LineageSystemSettingsRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/settings/UserSettingsRepositoryModule.kt	com.android.systemui.util.settings.repository.LineageSystemSettingsRepositoryImpl	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java	com.android.systemui.util.ScrimUtils	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java	com.android.systemui.zeroone.header.StatusBarHeaderMachine	3	1
+frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowControllerImpl.java	com.android.systemui.util.ScrimUtils	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/shade/QuickSettingsControllerImpl.java	com.android.systemui.util.ScrimUtils	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/shade/ShadeModule.kt	com.android.systemui.shade.domain.interactor.QuickPulldownInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/shade/ShadeModule.kt	com.android.systemui.shade.domain.interactor.QuickPulldownInteractorImpl	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/shade/ui/ShadeColors.kt	com.android.systemui.statusbar.SurfaceBlurSettings	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/NotificationListener.java	com.android.systemui.util.ScrimUtils	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/NotificationLockscreenUserManagerImpl.java	com.axion.applocker.AxAppLockerHelper	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java	com.android.systemui.statusbar.notification.icon.PinkBeanNotificationIcons	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarStateControllerImpl.java	com.android.systemui.util.ScrimUtils	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/chips/StatusBarChipsModule.kt	com.android.systemui.statusbar.chips.ui.viewmodel.IslandChipsRefiner	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel.kt	com.android.systemui.axdynamicbar.domain.AxDynamicBarChipsRefiner	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/core/StatusBarOrchestrator.kt	com.android.systemui.statusbar.policy.BurnInProtectionController	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/events/ui/view/BatteryStatusEventComposeChip.kt	com.android.systemui.statusbar.pipeline.battery.ui.composable.TextModeAttributionGlyph	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/coordinator/SensitiveContentCoordinator.kt	com.axion.applocker.AxAppLockerHelper	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/headsup/HeadsUpManagerImpl.java	android.util.BoostFramework	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/icon/ui/viewbinder/NotificationIconContainerStatusBarViewBinder.kt	com.android.systemui.statusbar.phone.ui.CombinedNotificationCounter	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.edgelight.EdgeLightViewController	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PeekAxDynamicBarSuppressor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PeekEdgeLightInGameSuppressor	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PeekHeadsUpBlacklistSuppressor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PeekHeadsUpStoplistSuppressor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PeekLessBoringHeadsUpSuppressor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PeekZeroOneFilterSuppressor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PulseImportantOnlySuppressor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PulseRecentlyShownSuppressor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.ZeroOneNotificationFilter	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java	com.android.systemui.statusbar.SurfaceBlurSettings	7	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java	com.android.systemui.statusbar.notification.row.HeadsUpBlurSetting	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java	com.axion.applocker.AxAppLockerHelper	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRowController.java	com.axion.applocker.AxAppLockerHelper	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/AmbientState.java	com.android.systemui.statusbar.notification.stack.PulseSummary	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java	com.android.systemui.statusbar.notification.stack.PulseSummary	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/StackScrollAlgorithm.java	com.android.systemui.statusbar.notification.stack.PulseSummary	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewmodel/SharedNotificationContainerViewModel.kt	com.android.systemui.shade.LandscapeSplitShadeCutout	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.edgelight.EdgeLightViewController	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.media.MediaViewController	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.pulse.PulseViewController	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.statusbar.SurfaceBlurSettings	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.statusbar.notification.row.HeadsUpBlurSetting	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.statusbar.phone.ZeroOneOverlays	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.statusbar.phone.ZeroOneStatusBarBrightness	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.statusbar.policy.BurnInProtectionController	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java	com.android.systemui.statusbar.phone.StatusBarIconTintHelper	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DozeServiceHost.java	com.android.systemui.util.ScrimUtils	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java	com.android.systemui.statusbar.phone.StatusBarIconTintHelper	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java	com.android.systemui.statusbar.policy.Offset	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java	com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java	com.android.systemui.statusbar.policy.BurnInProtectionController	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarPolicy.java	com.android.systemui.statusbar.systemstatusicons.policy.data.repository.PolicyIconsRepository	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java	com.android.systemui.statusbar.policy.Offset	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt	com.android.systemui.statusbar.policy.Offset	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java	com.android.systemui.statusbar.SurfaceBlurSettings	1	1
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationActivityStarter.java	com.axion.applocker.AxAppLockerHelper	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/DarkIconManager.java	com.android.systemui.statusbar.phone.StatusBarIconControllerImplEx	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/IconManager.java	com.android.systemui.statusbar.StatusBarBluetoothView	7	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/IconManager.java	com.android.systemui.statusbar.phone.StatusBarIconControllerImplEx	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/TintedIconManager.java	com.android.systemui.statusbar.phone.StatusBarIconControllerImplEx	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/data/repository/BatteryRepository.kt	com.android.systemui.statusbar.phone.StatusBarIconTintHelper	6	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/BatteryWithPercent.kt	com.android.systemui.statusbar.pipeline.battery.ui.composable.TextModeAttributionGlyph	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt	com.android.systemui.battery.ThemedBatteryBody	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt	com.android.systemui.statusbar.pipeline.battery.ui.composable.BatteryLevelText	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt	com.android.systemui.statusbar.pipeline.battery.ui.composable.FullCircleBatteryBody	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt	com.android.systemui.statusbar.pipeline.battery.ui.composable.ROUND_FIT	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt	com.android.systemui.statusbar.pipeline.battery.ui.composable.ZeroOneCustomBatteryBody	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt	com.android.systemui.statusbar.pipeline.battery.ui.composable.circleFillColor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/composable/UnifiedBattery.kt	com.android.systemui.statusbar.pipeline.battery.ui.composable.hasStateFill	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/battery/ui/viewmodel/BatteryViewModel.kt	com.android.systemui.statusbar.phone.StatusBarIconTintHelper	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/dagger/StatusBarPipelineModule.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.CommonImsRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/dagger/StatusBarPipelineModule.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.CommonImsRepositoryImpl	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/dagger/StatusBarPipelineModule.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.DedicatedImsStyleRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/dagger/StatusBarPipelineModule.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.DedicatedImsStyleRepositoryImpl	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/icons/shared/BindableIconsRegistry.kt	com.android.systemui.statusbar.pipeline.ims.ui.VoLteBindableIcon	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/icons/shared/BindableIconsRegistry.kt	com.android.systemui.statusbar.pipeline.ims.ui.VoNrBindableIcon	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/icons/shared/BindableIconsRegistry.kt	com.android.systemui.statusbar.pipeline.ims.ui.VoWifiBindableIcon	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepository.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepositoryKairos.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/demo/DemoMobileConnectionRepository.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/demo/DemoMobileConnectionRepositoryKairos.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/CarrierMergedConnectionRepository.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/CarrierMergedConnectionRepositoryKairos.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepository.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.ImsRepositoryImpl	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepositoryKairos.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.ImsRepository	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosAdapter.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosImpl.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosImpl.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.ImsRepository	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionsRepositoryKairosImpl.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.ImsRepositoryImpl	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractor.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.DedicatedImsStyleRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconsInteractor.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.DedicatedImsStyleRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconsInteractorKairos.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.DedicatedImsStyleRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/MobileIconBinder.kt	com.android.systemui.statusbar.connectivity.ThemeIconController	17	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/binder/MobileIconBinderKairos.kt	com.android.systemui.statusbar.connectivity.ThemeIconController	17	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/compose/MobileIcon.kt	com.android.systemui.statusbar.connectivity.ThemeIconController	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt	com.android.systemui.statusbar.phone.LyricViewController	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt	com.android.systemui.statusbar.pipeline.shared.domain.model.ClockPosition	7	6
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt	com.android.systemui.statusbar.pipeline.shared.ui.binder.ClockChipAppearance	5	1
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt	com.android.systemui.statusbar.pipeline.shared.ui.binder.ClockChipWallpaperThumbnailHelper	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.kt	com.android.systemui.zeroone.logo.LogoImage	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StackedMobileIcon.kt	com.android.systemui.statusbar.connectivity.ThemeIconController	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StackedMobileIcon.kt	com.android.systemui.statusbar.pipeline.shared.ui.composable.StackedMobileIconCanvas	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StackedMobileIcon.kt	com.android.systemui.statusbar.pipeline.shared.ui.composable.StackedMobileIconOverlay	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.axdynamicbar.model.IslandEvent	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.axdynamicbar.ui.compose.AxDynamicBarChip	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.phone.ui.CombinedNotificationCounter	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.pipeline.shared.domain.model.ClockPosition	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.pipeline.shared.ui.composable.ClockVisibility	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.pipeline.shared.ui.composable.CollapseClockBoundsToStartEdge	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.pipeline.shared.ui.composable.StartSideNetworkSpeed	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.pipeline.shared.ui.composable.StatusBarClock	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.pipeline.shared.ui.composable.addCenterAndEndClockComposables	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.pipeline.shared.ui.composable.indexOfDirectChild	2	1
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.policy.NetworkSpeedController	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.policy.networkspeed.NetworkSpeedStatusBarIcon	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.quickactions.island.ui.DynamicIslandSideEdgeHost	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.quickactions.island.ui.compose.CallMinWidth	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.quickactions.island.ui.compose.DynamicIslandCutoutEdge	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.quickactions.island.ui.compose.DynamicIslandEdge	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.quickactions.island.ui.compose.StatusBarDynamicIslandContainer	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.quickactions.island.ui.compose.resolveDynamicIslandCutoutEdge	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRoot.kt	com.android.systemui.statusbar.quickactions.island.ui.model.PopupChipId	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModel.kt	com.android.systemui.statusbar.phone.LyricViewController	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModel.kt	com.android.systemui.statusbar.pipeline.shared.domain.interactor.StatusBarClockAutoHideInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModel.kt	com.android.systemui.statusbar.pipeline.shared.domain.interactor.StatusBarClockPositionInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModel.kt	com.android.systemui.statusbar.pipeline.shared.domain.model.ClockPosition	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModel.kt	com.android.systemui.statusbar.quickactions.island.ui.model.PopupChipModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModel.kt	com.android.systemui.statusbar.quickactions.island.ui.viewmodel.DynamicIslandViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/data/repository/WifiRepository.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/data/repository/WifiRepositorySwitcher.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/data/repository/demo/DemoWifiRepository.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/data/repository/prod/DisabledWifiRepository.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/data/repository/prod/WifiRepositoryImpl.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/data/repository/prod/WifiRepositoryImpl.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.CommonImsRepository	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/domain/interactor/WifiInteractor.kt	com.android.systemui.statusbar.pipeline.ims.data.model.ImsStateModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/domain/interactor/WifiInteractor.kt	com.android.systemui.statusbar.pipeline.ims.data.repository.DedicatedImsStyleRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/domain/interactor/WifiInteractor.kt	com.android.systemui.statusbar.pipeline.wifi.shared.model.VoWifiState	7	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/binder/WifiViewBinder.kt	com.android.systemui.statusbar.connectivity.ThemeIconController	16	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/binder/WifiViewBinder.kt	com.android.systemui.statusbar.pipeline.wifi.ui.model.VoWifiIcon	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/compose/WifiIcon.kt	com.android.systemui.statusbar.pipeline.wifi.ui.compose.WifiSignalWithStandard	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/model/WifiIcon.kt	com.android.systemui.statusbar.pipeline.wifi.ui.model.icon	9	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/model/WifiTileIconModel.kt	com.android.systemui.statusbar.pipeline.wifi.ui.model.icon	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/viewmodel/WifiViewModel.kt	com.android.systemui.statusbar.pipeline.wifi.ui.model.VoWifiIcon	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/viewmodel/WifiViewModel.kt	com.android.systemui.statusbar.pipeline.wifi.ui.model.icon	7	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/wifi/ui/viewmodel/WifiViewModelCommon.kt	com.android.systemui.statusbar.pipeline.wifi.ui.model.VoWifiIcon	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/BatteryControllerImpl.java	com.android.systemui.statusbar.policy.TAG	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/BatteryControllerLogger.kt	com.android.systemui.statusbar.policy.TAG	11	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/BatteryStateNotifier.kt	com.android.systemui.statusbar.policy.TAG	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/BluetoothControllerImpl.java	com.android.systemui.statusbar.policy.TAG	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/CastControllerImpl.java	com.android.systemui.statusbar.policy.TAG	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/CastControllerLogger.kt	com.android.systemui.statusbar.policy.TAG	12	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/DateView.java	com.android.systemui.statusbar.policy.TAG	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/DeviceControlsControllerImpl.kt	com.android.systemui.statusbar.policy.TAG	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/DeviceProvisionedControllerImpl.kt	com.android.systemui.statusbar.policy.TAG	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/DeviceStateRotationLockSettingControllerLogger.kt	com.android.systemui.statusbar.policy.TAG	6	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java	com.android.systemui.statusbar.policy.TAG	12	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/HotspotControllerImpl.java	com.android.systemui.statusbar.policy.TAG	7	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyguardQsUserSwitchController.java	com.android.systemui.statusbar.policy.TAG	8	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyguardStateControllerImpl.java	com.android.systemui.statusbar.policy.TAG	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyguardStateControllerImpl.java	com.android.systemui.util.ScrimUtils	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/RemoteInputUriController.java	com.android.systemui.statusbar.policy.TAG	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/RemoteInputView.java	com.android.systemui.statusbar.policy.TAG	8	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/RemoteInputViewController.kt	com.android.systemui.statusbar.policy.TAG	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/SecurityControllerImpl.java	com.android.systemui.statusbar.policy.TAG	14	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/SensitiveNotificationProtectionControllerLogger.kt	com.android.systemui.statusbar.policy.TAG	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/SmartReplyStateInflater.kt	com.android.systemui.statusbar.policy.TAG	7	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/SmartReplyView.java	com.android.systemui.statusbar.policy.TAG	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/UserInfoControllerImpl.java	com.android.systemui.statusbar.policy.TAG	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/VariableDateViewController.kt	com.android.systemui.statusbar.policy.TAG	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/VariableDateViewController.kt	com.android.systemui.util.time.ChineseLunarCalendarUtil	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/WalletControllerImpl.kt	com.android.systemui.statusbar.policy.TAG	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/ZenModeControllerImpl.java	com.android.systemui.statusbar.policy.TAG	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/quickactions/dagger/StatusBarFeaturePodsModule.kt	com.android.systemui.statusbar.quickactions.island.DynamicIslandStartable	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/SystemStatusIconsStartable.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.FirewallIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/SystemStatusIconsStartable.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.NfcIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/SystemStatusIconsStartable.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.RotationLockIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/SystemStatusIconsStartable.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.VoLteIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/SystemStatusIconsStartable.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.VoNrIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/SystemStatusIconsStartable.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.VoWifiIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/bluetooth/ui/viewmodel/BluetoothIconViewModel.kt	com.android.systemui.statusbar.systemstatusicons.policy.data.repository.PolicyIconsRepository	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/ui/compose/SystemStatusIcons.kt	com.android.systemui.statusbar.systemstatusicons.ui.compose.BluetoothIcon	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/ui/viewmodel/SystemStatusIconsViewModel.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.FirewallIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/ui/viewmodel/SystemStatusIconsViewModel.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.NfcIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/ui/viewmodel/SystemStatusIconsViewModel.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.RotationLockIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/ui/viewmodel/SystemStatusIconsViewModel.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.VoLteIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/ui/viewmodel/SystemStatusIconsViewModel.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.VoNrIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/ui/viewmodel/SystemStatusIconsViewModel.kt	com.android.systemui.statusbar.systemstatusicons.policy.ui.viewmodel.VoWifiIconViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/systemstatusicons/wifi/ui/viewmodel/WifiIconViewModel.kt	com.android.systemui.statusbar.pipeline.wifi.ui.model.VoWifiIcon	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java	com.android.systemui.theme.ZeroOneThemeChoices	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/tuner/StatusBarTuner.java	com.android.systemui.statusbar.pipeline.ims.data.model.ImsIconDesign	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/tuner/StatusBarTuner.java	com.android.systemui.statusbar.pipeline.ims.data.repository.DedicatedImsStyleRepositoryImpl	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/VolumeDialog.kt	com.android.systemui.volume.dialog.ui.compose.ZEROONE_VOLUME_PANEL_STYLE_KEY	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/VolumeDialog.kt	com.android.systemui.volume.dialog.ui.compose.ZeroOneVolumePanelStyle	6	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/dagger/VolumeDialogComponent.kt	com.android.systemui.volume.dialog.ui.compose.ZeroOneVolumeDialogViewBinder	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/dagger/module/VolumeDialogModule.kt	com.android.systemui.volume.dialog.appvolume.ui.binder.VolumeDialogAppVolumeButtonViewBinder	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/ringer/ui/binder/VolumeDialogRingerViewBinder.kt	com.android.systemui.qs.ui.compose.resolveVolumeSliderGradientArgb	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/ringer/ui/binder/VolumeDialogRingerViewBinder.kt	com.android.systemui.statusbar.SurfaceBlurSettings	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/ringer/ui/binder/VolumeDialogRingerViewBinder.kt	com.android.systemui.volume.dialog.ringer.ui.binder.gradientOrSolidColors	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/ringer/ui/binder/VolumeDialogRingerViewBinder.kt	com.android.systemui.volume.dialog.ringer.ui.binder.setFillColors	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/ringer/ui/binder/VolumeDialogRingerViewBinder.kt	com.android.systemui.volume.dialog.ui.utils.applyPitchBlackBackground	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/ringer/ui/binder/VolumeDialogRingerViewBinder.kt	com.android.systemui.volume.dialog.ui.utils.setBlurFallbackColor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/VolumeDialogSliderViewBinder.kt	com.android.systemui.volume.dialog.sliders.ui.WithVolumePercentage	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/VolumeDialogSliderViewBinder.kt	com.android.systemui.volume.dialog.sliders.ui.rememberVolumeHapticsEnabled	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/VolumeDialogSlidersViewBinder.kt	com.android.systemui.statusbar.SurfaceBlurSettings	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/VolumeDialogSlidersViewBinder.kt	com.android.systemui.volume.dialog.ui.utils.applyPitchBlackBackground	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/VolumeDialogSlidersViewBinder.kt	com.android.systemui.volume.dialog.ui.utils.setBlurFallbackColor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/dialog/sliders/ui/compose/VolumeDialogSliderTrack.kt	com.android.systemui.volume.dialog.sliders.ui.compose.rememberVolumeSliderGradient	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/panel/component/volume/ui/viewmodel/AudioVolumeComponentViewModel.kt	com.android.systemui.volume.panel.component.volume.slider.ui.viewmodel.AppVolumeSliderViewModel	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/ui/navigation/VolumeNavigator.kt	com.android.systemui.volume.panel.component.appvolume.domain.interactor.AppVolumePanelGlobalStateInteractor	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/ui/navigation/VolumeNavigator.kt	com.android.systemui.volume.panel.component.appvolume.ui.composable.AppVolumePanelRoot	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/volume/ui/navigation/VolumeNavigator.kt	com.android.systemui.volume.panel.component.appvolume.ui.viewmodel.AppVolumePanelViewModel	1	0
+frameworks/base/services/core/java/com/android/server/BatteryService.java	com.android.server.ReverseChargingObserver	3	0
+frameworks/base/services/core/java/com/android/server/BatteryService.java	com.android.server.ZeroOneChargingHistoryRecorder	2	0
+frameworks/base/services/core/java/com/android/server/BatteryService.java	com.android.server.ZeroOneIdleDrainRecorder	2	0
+frameworks/base/services/core/java/com/android/server/BinaryTransparencyService.java	com.android.internal.util.VerifiedBootState	1	0
+frameworks/base/services/core/java/com/android/server/am/ActiveServices.java	android.util.BoostFramework	2	0
+frameworks/base/services/core/java/com/android/server/am/ActivityManagerConstants.java	android.util.BoostFramework	2	0
+frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java	android.util.BoostFramework	13	0
+frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java	com.android.server.ActivityTriggerService	6	0
+frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java	com.android.server.am.QtiBackgroundManager	10	0
+frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java	com.android.server.am.SwipeToScreenshotObserver	2	0
+frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java	com.android.server.am.ZeroOneActivityManagerStub	1	0
+frameworks/base/services/core/java/com/android/server/am/AppErrorDialog.java	com.android.internal.util.DogbinUtils	1	0
+frameworks/base/services/core/java/com/android/server/am/AppLockLocalService.java	android.app.AppLockExtras	15	0
+frameworks/base/services/core/java/com/android/server/am/AppLockLocalService.java	com.android.server.am.AppLockCredentialStore	3	0
+frameworks/base/services/core/java/com/android/server/am/BroadcastController.java	com.android.server.ZeroOnePushKeepAliveService	1	0
+frameworks/base/services/core/java/com/android/server/am/CachedAppOptimizer.java	android.util.BoostFramework	2	0
+frameworks/base/services/core/java/com/android/server/am/CachedAppOptimizer.java	com.android.server.am.QtiBackgroundManager	2	0
+frameworks/base/services/core/java/com/android/server/am/ProcessErrorStateRecord.java	com.android.server.am.QtiBackgroundManager	1	0
+frameworks/base/services/core/java/com/android/server/am/ProcessList.java	android.util.BoostFramework	5	0
+frameworks/base/services/core/java/com/android/server/am/ProcessList.java	com.android.server.am.QtiBackgroundManager	1	0
+frameworks/base/services/core/java/com/android/server/am/ProcessRecord.java	android.util.BoostFramework	6	0
+frameworks/base/services/core/java/com/android/server/am/psc/OomAdjuster.java	android.util.BoostFramework	4	0
+frameworks/base/services/core/java/com/android/server/am/psc/OomAdjusterImpl.java	android.util.BoostFramework	7	0
+frameworks/base/services/core/java/com/android/server/biometrics/AuthService.java	com.android.server.biometrics.sensors.face.sense.SenseUtils	1	0
+frameworks/base/services/core/java/com/android/server/biometrics/BiometricService.java	com.android.server.biometrics.sensors.face.sense.SenseUtils	3	2
+frameworks/base/services/core/java/com/android/server/biometrics/sensors/face/FaceService.java	com.android.server.biometrics.sensors.face.sense.SenseProvider	3	0
+frameworks/base/services/core/java/com/android/server/biometrics/sensors/face/FaceService.java	com.android.server.biometrics.sensors.face.sense.SenseUtils	2	0
+frameworks/base/services/core/java/com/android/server/clipboard/ClipboardService.java	com.android.server.clipboard.ZeroOneClipboardHistory	1	0
+frameworks/base/services/core/java/com/android/server/display/AutomaticBrightnessController.java	com.android.server.display.ZeroOneDualAlsPolicy	5	0
+frameworks/base/services/core/java/com/android/server/display/ColorFade.java	com.android.server.display.ScreenStateAnimator	1	0
+frameworks/base/services/core/java/com/android/server/display/DisplayPowerController.java	com.android.server.display.ScreenStateAnimator	3	0
+frameworks/base/services/core/java/com/android/server/display/DisplayPowerController.java	com.android.server.display.ZeroOneBrightnessRamp	2	0
+frameworks/base/services/core/java/com/android/server/display/DisplayPowerController.java	com.android.server.display.ZeroOneColorFade	3	0
+frameworks/base/services/core/java/com/android/server/display/DisplayPowerState.java	com.android.server.display.ScreenStateAnimator	1	0
+frameworks/base/services/core/java/com/android/server/display/color/ColorDisplayService.java	com.android.server.display.color.AdaptiveToneController	2	0
+frameworks/base/services/core/java/com/android/server/display/color/ColorDisplayService.java	com.android.server.display.color.ZeroOneDisplayBehaviorController	2	0
+frameworks/base/services/core/java/com/android/server/display/mode/DisplayModeDirector.java	com.android.server.display.mode.AppRefreshRateObserver	1	0
+frameworks/base/services/core/java/com/android/server/graphics/fonts/FontManagerService.java	com.android.server.graphics.fonts.FontVerityProbe	2	0
+frameworks/base/services/core/java/com/android/server/graphics/fonts/UpdatableFontDir.java	com.android.internal.util.android.FontController	2	0
+frameworks/base/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java	com.android.server.inputmethod.ZeroOneImeRecovery	2	0
+frameworks/base/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java	com.android.server.inputmethod.ZeroOneIncognitoKeyboard	2	0
+frameworks/base/services/core/java/com/android/server/notification/NotificationAttentionHelper.java	com.android.server.notification.ZeroOneNotificationFilter	2	0
+frameworks/base/services/core/java/com/android/server/notification/NotificationManagerService.java	com.android.internal.app.HiddenNotificationInfo	2	0
+frameworks/base/services/core/java/com/android/server/notification/NotificationManagerService.java	com.android.server.notification.ZeroOneNotificationVault	2	0
+frameworks/base/services/core/java/com/android/server/pm/ComputerEngine.java	com.android.internal.util.CustomRomHideUtils	1	0
+frameworks/base/services/core/java/com/android/server/pm/ComputerEngine.java	com.android.server.pm.ZeroOnePackageVisibility	12	0
+frameworks/base/services/core/java/com/android/server/pm/DeletePackageHelper.java	android.util.BoostFramework	6	0
+frameworks/base/services/core/java/com/android/server/pm/InstallPackageHelper.java	android.util.BoostFramework	12	0
+frameworks/base/services/core/java/com/android/server/pm/InstallPackageHelper.java	com.android.server.pm.ZeroOneInstallGuard	2	0
+frameworks/base/services/core/java/com/android/server/pm/PackageInstallerService.java	com.android.server.pm.ZeroOneInstallGuard	2	0
+frameworks/base/services/core/java/com/android/server/pm/PackageInstallerSession.java	android.util.BoostFramework	3	0
+frameworks/base/services/core/java/com/android/server/pm/PackageManagerService.java	android.util.BoostFramework	1	0
+frameworks/base/services/core/java/com/android/server/pm/PackageManagerService.java	com.android.internal.util.CustomRomHideUtils	2	0
+frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	android.pocket.PocketManager	1	0
+frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.internal.util.zeroone.zeroUtils	2	0
+frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.SwipeToScreenshotListener	2	0
+frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.ZeroOnePocketMode	2	0
+frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.pocket.PocketLock	1	0
+frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java	com.android.server.power.ZeroOneWakelockBlocker	1	0
+frameworks/base/services/core/java/com/android/server/theming/ThemeOverlayHelper.java	com.android.server.theming.ThemeCustomizations	3	0
+frameworks/base/services/core/java/com/android/server/theming/ThemeSettingsManager.java	com.android.server.theming.ThemeCustomizations	2	0
+frameworks/base/services/core/java/com/android/server/theming/ThemeState.java	com.android.server.theming.ThemeTuning	3	0
+frameworks/base/services/core/java/com/android/server/theming/ThemeStateManager.java	com.android.server.theming.ThemeCustomizations	5	0
+frameworks/base/services/core/java/com/android/server/theming/ThemeStatePair.java	com.android.server.theming.ThemeTuning	3	0
+frameworks/base/services/core/java/com/android/server/vibrator/VibratorManagerService.java	android.os.Envelope	1	0
+frameworks/base/services/core/java/com/android/server/vibrator/VibratorManagerService.java	android.os.ExtPrebaked	3	0
+frameworks/base/services/core/java/com/android/server/vibrator/VibratorManagerService.java	android.os.PatternHe	1	0
+frameworks/base/services/core/java/com/android/server/vibrator/VibratorManagerService.java	android.os.RichTapVibrationEffect	1	0
+frameworks/base/services/core/java/com/android/server/vibrator/VibratorManagerService.java	com.android.server.vibrator.RichTapVibratorService	5	0
+frameworks/base/services/core/java/com/android/server/vibrator/VintfHalVibrator.java	android.os.RichTapVibrationEffect	5	0
+frameworks/base/services/core/java/com/android/server/vibrator/VintfHalVibrator.java	com.android.server.vibrator.RichTapVibratorService	2	0
+frameworks/base/services/core/java/com/android/server/wm/AbsAppSnapshotController.java	com.android.server.wm.ZeroOneAppDisplayOverride	1	0
+frameworks/base/services/core/java/com/android/server/wm/ActivityMetricsLogger.java	android.util.BoostFramework	13	0
+frameworks/base/services/core/java/com/android/server/wm/ActivityRecord.java	android.util.BoostFramework	15	0
+frameworks/base/services/core/java/com/android/server/wm/ActivityRecord.java	com.android.server.wm.ZeroOneAppDisplayOverride	1	0
+frameworks/base/services/core/java/com/android/server/wm/ActivityStarter.java	com.android.server.am.QtiBackgroundManager	1	0
+frameworks/base/services/core/java/com/android/server/wm/ActivityTaskManagerService.java	com.android.internal.util.PropImitationHooks	2	0
+frameworks/base/services/core/java/com/android/server/wm/ActivityTaskSupervisor.java	com.android.server.am.QtiBackgroundManager	2	0
+frameworks/base/services/core/java/com/android/server/wm/ActivityTaskSupervisor.java	com.android.server.wm.ZeroOneLaunchBoost	2	0
+frameworks/base/services/core/java/com/android/server/wm/AsyncRotationController.java	android.util.BoostFramework	3	0
+frameworks/base/services/core/java/com/android/server/wm/DisplayPolicy.java	android.util.BoostFramework	2	0
+frameworks/base/services/core/java/com/android/server/wm/DisplayPolicy.java	com.android.server.wm.ZeroOneAppDisplayOverride	1	0
+frameworks/base/services/core/java/com/android/server/wm/DisplayPolicy.java	com.android.server.wm.ZeroOneScrollBoost	2	0
+frameworks/base/services/core/java/com/android/server/wm/RecentTasks.java	android.util.BoostFramework	6	0
+frameworks/base/services/core/java/com/android/server/wm/RootWindowContainer.java	com.android.server.am.QtiBackgroundManager	4	0
+frameworks/base/services/core/java/com/android/server/wm/Task.java	com.android.server.wm.ActivityPluginDelegate	2	0
+frameworks/base/services/core/java/com/android/server/wm/TaskFragment.java	android.util.BoostFramework	5	0
+frameworks/base/services/core/java/com/android/server/wm/TaskFragment.java	com.android.internal.app.ActivityTrigger	3	0
+frameworks/base/services/core/java/com/android/server/wm/Transition.java	android.util.BoostFramework	3	0
+frameworks/base/services/core/java/com/android/server/wm/WindowManagerService.java	android.util.BoostFramework	1	0
+frameworks/base/services/core/java/com/android/server/wm/WindowManagerService.java	com.android.server.am.QtiBackgroundManager	2	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.internal.util.VerifiedBootState	2	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.ActivityTriggerService	1	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.ZeroOnePowerOpsService	1	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.ZeroOnePushKeepAliveService	1	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.ZeroOneSmartSystemService	1	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.display.AutoAODService	2	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.pocket.PocketBridgeService	1	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.pocket.PocketService	1	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.theme.ThemeEngineManagerService	1	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.zeroone.AttestationService	3	0
+frameworks/base/services/java/com/android/server/SystemServer.java	com.android.server.zeroone.ZeroOneDeviceConfigService	2	0
+frameworks/base/services/translation/java/com/android/server/translation/TranslationManagerServiceImpl.java	com.android.server.translation.LanguagePackRequests	2	0
+packages/apps/Launcher3/quickstep/src/com/android/quickstep/QuickstepProcessInitializer.java	android.animation.AnimationPacer	1	0
+packages/apps/Settings/src/com/android/settings/DisplaySettings.java	com.android.settings.display.EmulateDisplayCutoutPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/DisplaySettings.java	com.android.settings.display.ForceDarkPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/DisplaySettings.java	com.android.settings.display.PocketJudgePreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/SettingsApplication.java	com.google.android.settings.SettingsGoogleScreenCollector	1	0
+packages/apps/Settings/src/com/android/settings/SettingsPreferenceFragment.java	org.zeroone.settings.ZeroOnePreferenceStyler	1	0
+packages/apps/Settings/src/com/android/settings/applications/appinfo/AppInfoDashboardFragment.java	com.android.settings.applications.appinfo.ZeroOneAppRulesPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/core/SettingsBaseActivity.java	org.zeroone.settings.ZeroOneSubPageStyler	1	0
+packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java	com.android.settings.display.AppRefreshRateSettings	1	0
+packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java	com.android.settings.network.PrivateDnsSettings	1	0
+packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java	com.android.settings.security.applock.AppLockSettings	1	0
+packages/apps/Settings/src/com/android/settings/core/gateway/SettingsGateway.java	com.google.android.settings.simplemode.SimpleModeSettingsFragment	1	0
+packages/apps/Settings/src/com/android/settings/dashboard/suggestions/SuggestionFeatureProviderImpl.java	com.android.settings.dashboard.suggestions.ZeroOneSuggestionFragment	1	0
+packages/apps/Settings/src/com/android/settings/dashboard/suggestions/SuggestionFragment.kt	com.android.settings.dashboard.suggestions.FLAG_IS_DISMISSIBLE	2	0
+packages/apps/Settings/src/com/android/settings/dashboard/suggestions/SuggestionFragment.kt	com.android.settings.dashboard.suggestions.SUGGESTIONS	3	0
+packages/apps/Settings/src/com/android/settings/dashboard/suggestions/SuggestionFragment.kt	com.android.settings.dashboard.suggestions.TAG	8	0
+packages/apps/Settings/src/com/android/settings/dashboard/suggestions/SuggestionStateProvider.java	com.android.settings.dashboard.suggestions.TAG	2	0
+packages/apps/Settings/src/com/android/settings/development/AnimatorDurationScalePreferenceController.java	com.android.settings.AnimationScalePreference	3	0
+packages/apps/Settings/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java	com.android.settings.development.HideDeveloperStatusPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java	com.android.settings.development.OverrideMockLocationRestrictionPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/development/TransitionAnimationScalePreferenceController.java	com.android.settings.AnimationScalePreference	3	0
+packages/apps/Settings/src/com/android/settings/development/WindowAnimationScalePreferenceController.java	com.android.settings.AnimationScalePreference	3	0
+packages/apps/Settings/src/com/android/settings/deviceinfo/DeviceNamePreferenceController.java	com.android.settings.widget.ValidatedEditTextAboutPreference	2	0
+packages/apps/Settings/src/com/android/settings/deviceinfo/aboutphone/DeviceNameWarningDialog.java	com.android.settings.deviceinfo.aboutphone.AboutDevice	4	0
+packages/apps/Settings/src/com/android/settings/deviceinfo/aboutphone/DeviceNameWarningDialog.java	com.android.settings.deviceinfo.aboutphone.TAG	5	0
+packages/apps/Settings/src/com/android/settings/deviceinfo/aboutphone/MyDeviceInfoScreen.kt	com.android.settings.deviceinfo.firmwareversion.ZeroOneVersionDetailPreference	1	0
+packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt	com.android.settings.deviceinfo.firmwareversion.SelinuxStatusPreference	1	0
+packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt	com.android.settings.deviceinfo.firmwareversion.ZeroOneVersionDetailPreference	1	0
+packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/SecurityPatchLevelPreference.kt	com.android.settings.deviceinfo.firmwareversion.SecurityDialogFragment	1	0
+packages/apps/Settings/src/com/android/settings/deviceinfo/firmwareversion/SecurityPatchLevelPreferenceController.java	com.android.settings.deviceinfo.firmwareversion.SecurityDialogFragment	3	0
+packages/apps/Settings/src/com/android/settings/display/AmbientDisplayAlwaysOnPreferenceScreen.kt	com.android.settings.display.ambient.AmbientAODSchedulePreference	1	0
+packages/apps/Settings/src/com/android/settings/display/AmbientDisplayAlwaysOnPreferenceScreen.kt	com.android.settings.display.ambient.AmbientAdditionalSettingsPreference	1	0
+packages/apps/Settings/src/com/android/settings/display/AmbientDisplayAlwaysOnPreferenceScreen.kt	com.android.settings.display.ambient.AmbientClockStylePreference	1	0
+packages/apps/Settings/src/com/android/settings/display/AmbientDisplayAlwaysOnPreferenceScreen.kt	com.android.settings.display.ambient.AmbientDozeOnChargePreference	1	0
+packages/apps/Settings/src/com/android/settings/display/AmbientDisplayAlwaysOnPreferenceScreen.kt	com.android.settings.display.ambient.AmbientFingerprintRingPreference	1	0
+packages/apps/Settings/src/com/android/settings/display/AutoBrightnessSettings.java	com.android.settings.display.AutoBrightnessObserver	2	0
+packages/apps/Settings/src/com/android/settings/fuelgauge/batteryusage/PowerUsageSummary.java	org.zeroone.settings.ZeroOneBatteryPage	1	0
+packages/apps/Settings/src/com/android/settings/gestures/GesturesSettingPreferenceController.java	com.android.settings.gestures.SwipeToScreenshotPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/gestures/PickupGestureSettings.java	com.android.settings.gestures.PickupGestureInsidePreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/gestures/TapScreenGestureSettings.java	com.android.settings.gestures.TapPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/homepage/SettingsHomepageActivity.java	org.zeroone.settings.ZeroOneHomepageEnhancer	3	0
+packages/apps/Settings/src/com/android/settings/homepage/TopLevelSettings.java	org.zeroone.settings.ZeroOneHomepageEnhancer	2	0
+packages/apps/Settings/src/com/android/settings/network/NetworkDashboardFragment.java	org.zeroone.settings.ZeroOneNetworkQuickTiles	1	0
+packages/apps/Settings/src/com/android/settings/network/telephony/MobileNetworkSettings.java	com.android.settings.network.telephony.NrSaPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/notification/SoundSettings.java	com.android.settings.notification.NotificationVibrationPatternPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/notification/SoundSettings.java	com.android.settings.notification.PhoneRingtone2PreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/notification/SoundSettings.java	com.android.settings.notification.VibrationPatternPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/notification/app/ChannelNotificationSettings.java	com.android.settings.notification.app.CustomVibrationPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/notification/app/ConversationNotificationSettings.java	com.android.settings.notification.app.CustomVibrationPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/panel/PanelFeatureProviderImpl.java	com.android.settings.panel.AppVolumePanel	1	0
+packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java	com.android.settings.security.screenlock.StatusBarPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/safetycenter/ui/applock/AppLockAuthHelper.kt	android.app.AppLockExtras	4	0
+packages/apps/Settings/src/com/android/settings/safetycenter/ui/applock/AppLockAuthHelper.kt	com.android.internal.app.AppLockCredentialActivity	1	0
+packages/apps/Settings/src/com/android/settings/safetycenter/ui/applock/AppLockFragment.kt	com.android.settings.security.applock.AppLockSettings	1	0
+packages/apps/Settings/src/com/android/settings/security/LockscreenDashboardFragment.java	com.android.settings.display.PulseOnNewTracksPreferenceController	1	0
+packages/apps/Settings/src/com/android/settings/slices/CustomSliceRegistry.java	com.android.settings.media.AppVolumeSlice	1	0
+packages/apps/Settings/src/com/android/settings/spa/app/appinfo/AppInfoSettings.kt	com.android.settings.spa.app.appinfo.ZeroOneAppRulesPreference	1	0
+packages/apps/Settings/src/com/android/settings/system/ShadePanelsFragment.kt	com.android.settings.system.ShadePanelsSuggestionsController	2	0
+packages/apps/Settings/src/com/android/settings/system/ShadePanelsFragment.kt	com.android.settings.widget.SettingsSuggestionsPreference	1	0
+packages/apps/Settings/src/com/android/settings/wifi/factory/WifiFeatureProvider.java	com.google.android.settings.wifi.dpp.WifiDppQrCodeGeneratorFragmentGoogleImpl	1	0
+packages/apps/Settings/src/com/android/settings/wifi/tether/WifiTetherSettings.java	com.android.settings.wifi.tether.WifiTetherClientManagerPreferenceController	4	0
+packages/apps/Settings/src/com/android/settings/wifi/tether/WifiTetherSettings.java	com.android.settings.wifi.tether.WifiTetherHiddenSsidPreferenceController	5	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/data/ChargingHistoryStore.kt	com.android.server.ZeroOneChargingHistoryRecorder	1	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/data/HubSettings.kt	com.android.internal.util.VerifiedBootState	2	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/SettingsStyleScreen.kt	org.zeroone.settings.ZeroOneHome	1	0
+unknown	android.Manifest
+unknown	android.annotation.FlaggedApi
+unknown	android.annotation.Hide
+unknown	android.annotation.NonNull
+unknown	android.annotation.Nullable
+unknown	android.annotation.PermissionName
+unknown	android.annotation.UserIdInt
+unknown	android.app.AxSandboxManager
+unknown	android.app.AxSandboxManager.AppLockState
+unknown	android.app.role.RoleManager
+unknown	android.app.settings.SettingsEnums
+unknown	android.app.usage.NetworkStats.Bucket
+unknown	android.app.usage.NetworkStatsManager
+unknown	android.bluetooth.BluetoothA2dp
+unknown	android.bluetooth.BluetoothAdapter
+unknown	android.bluetooth.BluetoothClass
+unknown	android.bluetooth.BluetoothDevice
+unknown	android.bluetooth.BluetoothManager
+unknown	android.bluetooth.BluetoothProfile
+unknown	android.hardware.biometrics.BiometricsProtoEnums
+unknown	android.hardware.biometrics.face.V1_0.FaceError
+unknown	android.hardware.biometrics.face.V1_0.IBiometricsFace
+unknown	android.hardware.biometrics.face.V1_0.OptionalBool
+unknown	android.hardware.biometrics.face.V1_0.OptionalUint64
+unknown	android.hardware.biometrics.face.V1_0.Status
+unknown	android.hardware.health.HealthInfo
+unknown	android.hardware.power.Mode
+unknown	android.hardware.security.keymint.Algorithm
+unknown	android.hardware.security.keymint.DeviceInfo
+unknown	android.hardware.security.keymint.EcCurve
+unknown	android.hardware.security.keymint.IRemotelyProvisionedComponent
+unknown	android.hardware.security.keymint.KeyParameter
+unknown	android.hardware.security.keymint.KeyParameterValue
+unknown	android.hardware.security.keymint.MacedPublicKey
+unknown	android.hardware.security.keymint.ProtectedData
+unknown	android.hardware.security.keymint.RpcHardwareInfo
+unknown	android.hardware.security.keymint.Tag
+unknown	android.hardware.vibrator.IVibrator
+unknown	android.icu.text.Bidi
+unknown	android.icu.text.DateFormat
+unknown	android.icu.text.DisplayContext
+unknown	android.icu.util.ChineseCalendar
+unknown	android.icu.util.ULocale
+unknown	android.media.RemoteControlClient
+unknown	android.media.RemoteController
+unknown	android.net.ConnectivityManager
+unknown	android.net.ConnectivitySettingsManager
+unknown	android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_OFF
+unknown	android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_OPPORTUNISTIC
+unknown	android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_PROVIDER_HOSTNAME
+unknown	android.net.LinkAddress
+unknown	android.net.LinkProperties
+unknown	android.net.MacAddress
+unknown	android.net.Network
+unknown	android.net.NetworkCapabilities
+unknown	android.net.NetworkRequest
+unknown	android.net.NetworkStats
+unknown	android.net.TetheredClient
+unknown	android.net.TetheringManager
+unknown	android.net.TrafficStats
+unknown	android.net.wifi.SoftApCapability
+unknown	android.net.wifi.SoftApConfiguration
+unknown	android.net.wifi.WifiClient
+unknown	android.net.wifi.WifiInfo
+unknown	android.net.wifi.WifiManager
+unknown	android.nfc.NfcAdapter
+unknown	android.provider.MediaStore
+unknown	android.system.ErrnoException
+unknown	android.system.Os
+unknown	android.system.OsConstants
+unknown	android.system.StructTimeval
+unknown	android.system.keystore2.IKeystoreSecurityLevel
+unknown	android.system.keystore2.KeyDescriptor
+unknown	android.system.keystore2.KeyEntryResponse
+unknown	android.system.keystore2.KeyMetadata
+unknown	androidx.compose.material.icons.automirrored.filled.ArrowBack
+unknown	androidx.compose.material.icons.automirrored.filled.ArrowForward
+unknown	androidx.compose.material.icons.automirrored.filled.Reply
+unknown	androidx.compose.material.icons.automirrored.filled.Send
+unknown	androidx.compose.material.icons.filled.
+unknown	androidx.compose.material.icons.filled.Add
+unknown	androidx.compose.material.icons.filled.Alarm
+unknown	androidx.compose.material.icons.filled.Apps
+unknown	androidx.compose.material.icons.filled.AvTimer
+unknown	androidx.compose.material.icons.filled.BatteryAlert
+unknown	androidx.compose.material.icons.filled.BatteryChargingFull
+unknown	androidx.compose.material.icons.filled.BatterySaver
+unknown	androidx.compose.material.icons.filled.Bluetooth
+unknown	androidx.compose.material.icons.filled.Bolt
+unknown	androidx.compose.material.icons.filled.Call
+unknown	androidx.compose.material.icons.filled.CallEnd
+unknown	androidx.compose.material.icons.filled.CallMissed
+unknown	androidx.compose.material.icons.filled.Cast
+unknown	androidx.compose.material.icons.filled.Check
+unknown	androidx.compose.material.icons.filled.CheckCircle
+unknown	androidx.compose.material.icons.filled.Close
+unknown	androidx.compose.material.icons.filled.ContentCopy
+unknown	androidx.compose.material.icons.filled.Delete
+unknown	androidx.compose.material.icons.filled.DeleteSweep
+unknown	androidx.compose.material.icons.filled.DirectionsCar
+unknown	androidx.compose.material.icons.filled.Download
+unknown	androidx.compose.material.icons.filled.Edit
+unknown	androidx.compose.material.icons.filled.EmojiEvents
+unknown	androidx.compose.material.icons.filled.ExpandMore
+unknown	androidx.compose.material.icons.filled.Fastfood
+unknown	androidx.compose.material.icons.filled.Favorite
+unknown	androidx.compose.material.icons.filled.Fingerprint
+unknown	androidx.compose.material.icons.filled.FlashlightOff
+unknown	androidx.compose.material.icons.filled.FlashlightOn
+unknown	androidx.compose.material.icons.filled.Headphones
+unknown	androidx.compose.material.icons.filled.Link
+unknown	androidx.compose.material.icons.filled.LocalShipping
+unknown	androidx.compose.material.icons.filled.Lock
+unknown	androidx.compose.material.icons.filled.Mic
+unknown	androidx.compose.material.icons.filled.MicOff
+unknown	androidx.compose.material.icons.filled.MusicNote
+unknown	androidx.compose.material.icons.filled.Navigation
+unknown	androidx.compose.material.icons.filled.Notifications
+unknown	androidx.compose.material.icons.filled.OpenInNew
+unknown	androidx.compose.material.icons.filled.Password
+unknown	androidx.compose.material.icons.filled.Pause
+unknown	androidx.compose.material.icons.filled.Photo
+unknown	androidx.compose.material.icons.filled.PlayArrow
+unknown	androidx.compose.material.icons.filled.PowerSettingsNew
+unknown	androidx.compose.material.icons.filled.Remove
+unknown	androidx.compose.material.icons.filled.Replay
+unknown	androidx.compose.material.icons.filled.Security
+unknown	androidx.compose.material.icons.filled.Settings
+unknown	androidx.compose.material.icons.filled.Share
+unknown	androidx.compose.material.icons.filled.Shield
+unknown	androidx.compose.material.icons.filled.Shuffle
+unknown	androidx.compose.material.icons.filled.SkipNext
+unknown	androidx.compose.material.icons.filled.SkipPrevious
+unknown	androidx.compose.material.icons.filled.Snooze
+unknown	androidx.compose.material.icons.filled.Stop
+unknown	androidx.compose.material.icons.filled.ThumbDown
+unknown	androidx.compose.material.icons.filled.ThumbUp
+unknown	androidx.compose.material.icons.filled.Timer
+unknown	androidx.compose.material.icons.filled.Vibration
+unknown	androidx.compose.material.icons.filled.Videocam
+unknown	androidx.compose.material.icons.filled.VolumeOff
+unknown	androidx.compose.material.icons.filled.VolumeUp
+unknown	androidx.compose.material.icons.filled.VpnKey
+unknown	androidx.compose.material.icons.filled.Wifi
+unknown	androidx.compose.material.icons.filled.WifiTethering
+unknown	com.android.app.tracing.coroutines.launchInTraced
+unknown	com.android.app.tracing.coroutines.launchTraced
+unknown	com.android.internal.annotations.GuardedBy
+unknown	com.android.internal.annotations.VisibleForTesting
+unknown	com.android.internal.logging.UiEventLogger
+unknown	com.android.internal.logging.nano.MetricsProto
+unknown	com.android.internal.logging.nano.MetricsProto.MetricsEvent
+unknown	com.android.internal.logging.nano.MetricsProto.MetricsEvent.VIEW_UNKNOWN
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1Boolean
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1Encodable
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1EncodableVector
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1Enumerated
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1Integer
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1ObjectIdentifier
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1OctetString
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1Primitive
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1Sequence
+unknown	com.android.internal.org.bouncycastle.asn1.ASN1TaggedObject
+unknown	com.android.internal.org.bouncycastle.asn1.DERNull
+unknown	com.android.internal.org.bouncycastle.asn1.DEROctetString
+unknown	com.android.internal.org.bouncycastle.asn1.DERSequence
+unknown	com.android.internal.org.bouncycastle.asn1.DERSet
+unknown	com.android.internal.org.bouncycastle.asn1.DERTaggedObject
+unknown	com.android.internal.org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers
+unknown	com.android.internal.org.bouncycastle.asn1.pkcs.PrivateKeyInfo
+unknown	com.android.internal.org.bouncycastle.asn1.pkcs.RSAPrivateKey
+unknown	com.android.internal.org.bouncycastle.asn1.sec.ECPrivateKey
+unknown	com.android.internal.org.bouncycastle.asn1.x500.X500Name
+unknown	com.android.internal.org.bouncycastle.asn1.x509.AlgorithmIdentifier
+unknown	com.android.internal.org.bouncycastle.asn1.x509.Extension
+unknown	com.android.internal.org.bouncycastle.asn1.x509.Extensions
+unknown	com.android.internal.org.bouncycastle.asn1.x509.KeyUsage
+unknown	com.android.internal.org.bouncycastle.asn1.x509.SubjectPublicKeyInfo
+unknown	com.android.internal.org.bouncycastle.asn1.x509.Time
+unknown	com.android.internal.org.bouncycastle.asn1.x9.X9ObjectIdentifiers
+unknown	com.android.internal.org.bouncycastle.cert.X509CertificateHolder
+unknown	com.android.internal.org.bouncycastle.cert.X509v3CertificateBuilder
+unknown	com.android.internal.org.bouncycastle.operator.ContentSigner
+unknown	com.android.internal.org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
+unknown	com.android.internal.util.Preconditions
+unknown	com.android.server.axdualapps.AxDualAppsService
+unknown	com.android.server.wm.AxSandboxService
+unknown	com.android.settingslib.widget.theme.R
+unknown	com.android.systemui.axdynamicbar.shared.
+unknown	com.android.systemui.monet.ColorScheme
+unknown	com.android.systemui.res.R
+unknown	dalvik.system.PathClassLoader
