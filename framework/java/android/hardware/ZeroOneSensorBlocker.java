@@ -13,7 +13,6 @@ import android.text.TextUtils;
 
 /**
  * Keeps the motion sensors from the apps that were chosen in ZeroOne Hub.
- * @hide
  */
 final class ZeroOneSensorBlocker {
     private final Context mContext;

@@ -29,8 +29,8 @@ and may use everything in there. The files keep the package of that part.
 * A new settings key goes to `ZeroOneSystemSettings`, `ZeroOneSecureSettings` or
   `ZeroOneGlobalSettings` in `framework/java/android/provider`. `Settings.System`,
   `Settings.Secure` and `Settings.Global` inherit them.
-* Classes in `android.*` and `com.android.internal.*` need `@hide`, they are not part of the public
-  API.
+* A public class or member in `android.*` needs the annotation `@Hide` (`android.annotation.Hide`), it
+  is not part of the public API. The build rejects `@hide` in the comment of a new class.
 * A class here can only be used in the part of Android that it is compiled into.
 * Never switch an old way of Google back on to keep a feature alive. Move the call to the new way.
 

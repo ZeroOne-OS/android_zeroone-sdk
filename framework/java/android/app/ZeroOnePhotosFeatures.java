@@ -12,7 +12,6 @@ import java.util.Arrays;
 
 /**
  * Lets Google Photos see a device with free uploads in original quality.
- * @hide
  */
 final class ZeroOnePhotosFeatures {
     private ZeroOnePhotosFeatures() {

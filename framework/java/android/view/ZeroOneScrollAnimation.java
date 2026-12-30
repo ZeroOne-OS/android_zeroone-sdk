@@ -5,6 +5,7 @@
 
 package android.view;
 
+import android.annotation.Hide;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.os.SystemClock;
@@ -27,8 +28,8 @@ import android.view.animation.TranslateAnimation;
 /**
  * The animation of list entries that come into view while scrolling, picked in ZeroOne Hub.
  * Used by lists ({@link android.widget.AbsListView}) and by every RecyclerView.
- * @hide
  */
+@Hide
 public final class ZeroOneScrollAnimation {
     private static final long DURATION_MS = 360L;
     private static final long REFRESH_INTERVAL_MS = 1500L;

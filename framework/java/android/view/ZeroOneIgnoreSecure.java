@@ -14,7 +14,6 @@ import java.util.ArrayList;
 
 /**
  * Refreshes the windows of the app when the choice to ignore FLAG_SECURE changes.
- * @hide
  */
 final class ZeroOneIgnoreSecure {
     private ZeroOneIgnoreSecure() {
