@@ -32,8 +32,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.SimCard
-import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -74,13 +72,10 @@ import com.android.settings.core.SubSettingLauncher
 import com.android.settings.deviceinfo.StorageDashboardFragment
 import com.android.settings.deviceinfo.firmwareversion.FirmwareVersionSettings
 import com.android.settings.deviceinfo.hardwareinfo.HardwareInfoFragment
-import com.android.settings.system.SystemUpdateRepository
 import com.android.settings.wifi.tether.WifiDeviceNameTextValidator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import org.zeroone.settings.ZeroOneHubLink
-import org.zeroone.settings.rememberPhoneNow
 import org.zeroone.settings.rememberWayBack
 import org.zeroone.support.expressive.FieldText
 import org.zeroone.support.expressive.FieldTone
@@ -147,7 +142,6 @@ private fun AboutDeviceScreen(refresh: AboutDeviceRefreshState, actions: AboutDe
         hero = { DeviceField(data) { renaming = true } },
     ) {
         if (data == null) return@ZeroOnePage
-        item(key = "links") { Links() }
         item(key = "software") { Software(data, actions) }
         item(key = "hardware") { Hardware(data) }
         item(key = "owner") { Owner() }
@@ -199,38 +193,6 @@ private fun DeviceField(data: AboutDeviceFacts?, onRename: () -> Unit) {
             }
         }
         ZeroMark(progress = 1f, colors = colors, modifier = Modifier.width(128.dp))
-    }
-}
-
-@Composable
-private fun Links() {
-    val context = LocalContext.current
-    val phone = rememberPhoneNow()
-    val updater = remember(context) {
-        // Only the admin may update the phone, as on the System page
-        if (isAdmin(context)) SystemUpdateRepository(context).getSystemUpdateIntent() else null
-    }
-    Section(title = null, modifier = Modifier.padding(top = 4.dp)) {
-        if (updater != null) {
-            val available = phone?.update?.available
-            ZeroOneRow(
-                title = stringResource(R.string.system_update_settings_list_item_title),
-                summary = when {
-                    available != null ->
-                        stringResource(R.string.android_version_pending_update_summary) + ": ZeroOne " + available
-                    phone?.update?.current == true -> stringResource(R.string.zeroone_home_current)
-                    else -> null
-                },
-                icon = Icons.Rounded.SystemUpdate,
-                onClick = { runCatching { context.startActivity(updater) } },
-            )
-        }
-        ZeroOneRow(
-            title = "ZeroOne Hub",
-            summary = stringResource(R.string.zeroone_home_hub),
-            icon = Icons.Rounded.Tune,
-            onClick = { runCatching { context.startActivity(ZeroOneHubLink.intent(null)) } },
-        )
     }
 }
 
