@@ -567,6 +567,17 @@ public interface ZeroOneSecureSettings {
             "status_bar_network_speed_threshold";
 
     /**
+     * Whether a long press on an empty part of the lock screen opens Lock Studio.
+     * <ul>
+     *    <li> 0 = the long press does nothing </li>
+     *    <li> 1 = opens Lock Studio (default) </li>
+     * </ul>
+     */
+    @Hide
+    @Readable
+    public static final String LOCK_STUDIO_LONG_PRESS = "lock_studio_long_press";
+
+    /**
      * Boolean value whether activate keyguard affordance shortcuts on short press
      */
     @Hide
