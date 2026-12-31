@@ -17,6 +17,7 @@ import android.os.UserHandle
 import android.util.Log
 import com.android.settingslib.R as SettingsLibR
 import com.android.systemui.axdynamicbar.model.IslandEvent
+import com.android.systemui.axdynamicbar.shared.mediaDurationOrZero
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.dagger.qualifiers.Main
@@ -123,8 +124,8 @@ constructor(
                 ?: metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
                 ?: ""
         val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: ""
-        val durationRaw = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
-        val duration = if (durationRaw > 0L) durationRaw else 0L
+        val duration =
+            mediaDurationOrZero(metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L)
         val pkg = controller.packageName
 
         val previous = _mediaEvent.value

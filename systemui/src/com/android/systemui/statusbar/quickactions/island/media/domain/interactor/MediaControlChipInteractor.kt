@@ -31,6 +31,7 @@ import android.provider.Settings
 import androidx.compose.runtime.snapshotFlow
 import com.android.systemui.ActivityIntentHelper
 import com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings
+import com.android.systemui.axdynamicbar.shared.mediaDurationOrZero
 import com.android.systemui.common.shared.model.ContentDescription
 import com.android.systemui.common.shared.model.Icon as UiIcon
 import com.android.systemui.dagger.SysUISingleton
@@ -717,7 +718,7 @@ private fun MediaController.resolvePlaybackInfo(context: Context): PlaybackInfo 
     val metadata = metadata
     val playbackState = playbackState
     val durationMs =
-        metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0L) ?: 0L
+        mediaDurationOrZero(metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L)
     return PlaybackInfo(
         durationMs = durationMs,
         positionMs = playbackState?.computeActualPosition(durationMs) ?: 0L,

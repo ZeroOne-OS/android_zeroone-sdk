@@ -1244,6 +1244,22 @@ internal fun formatElapsedTime(ms: Long): String {
     return "%02d:%02d".format(secs / 60, secs % 60)
 }
 
+/** The time in a song, with hours when it is that long: "3:07", "1:02:33". */
+internal fun formatMediaTime(ms: Long): String {
+    val secs = (ms / 1000).coerceAtLeast(0)
+    val hours = secs / 3600
+    return if (hours > 0) "%d:%02d:%02d".format(hours, secs / 60 % 60, secs % 60)
+    else "%02d:%02d".format(secs / 60, secs % 60)
+}
+
+/**
+ * The length of what plays, or 0 when it has none. A live stream gives the time since it began, which
+ * can be months, so its seek bar would always be at the end. The longest audiobooks stay below this.
+ */
+internal fun mediaDurationOrZero(ms: Long): Long = if (ms in 1 until MAX_MEDIA_DURATION_MS) ms else 0L
+
+private const val MAX_MEDIA_DURATION_MS = 100 * 60 * 60 * 1000L
+
 internal fun formatCountdownSeconds(secs: Long): String {
     val s = secs.coerceAtLeast(0)
     return "%02d:%02d".format(s / 60, s % 60)

@@ -711,8 +711,8 @@ private fun KeyguardMediaSeekBar(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(formatElapsedTime(displayMs), color = OnCardSecondary, style = MaterialTheme.typography.labelSmall)
-        Text(formatElapsedTime(event.duration), color = OnCardSecondary, style = MaterialTheme.typography.labelSmall)
+        Text(formatMediaTime(displayMs), color = OnCardSecondary, style = MaterialTheme.typography.labelSmall)
+        Text(formatMediaTime(event.duration), color = OnCardSecondary, style = MaterialTheme.typography.labelSmall)
     }
 }
 

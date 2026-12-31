@@ -1843,12 +1843,12 @@ private fun MediaSeekBar(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                formatElapsedTime(displayMs),
+                formatMediaTime(displayMs),
                 color = labelColor,
                 style = timeStyle,
             )
             Text(
-                text = formatElapsedTime(durationMs),
+                text = formatMediaTime(durationMs),
                 color = labelColor,
                 style = timeStyle,
             )
@@ -1901,7 +1901,7 @@ private fun MediaSeekBar(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     Text(
-                        text = formatElapsedTime(displayMs),
+                        text = formatMediaTime(displayMs),
                         color = labelColor,
                         style = timeStyle,
                         textAlign = TextAlign.Start,
@@ -1978,7 +1978,7 @@ private fun MediaSeekBar(
                     contentAlignment = Alignment.CenterEnd,
                 ) {
                     Text(
-                        text = formatElapsedTime(durationMs),
+                        text = formatMediaTime(durationMs),
                         color = labelColor,
                         style = timeStyle,
                         textAlign = TextAlign.End,
