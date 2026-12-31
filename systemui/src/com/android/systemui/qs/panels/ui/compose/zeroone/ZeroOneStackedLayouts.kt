@@ -166,20 +166,20 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
             modifier = slidersModifier,
         )
     }
-    val devicesAndRinger: @Composable () -> Unit = {
+    val devicesAndRinger: @Composable (Float) -> Unit = { rank ->
         ZeroOneDevicesAndRingerRow(
             showDevices = showDevices,
             showRinger = showRinger,
             spec = spec,
             onDevicesClick = onVolumeSettingsClicked,
-            modifier = Modifier.dualShadePart(rank = 1.9f, key = "zo_stack_devices_ringer"),
+            modifier = Modifier.dualShadePart(rank = rank, key = "zo_stack_devices_ringer"),
         )
     }
-    val wideRow: @Composable () -> Unit = {
+    val wideRow: @Composable (Float) -> Unit = { rank ->
         if (wideTiles.isNotEmpty()) {
             Row(
                 modifier =
-                    Modifier.fillMaxWidth().dualShadePart(rank = 2f, key = "zo_stack_wide_row"),
+                    Modifier.fillMaxWidth().dualShadePart(rank = rank, key = "zo_stack_wide_row"),
                 horizontalArrangement = Arrangement.spacedBy(Gap),
             ) {
                 wideTiles.forEach { tile ->
@@ -208,10 +208,10 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
         )
     }
 
-    val heroRow: @Composable (List<TileViewModel>, String) -> Unit = { tiles, key ->
+    val heroRow: @Composable (List<TileViewModel>, String, Float) -> Unit = { tiles, key, rank ->
         if (tiles.isNotEmpty()) {
             Row(
-                modifier = Modifier.fillMaxWidth().dualShadePart(rank = 0.6f, key = key),
+                modifier = Modifier.fillMaxWidth().dualShadePart(rank = rank, key = key),
                 horizontalArrangement = Arrangement.spacedBy(Gap),
             ) {
                 tiles.forEachIndexed { index, tile ->
@@ -230,13 +230,13 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
     val pillColumn: @Composable (List<TileViewModel>, Modifier) -> Unit = { tiles, columnModifier ->
         ZeroOnePillColumn(tiles, spec, detailsViewModel, columnModifier)
     }
-    val tileCard: @Composable (String) -> Unit = { key ->
+    val tileCard: @Composable (String, Float) -> Unit = { key, rank ->
         if (pages.isNotEmpty()) {
             val shape = RoundedCornerShape(spec.mediaCorner)
             Column(
                 modifier =
                     Modifier.fillMaxWidth()
-                        .dualShadePart(rank = 1.2f, key = key)
+                        .dualShadePart(rank = rank, key = key)
                         .clip(shape)
                         .background(spec.mediaCardBg, shape)
                         .presetRim(spec.mediaCardBorder, shape)
@@ -251,14 +251,14 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
     }
 
     val sections = rememberZeroOneCcSectionOrder(spec.preset)
-    val infoBlock: @Composable () -> Unit = {
+    val infoBlock: @Composable (Float) -> Unit = { rank ->
         if (infoWidgetMode > 0) {
             ZeroOneDateAlarmWidgetCard(
                 mode = infoWidgetMode,
                 spec = spec,
                 listening = listening,
                 modifier =
-                    Modifier.fillMaxWidth().dualShadePart(rank = 0.4f, key = "zo_stack_info"),
+                    Modifier.fillMaxWidth().dualShadePart(rank = rank, key = "zo_stack_info"),
             )
         }
     }
@@ -269,13 +269,13 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
         when (spec.preset) {
             // Connections beside the sliders, one line of media, square tiles
             ZeroOneQsPreset.BLOCKS -> {
-                val topRow: @Composable () -> Unit = {
+                val topRow: @Composable (Float) -> Unit = { rank ->
                     if (heroes.isNotEmpty() || showSliders) {
                         Row(
                             modifier =
                                 Modifier.fillMaxWidth()
                                     .height(spec.bentoHeight)
-                                    .dualShadePart(rank = 0.6f, key = "zo_blocks_top"),
+                                    .dualShadePart(rank = rank, key = "zo_blocks_top"),
                             horizontalArrangement = Arrangement.spacedBy(Gap),
                         ) {
                             if (heroes.isNotEmpty()) {
@@ -290,25 +290,26 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
                         }
                     }
                 }
-                val mediaStrip: @Composable () -> Unit = {
+                val mediaStrip: @Composable (Float) -> Unit = { rank ->
                     if (showMedia) {
                         media(
                             Modifier.fillMaxWidth()
                                 .height(StripHeight)
-                                .dualShadePart(rank = 1.3f, key = "zo_blocks_media")
+                                .dualShadePart(rank = rank, key = "zo_blocks_media")
                         )
                     }
                 }
-                for (section in sections) {
+                sections.forEachIndexed { index, section ->
+                    val rank = 0.5f + index * 0.45f
                     key(section) {
                         when (section) {
-                            ZeroOneCcSection.INFO -> infoBlock()
-                            ZeroOneCcSection.CONNECTIVITY -> topRow()
-                            ZeroOneCcSection.MEDIA -> mediaStrip()
-                            ZeroOneCcSection.RINGER -> devicesAndRinger()
-                            ZeroOneCcSection.WIDE_TILES -> wideRow()
+                            ZeroOneCcSection.INFO -> infoBlock(rank)
+                            ZeroOneCcSection.CONNECTIVITY -> topRow(rank)
+                            ZeroOneCcSection.MEDIA -> mediaStrip(rank)
+                            ZeroOneCcSection.RINGER -> devicesAndRinger(rank)
+                            ZeroOneCcSection.WIDE_TILES -> wideRow(rank)
                             ZeroOneCcSection.TILE_GRID ->
-                                tilePages(true, Modifier.dualShadePart(rank = 2.4f, key = "zo_blocks_tiles"))
+                                tilePages(true, Modifier.dualShadePart(rank = rank, key = "zo_blocks_tiles"))
                             else -> Unit
                         }
                     }
@@ -317,9 +318,9 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
 
             // The connections beside the player, the ringer and a tile beside the sliders
             ZeroOneQsPreset.ORIGIN_OS -> {
-                val topRow: @Composable () -> Unit = {
+                val topRow: @Composable (Float) -> Unit = { rank ->
                     if (heroes.isNotEmpty() || showMedia) {
-                        HalvesRow(spec.bentoHeight, rank = 0.6f, key = "zo_origin_top") {
+                        HalvesRow(spec.bentoHeight, rank = rank, key = "zo_origin_top") {
                             if (heroes.isNotEmpty()) {
                                 ZeroOneOriginConnections(
                                     tiles = heroes,
@@ -332,7 +333,7 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
                         }
                     }
                 }
-                val controlsRow: @Composable () -> Unit = {
+                val controlsRow: @Composable (Float) -> Unit = { rank ->
                     val side: @Composable RowScope.() -> Unit = {
                         if (showRinger) {
                             ZeroOneRingerButtons(spec, Modifier.weight(1f).fillMaxHeight())
@@ -347,7 +348,7 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
                         }
                     }
                     if (showSliders) {
-                        HalvesRow(spec.bentoHeight, rank = 1f, key = "zo_origin_sliders") {
+                        HalvesRow(spec.bentoHeight, rank = rank, key = "zo_origin_sliders") {
                             if (showRinger || sideTiles.isNotEmpty()) {
                                 Column(
                                     modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -369,28 +370,29 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
                             sliders(true, Modifier.weight(1f).fillMaxHeight())
                         }
                     } else if (showRinger || sideTiles.isNotEmpty()) {
-                        HalvesRow(StripHeight, rank = 1f, key = "zo_origin_side", content = side)
+                        HalvesRow(StripHeight, rank = rank, key = "zo_origin_side", content = side)
                     }
                 }
-                val devicesBlock: @Composable () -> Unit = {
+                val devicesBlock: @Composable (Float) -> Unit = { rank ->
                     if (showDevices) {
                         ZeroOneDevicesPill(
                             spec,
                             onVolumeSettingsClicked,
                             Modifier.fillMaxWidth()
-                                .dualShadePart(rank = 1.9f, key = "zo_origin_devices"),
+                                .dualShadePart(rank = rank, key = "zo_origin_devices"),
                         )
                     }
                 }
-                for (section in sections) {
+                sections.forEachIndexed { index, section ->
+                    val rank = 0.5f + index * 0.45f
                     key(section) {
                         when (section) {
-                            ZeroOneCcSection.INFO -> infoBlock()
-                            ZeroOneCcSection.CONNECTIVITY -> topRow()
-                            ZeroOneCcSection.CONTROLS -> controlsRow()
-                            ZeroOneCcSection.DEVICES -> devicesBlock()
+                            ZeroOneCcSection.INFO -> infoBlock(rank)
+                            ZeroOneCcSection.CONNECTIVITY -> topRow(rank)
+                            ZeroOneCcSection.CONTROLS -> controlsRow(rank)
+                            ZeroOneCcSection.DEVICES -> devicesBlock(rank)
                             ZeroOneCcSection.TILE_GRID ->
-                                tilePages(false, Modifier.dualShadePart(rank = 2.4f, key = "zo_origin_tiles"))
+                                tilePages(false, Modifier.dualShadePart(rank = rank, key = "zo_origin_tiles"))
                             else -> Unit
                         }
                     }
@@ -399,36 +401,37 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
 
             // Pills, the tile card, sliders with a button beside each, one line of media
             ZeroOneQsPreset.ONE_UI -> {
-                val slidersRow: @Composable () -> Unit = {
+                val slidersRow: @Composable (Float) -> Unit = { rank ->
                     if (showSliders) {
                         ZeroOneSlidersWithButtons(
                             containerViewModel = containerViewModel,
                             volumeSliderViewModel = volumeSliderViewModel,
                             spec = spec,
                             onVolumeSettingsClicked = onVolumeSettingsClicked,
-                            modifier = Modifier.dualShadePart(rank = 1.6f, key = "zo_oneui_sliders"),
+                            modifier = Modifier.dualShadePart(rank = rank, key = "zo_oneui_sliders"),
                         )
                     }
                 }
-                val mediaStrip: @Composable () -> Unit = {
+                val mediaStrip: @Composable (Float) -> Unit = { rank ->
                     if (showMedia) {
                         media(
                             Modifier.fillMaxWidth()
                                 .height(StripHeight)
-                                .dualShadePart(rank = 2.6f, key = "zo_oneui_media")
+                                .dualShadePart(rank = rank, key = "zo_oneui_media")
                         )
                     }
                 }
-                for (section in sections) {
+                sections.forEachIndexed { index, section ->
+                    val rank = 0.5f + index * 0.45f
                     key(section) {
                         when (section) {
-                            ZeroOneCcSection.INFO -> infoBlock()
-                            ZeroOneCcSection.CONNECTIVITY -> heroRow(heroes, "zo_oneui_pills")
-                            ZeroOneCcSection.WIDE_TILES -> wideRow()
-                            ZeroOneCcSection.TILE_GRID -> tileCard("zo_oneui_tiles")
-                            ZeroOneCcSection.CONTROLS -> slidersRow()
-                            ZeroOneCcSection.RINGER -> devicesAndRinger()
-                            ZeroOneCcSection.MEDIA -> mediaStrip()
+                            ZeroOneCcSection.INFO -> infoBlock(rank)
+                            ZeroOneCcSection.CONNECTIVITY -> heroRow(heroes, "zo_oneui_pills", rank)
+                            ZeroOneCcSection.WIDE_TILES -> wideRow(rank)
+                            ZeroOneCcSection.TILE_GRID -> tileCard("zo_oneui_tiles", rank)
+                            ZeroOneCcSection.CONTROLS -> slidersRow(rank)
+                            ZeroOneCcSection.RINGER -> devicesAndRinger(rank)
+                            ZeroOneCcSection.MEDIA -> mediaStrip(rank)
                             else -> Unit
                         }
                     }
@@ -436,14 +439,14 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
             }
 
             ZeroOneQsPreset.NOTHING_STACK -> {
-                val mediaBlock: @Composable () -> Unit = {
+                val mediaBlock: @Composable (Float) -> Unit = { rank ->
                     if (showMedia) {
                         // As in the Nothing layout: 137dp of content, and more for a larger font
                         val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
                         media(
                             Modifier.fillMaxWidth()
                                 .height(162.dp + 36.dp * (fontScale - 1f))
-                                .dualShadePart(rank = 0.5f, key = "zo_nstack_media")
+                                .dualShadePart(rank = rank, key = "zo_nstack_media")
                         )
                     }
                 }
@@ -469,38 +472,39 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
             ZeroOneQsPreset.HYPER_STACK -> {
                 val upper = heroes.take(2)
                 val lower = heroes.drop(2)
-                val mediaRow: @Composable () -> Unit = {
+                val mediaRow: @Composable (Float) -> Unit = { rank ->
                     if (showMedia) {
-                        HalvesRow(spec.bentoHeight, rank = 0.6f, key = "zo_hstack_media") {
+                        HalvesRow(spec.bentoHeight, rank = rank, key = "zo_hstack_media") {
                             media(Modifier.weight(1f).fillMaxHeight())
                             if (upper.isNotEmpty()) {
                                 pillColumn(upper, Modifier.weight(1f).fillMaxHeight())
                             }
                         }
                     } else {
-                        heroRow(upper, "zo_hstack_upper")
+                        heroRow(upper, "zo_hstack_upper", rank)
                     }
                 }
-                val slidersRow: @Composable () -> Unit = {
+                val slidersRow: @Composable (Float) -> Unit = { rank ->
                     if (showSliders) {
-                        HalvesRow(spec.bentoHeight, rank = 1f, key = "zo_hstack_sliders") {
+                        HalvesRow(spec.bentoHeight, rank = rank, key = "zo_hstack_sliders") {
                             if (lower.isNotEmpty()) {
                                 pillColumn(lower, Modifier.weight(1f).fillMaxHeight())
                             }
                             sliders(false, Modifier.weight(1f).fillMaxHeight())
                         }
                     } else {
-                        heroRow(lower, "zo_hstack_lower")
+                        heroRow(lower, "zo_hstack_lower", rank)
                     }
                 }
-                for (section in sections) {
+                sections.forEachIndexed { index, section ->
+                    val rank = 0.5f + index * 0.45f
                     key(section) {
                         when (section) {
-                            ZeroOneCcSection.INFO -> infoBlock()
-                            ZeroOneCcSection.MEDIA -> mediaRow()
-                            ZeroOneCcSection.CONTROLS -> slidersRow()
-                            ZeroOneCcSection.RINGER -> devicesAndRinger()
-                            ZeroOneCcSection.TILE_GRID -> tileCard("zo_hstack_tiles")
+                            ZeroOneCcSection.INFO -> infoBlock(rank)
+                            ZeroOneCcSection.MEDIA -> mediaRow(rank)
+                            ZeroOneCcSection.CONTROLS -> slidersRow(rank)
+                            ZeroOneCcSection.RINGER -> devicesAndRinger(rank)
+                            ZeroOneCcSection.TILE_GRID -> tileCard("zo_hstack_tiles", rank)
                             else -> Unit
                         }
                     }
@@ -779,8 +783,8 @@ private fun ZeroOneVerticalSliderPair(
 @Composable
 private fun ZeroOneNothingStack(
     sections: List<ZeroOneCcSection>,
-    infoBlock: @Composable () -> Unit,
-    mediaBlock: @Composable () -> Unit,
+    infoBlock: @Composable (Float) -> Unit,
+    mediaBlock: @Composable (Float) -> Unit,
     allTiles: List<TileViewModel>,
     spec: ZeroOneCcStyleSpec,
     columns: Int,
@@ -826,11 +830,11 @@ private fun ZeroOneNothingStack(
         val circles: @Composable (List<TileViewModel>, Modifier) -> Unit = { tiles, modifier ->
             ZeroOneCircleRow(tiles, circle, spec, detailsViewModel, modifier)
         }
-        val connectionsBlock: @Composable () -> Unit = {
+        val connectionsBlock: @Composable (Float) -> Unit = { rank ->
             if (pills.isNotEmpty() || bluetooth != null || single.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(Gap)) {
                     if (pills.isNotEmpty() || bluetooth != null) {
-                        HalvesRow(twoRows, rank = 0.8f, key = "zo_nstack_connections") {
+                        HalvesRow(twoRows, rank = rank, key = "zo_nstack_connections") {
                             if (pills.isNotEmpty()) {
                                 ZeroOnePillColumn(
                                     tiles = pills,
@@ -851,7 +855,7 @@ private fun ZeroOneNothingStack(
                         }
                     }
                     single.firstOrNull()?.let { tile ->
-                        HalvesRow(circle, rank = 1.2f, key = "zo_nstack_single") {
+                        HalvesRow(circle, rank = rank + 0.15f, key = "zo_nstack_single") {
                             ZeroOneHeroConnectivityPill(
                                 tile = tile,
                                 spec = spec,
@@ -864,9 +868,9 @@ private fun ZeroOneNothingStack(
                 }
             }
         }
-        val slidersBlock: @Composable () -> Unit = {
+        val slidersBlock: @Composable (Float) -> Unit = { rank ->
             if (showSliders) {
-                HalvesRow(twoRows, rank = 1.6f, key = "zo_nstack_sliders") {
+                HalvesRow(twoRows, rank = rank, key = "zo_nstack_sliders") {
                     sliders(Modifier.weight(1f).fillMaxHeight())
                     Column(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -878,9 +882,9 @@ private fun ZeroOneNothingStack(
                 }
             }
         }
-        val ringerBlock: @Composable () -> Unit = {
+        val ringerBlock: @Composable (Float) -> Unit = { rank ->
             if (showRinger || showDevices) {
-                HalvesRow(circle, rank = 2f, key = "zo_nstack_ringer") {
+                HalvesRow(circle, rank = rank, key = "zo_nstack_ringer") {
                     if (showRinger) {
                         ZeroOneRingerModePill(
                             spec = spec,
@@ -896,7 +900,7 @@ private fun ZeroOneNothingStack(
                 }
             }
         }
-        val restBlock: @Composable () -> Unit = {
+        val restBlock: @Composable (Float) -> Unit = { rank ->
             if (rest.isNotEmpty()) {
                 ZeroOneTilePages(
                     pages = listOf(rest),
@@ -907,20 +911,21 @@ private fun ZeroOneNothingStack(
                     labelInside = false,
                     pagerState = pagerState,
                     detailsViewModel = detailsViewModel,
-                    modifier = Modifier.dualShadePart(rank = 2.4f, key = "zo_nstack_tiles"),
+                    modifier = Modifier.dualShadePart(rank = rank, key = "zo_nstack_tiles"),
                 )
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(Gap)) {
-            for (section in sections) {
+            sections.forEachIndexed { index, section ->
+                val rank = 0.5f + index * 0.45f
                 key(section) {
                     when (section) {
-                        ZeroOneCcSection.INFO -> infoBlock()
-                        ZeroOneCcSection.MEDIA -> mediaBlock()
-                        ZeroOneCcSection.CONNECTIVITY -> connectionsBlock()
-                        ZeroOneCcSection.CONTROLS -> slidersBlock()
-                        ZeroOneCcSection.RINGER -> ringerBlock()
-                        ZeroOneCcSection.TILE_GRID -> restBlock()
+                        ZeroOneCcSection.INFO -> infoBlock(rank)
+                        ZeroOneCcSection.MEDIA -> mediaBlock(rank)
+                        ZeroOneCcSection.CONNECTIVITY -> connectionsBlock(rank)
+                        ZeroOneCcSection.CONTROLS -> slidersBlock(rank)
+                        ZeroOneCcSection.RINGER -> ringerBlock(rank)
+                        ZeroOneCcSection.TILE_GRID -> restBlock(rank)
                         else -> Unit
                     }
                 }
