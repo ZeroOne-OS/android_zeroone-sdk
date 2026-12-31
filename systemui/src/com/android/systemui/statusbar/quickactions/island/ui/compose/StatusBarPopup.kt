@@ -124,7 +124,9 @@ import kotlinx.coroutines.launch
  * the pill, with its top row on both sides of the camera, and grows out of the pill. Otherwise it
  * opens below the status bar.
  *
- * While [isQuick] only the pill and its buttons show, and a tap on it calls [onExpand].
+ * While [isQuick] only the pill and its buttons show, and a tap on it calls [onExpand]. With
+ * [isBelow] the card opens below the status bar also when there is a camera, and leaves the pill in
+ * view.
  *
  * With a [sideEdge] camera the island is docked to the left or right edge, so the popup opens
  * beside the pill instead: next to it on the inner side and centered on the camera, growing out
@@ -141,6 +143,7 @@ fun StatusBarPopup(
     cameraGap: Dp = 0.dp,
     pillHeight: Dp = 32.dp,
     isQuick: Boolean = false,
+    isBelow: Boolean = false,
     onExpand: () -> Unit = {},
     stackedChips: List<PopupChipModel.Shown>? = null,
 ) {
@@ -173,7 +176,8 @@ fun StatusBarPopup(
         LocalConfiguration.current.windowConfiguration.maxBounds.exactCenterX()
     val nearCameraPx = with(density) { 12.dp.toPx() }
     val isOverCamera =
-        cameraCenterY != null &&
+        !isBelow &&
+            cameraCenterY != null &&
             chipBoundsInScreen != null &&
             abs(chipBoundsInScreen.center.x - screenCenterX) <= nearCameraPx &&
             abs(chipBoundsInScreen.center.y - cameraCenterY) <= nearCameraPx
@@ -268,7 +272,8 @@ fun StatusBarPopup(
         // The blur of a live blur theme fills the bounds of the card, so it cannot follow a shape
         // that grows. Those themes keep scaling the whole card.
         val growsFromPill =
-            (sideEdge == null || sideEdge.edge == DynamicIslandEdge.TOP) &&
+            !isBelow &&
+                (sideEdge == null || sideEdge.edge == DynamicIslandEdge.TOP) &&
                 !currentIslandPalette(islandTheme).useLiveBlur
         val growth = remember { Animatable(0f) }
         val cardCorner = ObsidianCapsuleCorner

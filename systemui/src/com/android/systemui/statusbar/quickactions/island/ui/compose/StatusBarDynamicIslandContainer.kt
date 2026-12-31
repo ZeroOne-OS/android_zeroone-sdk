@@ -59,7 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.systemui.axdynamicbar.shared.DynamicIslandTheme
 import com.android.systemui.axdynamicbar.shared.IslandActions
+import com.android.systemui.axdynamicbar.shared.IslandOpenStyle
 import com.android.systemui.axdynamicbar.shared.LocalIslandTheme
+import com.android.systemui.axdynamicbar.shared.rememberIslandOpenStyle
 import com.android.systemui.axdynamicbar.shared.rememberObservedIslandTheme
 import com.android.systemui.statusbar.quickactions.island.ui.model.PopupChipId
 import com.android.systemui.statusbar.quickactions.island.ui.model.PopupChipModel
@@ -88,6 +90,9 @@ fun StatusBarDynamicIslandContainer(
     var shownBefore by remember { mutableStateOf<List<PopupChipId>>(emptyList()) }
     // True while the popup only has the quick buttons.
     var popupQuick by remember { mutableStateOf(false) }
+    val openStyle by rememberIslandOpenStyle()
+    // Where the card is, chosen when it opens. The full card of the quick buttons opens in their place.
+    var popupBelow by remember { mutableStateOf(false) }
     var popupAnchorChip by remember { mutableStateOf<PopupChipModel.Shown?>(null) }
     var popupVisible by remember { mutableStateOf(false) }
     var knownChipIds by remember { mutableStateOf<List<PopupChipId>>(emptyList()) }
@@ -151,6 +156,8 @@ fun StatusBarDynamicIslandContainer(
         if (shownChip != null) {
             islandActions.dismissNotificationAlert()
             if (popupAnchorChip == null) {
+                popupBelow =
+                    sideEdge == null && openStyle == IslandOpenStyle.BELOW && !popupQuick
                 stacked =
                     stackChips.size >= ISLAND_STACK_MIN_CARDS &&
                         stackChips.any { it.chipId == shownChip.chipId }
@@ -274,8 +281,9 @@ fun StatusBarDynamicIslandContainer(
             val thresholdPx = with(LocalDensity.current) { 36.dp.toPx() }
 
             val activity = islandActivityForChip(chip, islandActions)
+            val hasQuickButtons = sideEdge == null && activity.buttons.isNotEmpty()
             // The popup grows out of the pill and shrinks back into it, so only one of them shows.
-            val isCovered = popupVisible && popupAnchorChip?.chipId == chipId
+            val isCovered = popupVisible && !popupBelow && popupAnchorChip?.chipId == chipId
             val pillAlpha by
                 animateFloatAsState(
                     targetValue = if (isCovered) 0f else 1f,
@@ -320,11 +328,15 @@ fun StatusBarDynamicIslandContainer(
                                 )
                             },
                     onTap = {
-                        popupQuick = false
-                        if (chip.isPopupShown) chip.hidePopup() else chip.showPopup()
+                        if (chip.isPopupShown) {
+                            chip.hidePopup()
+                        } else {
+                            popupQuick = hasQuickButtons && openStyle == IslandOpenStyle.COMPACT
+                            chip.showPopup()
+                        }
                     },
                     onLongPress = {
-                        popupQuick = sideEdge == null && activity.buttons.isNotEmpty()
+                        popupQuick = hasQuickButtons && openStyle != IslandOpenStyle.COMPACT
                         chip.showPopup()
                     },
                 )
@@ -362,6 +374,7 @@ fun StatusBarDynamicIslandContainer(
                 cameraGap = cutoutSpec.embeddedGapWidth,
                 pillHeight = pillSize.height,
                 isQuick = popupQuick,
+                isBelow = popupBelow,
                 onExpand = { popupQuick = false },
                 stackedChips = if (stacked) stackChips else null,
             )
