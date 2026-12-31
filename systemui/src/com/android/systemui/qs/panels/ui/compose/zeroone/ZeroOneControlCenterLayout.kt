@@ -457,38 +457,6 @@ private class TileRowFit {
     }
 }
 
-private enum class ControlCenterSection {
-    CONNECTIVITY, CONTROLS, RINGER, WIDE_TILES, DEVICES, TILE_GRID,
-}
-
-private fun ZeroOneQsPreset.sectionOrder(): List<ControlCenterSection> {
-    val connectivity = ControlCenterSection.CONNECTIVITY
-    val controls = ControlCenterSection.CONTROLS
-    val ringer = ControlCenterSection.RINGER
-    val wideTiles = ControlCenterSection.WIDE_TILES
-    val devices = ControlCenterSection.DEVICES
-    val grid = ControlCenterSection.TILE_GRID
-    return when (this) {
-        ZeroOneQsPreset.OXYGEN_OS -> listOf(connectivity, controls, wideTiles, ringer, grid, devices)
-        ZeroOneQsPreset.COLOR_OS -> listOf(connectivity, controls, ringer, wideTiles, grid, devices)
-        ZeroOneQsPreset.HYPER_OS -> listOf(connectivity, controls, wideTiles, ringer, devices, grid)
-        ZeroOneQsPreset.IOS_GLASS -> listOf(connectivity, controls, wideTiles, ringer, devices, grid)
-        ZeroOneQsPreset.ZEROONE_PRISM -> listOf(connectivity, controls, wideTiles, devices, ringer, grid)
-        ZeroOneQsPreset.M3_EXPRESSIVE -> listOf(connectivity, wideTiles, controls, ringer, devices, grid)
-        ZeroOneQsPreset.SOFT_DEPTH -> listOf(connectivity, ringer, controls, wideTiles, devices, grid)
-        ZeroOneQsPreset.ZEROONE_GLASS -> listOf(connectivity, controls, wideTiles, ringer, devices, grid)
-        ZeroOneQsPreset.LIQUID_ACRYLIC -> listOf(connectivity, controls, wideTiles, ringer, devices, grid)
-        // These have a layout of their own
-        ZeroOneQsPreset.DEFAULT,
-        ZeroOneQsPreset.ORIGIN_OS,
-        ZeroOneQsPreset.NOTHING_OS,
-        ZeroOneQsPreset.BLOCKS,
-        ZeroOneQsPreset.ONE_UI,
-        ZeroOneQsPreset.NOTHING_STACK,
-        ZeroOneQsPreset.HYPER_STACK -> ControlCenterSection.entries
-    }
-}
-
 @Composable
 fun ContentScope.ZeroOneControlCenterLayout(
     preset: ZeroOneQsPreset,
@@ -598,7 +566,7 @@ fun ContentScope.ZeroOneControlCenterLayout(
             if (allTiles.size > dropCount) allTiles.drop(dropCount) else emptyList()
         }
 
-    val sections = remember(preset) { preset.sectionOrder() }
+    val sections = rememberZeroOneCcSectionOrder(preset)
     val gridColumns = rememberZeroOneCcGridColumns(spec.gridColumns)
     val rowFit = remember { TileRowFit() }
     val rowsPerPage =
@@ -978,24 +946,28 @@ fun ContentScope.ZeroOneControlCenterLayout(
             }
         }
 
-        if (infoWidgetMode > 0) {
-            ZeroOneDateAlarmWidgetCard(
-                mode = infoWidgetMode,
-                spec = spec,
-                listening = listening,
-                modifier = Modifier.fillMaxWidth().dualShadePart(rank = 0.8f, key = "zo_cc_info_widget"),
-            )
+        val infoWidget: @Composable () -> Unit = {
+            if (infoWidgetMode > 0) {
+                ZeroOneDateAlarmWidgetCard(
+                    mode = infoWidgetMode,
+                    spec = spec,
+                    listening = listening,
+                    modifier = Modifier.fillMaxWidth().dualShadePart(rank = 0.8f, key = "zo_cc_info_widget"),
+                )
+            }
         }
 
         for (section in sections) {
             key(section) {
                 when (section) {
-                    ControlCenterSection.CONNECTIVITY -> connectivity()
-                    ControlCenterSection.CONTROLS -> controls()
-                    ControlCenterSection.RINGER -> ringer()
-                    ControlCenterSection.WIDE_TILES -> wideTiles()
-                    ControlCenterSection.DEVICES -> devices()
-                    ControlCenterSection.TILE_GRID -> tiles()
+                    ZeroOneCcSection.INFO -> infoWidget()
+                    ZeroOneCcSection.CONNECTIVITY -> connectivity()
+                    ZeroOneCcSection.CONTROLS -> controls()
+                    ZeroOneCcSection.RINGER -> ringer()
+                    ZeroOneCcSection.WIDE_TILES -> wideTiles()
+                    ZeroOneCcSection.DEVICES -> devices()
+                    ZeroOneCcSection.TILE_GRID -> tiles()
+                    ZeroOneCcSection.MEDIA -> Unit
                 }
             }
         }
@@ -3799,6 +3771,7 @@ private fun ContentScope.ZeroOneNothingControlCenterLayout(
     val extraPages = remember(nonBtTiles, extraCols) { nonBtTiles.drop(9).chunked(extraCols * 4) }
     val pageCount = 1 + extraPages.size
     val pagerState = rememberPagerState(initialPage = 0) { pageCount }
+    val sections = rememberZeroOneCcSectionOrder(spec.preset)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -3806,19 +3779,26 @@ private fun ContentScope.ZeroOneNothingControlCenterLayout(
     ) {
         GridAnchor()
 
-        if (infoWidgetMode > 0) {
-            ZeroOneDateAlarmWidgetCard(
-                mode = infoWidgetMode,
-                spec = spec,
-                listening = listening,
-                modifier = Modifier.fillMaxWidth().dualShadePart(rank = 0.6f, key = "zo_nothing_info_widget"),
-            )
+        val infoWidget: @Composable () -> Unit = {
+            if (infoWidgetMode > 0) {
+                ZeroOneDateAlarmWidgetCard(
+                    mode = infoWidgetMode,
+                    spec = spec,
+                    listening = listening,
+                    modifier = Modifier.fillMaxWidth().dualShadePart(rank = 0.6f, key = "zo_nothing_info_widget"),
+                )
+            }
         }
 
-        // 1. Paginated 4-Row Nothing OS Bento + Extra Tile Pages
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxWidth().dualShadePart(rank = 0.8f, key = "zo_nothing_pager")
-        ) {
+        val bentoGrid: @Composable () -> Unit = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // 1. Paginated 4-Row Nothing OS Bento + Extra Tile Pages
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxWidth().dualShadePart(rank = 0.8f, key = "zo_nothing_pager")
+                ) {
             val circleSize = ((maxWidth - 36.dp) / 4f).coerceIn(54.dp, 70.dp)
             val topBlockHeight = (circleSize * 2) + 12.dp
             val pageHeight = (circleSize * 4) + 36.dp
@@ -4098,42 +4078,60 @@ private fun ContentScope.ZeroOneNothingControlCenterLayout(
                 }
             }
         }
-
-        // 3. Horizontal Brightness Capsule Slider (Nothing OS signature)
-        if (showSlidersModule && containerViewModel.isBrightnessSliderVisible) {
-            ZeroOneHorizontalBrightnessSlider(
-                viewModel = containerViewModel.brightnessSliderViewModel,
-                spec = spec,
-                modifier = Modifier.dualShadePart(rank = 2.6f, key = "zo_nothing_brightness"),
-            )
+            }
         }
 
-        // 4. Full-Width Media Player Card at the Bottom (Nothing OS 3.0)
-        if (showMediaModule) {
-            // Badge row, title, artist, progress and transport need 137dp at the default font size.
-            // The rest is the space between them; larger fonts get more height, not less space.
-            val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val mediaSlot =
-                Modifier.fillMaxWidth()
-                    .height(162.dp + 36.dp * (fontScale - 1f))
-                    .dualShadePart(rank = 3.2f, key = "zo_nothing_media")
-            val media: @Composable (Modifier) -> Unit = { mod ->
-                ZeroOneBentoMediaCard(
+        val brightnessSlider: @Composable () -> Unit = {
+            // 3. Horizontal Brightness Capsule Slider (Nothing OS signature)
+            if (showSlidersModule && containerViewModel.isBrightnessSliderVisible) {
+                ZeroOneHorizontalBrightnessSlider(
+                    viewModel = containerViewModel.brightnessSliderViewModel,
                     spec = spec,
-                    mediaViewModelFactory = mediaViewModelFactory,
-                    mediaUiBehavior = mediaUiBehavior,
-                    listening = listening,
-                    onVolumeSettingsClicked = onVolumeSettingsClicked,
-                    qsMediaHost = qsMediaHost,
-                    qsMediaVisible = qsMediaVisible,
-                    qsExpansion = qsExpansion,
-                    modifier = mod,
+                    modifier = Modifier.dualShadePart(rank = 2.6f, key = "zo_nothing_brightness"),
                 )
             }
-            if (useSharedElements && MediaControlsInComposeFlag.isEnabled) {
-                Element(Media.Elements.MediaCarousel, mediaSlot) { media(Modifier.fillMaxSize()) }
-            } else {
-                media(mediaSlot)
+        }
+
+        val mediaCard: @Composable () -> Unit = {
+            // 4. Full-Width Media Player Card (Nothing OS 3.0)
+            if (showMediaModule) {
+                // Badge row, title, artist, progress and transport need 137dp at the default font size.
+                // The rest is the space between them; larger fonts get more height, not less space.
+                val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val mediaSlot =
+                    Modifier.fillMaxWidth()
+                        .height(162.dp + 36.dp * (fontScale - 1f))
+                        .dualShadePart(rank = 3.2f, key = "zo_nothing_media")
+                val media: @Composable (Modifier) -> Unit = { mod ->
+                    ZeroOneBentoMediaCard(
+                        spec = spec,
+                        mediaViewModelFactory = mediaViewModelFactory,
+                        mediaUiBehavior = mediaUiBehavior,
+                        listening = listening,
+                        onVolumeSettingsClicked = onVolumeSettingsClicked,
+                        qsMediaHost = qsMediaHost,
+                        qsMediaVisible = qsMediaVisible,
+                        qsExpansion = qsExpansion,
+                        modifier = mod,
+                    )
+                }
+                if (useSharedElements && MediaControlsInComposeFlag.isEnabled) {
+                    Element(Media.Elements.MediaCarousel, mediaSlot) { media(Modifier.fillMaxSize()) }
+                } else {
+                    media(mediaSlot)
+                }
+            }
+        }
+
+        for (section in sections) {
+            key(section) {
+                when (section) {
+                    ZeroOneCcSection.INFO -> infoWidget()
+                    ZeroOneCcSection.TILE_GRID -> bentoGrid()
+                    ZeroOneCcSection.CONTROLS -> brightnessSlider()
+                    ZeroOneCcSection.MEDIA -> mediaCard()
+                    else -> Unit
+                }
             }
         }
     }

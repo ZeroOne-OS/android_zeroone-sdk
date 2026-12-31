@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -24,6 +25,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.compose.settings.rememberSecureIntSetting
+import com.android.compose.settings.rememberSecureStringSetting
 import com.android.compose.settings.rememberSystemIntSetting
 import com.android.systemui.brightness.ui.compose.rememberQsSliderThickness
 import com.android.systemui.qs.panels.ui.compose.infinitegrid.QSTileBorder
@@ -63,6 +65,7 @@ const val ZEROONE_QS_CC_FOOTER_TELEMETRY_KEY = "zeroone_qs_cc_footer_telemetry"
 const val ZEROONE_QS_CC_RIM_STYLE_KEY = "zeroone_qs_cc_rim_style"
 const val ZEROONE_QS_CC_MORPH_STYLE_KEY = "zeroone_qs_cc_morph_style"
 const val ZEROONE_QS_CC_TILE_SPACING_KEY = "zeroone_qs_cc_tile_spacing"
+const val ZEROONE_QS_CC_SECTION_ORDER_KEY = "zeroone_qs_cc_section_order"
 
 /** Available Quick Settings Control Center style presets. */
 enum class ZeroOneQsPreset(val id: Int) {
@@ -162,6 +165,80 @@ fun rememberZeroOneCcShowLabels(preset: ZeroOneQsPreset): Boolean {
 }
 
 internal fun ZeroOneQsPreset.moduleKey(key: String) = "$key.$id"
+
+/** Vertical sections that a Control Center preset can arrange in custom user order. */
+internal enum class ZeroOneCcSection(val id: String) {
+    INFO("info"),
+    CONNECTIVITY("connectivity"),
+    CONTROLS("controls"),
+    MEDIA("media"),
+    WIDE_TILES("wide_tiles"),
+    RINGER("ringer"),
+    DEVICES("devices"),
+    TILE_GRID("tile_grid");
+
+    companion object {
+        private val BY_ID = entries.associateBy { it.id }
+        fun fromId(id: String): ZeroOneCcSection? = BY_ID[id]
+    }
+}
+
+/** Built-in vertical section order for each Control Center preset. */
+internal fun ZeroOneQsPreset.defaultSectionOrder(): List<ZeroOneCcSection> {
+    val info = ZeroOneCcSection.INFO
+    val connectivity = ZeroOneCcSection.CONNECTIVITY
+    val controls = ZeroOneCcSection.CONTROLS
+    val media = ZeroOneCcSection.MEDIA
+    val wideTiles = ZeroOneCcSection.WIDE_TILES
+    val ringer = ZeroOneCcSection.RINGER
+    val devices = ZeroOneCcSection.DEVICES
+    val grid = ZeroOneCcSection.TILE_GRID
+    return when (this) {
+        ZeroOneQsPreset.OXYGEN_OS -> listOf(info, connectivity, controls, wideTiles, ringer, grid)
+        ZeroOneQsPreset.COLOR_OS -> listOf(info, connectivity, controls, ringer, wideTiles, grid, devices)
+        ZeroOneQsPreset.HYPER_OS -> listOf(info, connectivity, controls, wideTiles, ringer, devices, grid)
+        ZeroOneQsPreset.IOS_GLASS -> listOf(info, connectivity, controls, wideTiles, ringer, devices, grid)
+        ZeroOneQsPreset.ORIGIN_OS -> listOf(info, connectivity, controls, devices, grid)
+        ZeroOneQsPreset.ZEROONE_PRISM -> listOf(info, connectivity, controls, wideTiles, devices, ringer, grid)
+        ZeroOneQsPreset.M3_EXPRESSIVE -> listOf(info, connectivity, wideTiles, controls, ringer, devices, grid)
+        ZeroOneQsPreset.SOFT_DEPTH -> listOf(info, connectivity, ringer, controls, wideTiles, devices, grid)
+        ZeroOneQsPreset.NOTHING_OS -> listOf(info, grid, controls, media)
+        ZeroOneQsPreset.ZEROONE_GLASS -> listOf(info, connectivity, controls, wideTiles, ringer, devices, grid)
+        ZeroOneQsPreset.LIQUID_ACRYLIC -> listOf(info, connectivity, controls, wideTiles, ringer, devices, grid)
+        ZeroOneQsPreset.BLOCKS -> listOf(info, connectivity, media, ringer, wideTiles, grid)
+        ZeroOneQsPreset.ONE_UI -> listOf(info, connectivity, wideTiles, grid, controls, ringer, media)
+        ZeroOneQsPreset.NOTHING_STACK -> listOf(info, media, connectivity, controls, ringer, grid)
+        ZeroOneQsPreset.HYPER_STACK -> listOf(info, media, controls, ringer, grid)
+        ZeroOneQsPreset.DEFAULT -> emptyList()
+    }
+}
+
+/**
+ * Parses a comma-separated custom section order, keeping only sections valid for [defaults],
+ * deduplicating, and appending any omitted sections in their default order.
+ */
+internal fun resolveZeroOneCcSectionOrder(
+    raw: String?,
+    defaults: List<ZeroOneCcSection>,
+): List<ZeroOneCcSection> {
+    if (raw.isNullOrBlank() || defaults.isEmpty()) return defaults
+    val allowed = defaults.toSet()
+    val picked = LinkedHashSet<ZeroOneCcSection>(defaults.size)
+    raw.split(',').forEach { token ->
+        val section = ZeroOneCcSection.fromId(token.trim())
+        if (section != null && section in allowed) picked.add(section)
+    }
+    defaults.forEach { picked.add(it) }
+    return picked.toList()
+}
+
+/** Observes the active vertical section order for [preset] from Settings.Secure. */
+@Composable
+internal fun rememberZeroOneCcSectionOrder(preset: ZeroOneQsPreset): List<ZeroOneCcSection> {
+    val raw = rememberSecureStringSetting(preset.moduleKey(ZEROONE_QS_CC_SECTION_ORDER_KEY))
+    val defaults = remember(preset) { preset.defaultSectionOrder() }
+    return remember(raw, defaults) { resolveZeroOneCcSectionOrder(raw, defaults) }
+}
 
 /** Uses the old global value as a fallback for presets that have not been edited yet. */
 @Composable

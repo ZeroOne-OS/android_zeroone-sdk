@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -249,8 +250,8 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
         }
     }
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Gap)) {
-        GridAnchor()
+    val sections = rememberZeroOneCcSectionOrder(spec.preset)
+    val infoBlock: @Composable () -> Unit = {
         if (infoWidgetMode > 0) {
             ZeroOneDateAlarmWidgetCard(
                 mode = infoWidgetMode,
@@ -260,140 +261,196 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
                     Modifier.fillMaxWidth().dualShadePart(rank = 0.4f, key = "zo_stack_info"),
             )
         }
+    }
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Gap)) {
+        GridAnchor()
 
         when (spec.preset) {
             // Connections beside the sliders, one line of media, square tiles
             ZeroOneQsPreset.BLOCKS -> {
-                if (heroes.isNotEmpty() || showSliders) {
-                    Row(
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .height(spec.bentoHeight)
-                                .dualShadePart(rank = 0.6f, key = "zo_blocks_top"),
-                        horizontalArrangement = Arrangement.spacedBy(Gap),
-                    ) {
-                        if (heroes.isNotEmpty()) {
-                            ZeroOneConnectionsCard(
-                                tiles = heroes,
-                                spec = spec,
-                                detailsViewModel = detailsViewModel,
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
+                val topRow: @Composable () -> Unit = {
+                    if (heroes.isNotEmpty() || showSliders) {
+                        Row(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .height(spec.bentoHeight)
+                                    .dualShadePart(rank = 0.6f, key = "zo_blocks_top"),
+                            horizontalArrangement = Arrangement.spacedBy(Gap),
+                        ) {
+                            if (heroes.isNotEmpty()) {
+                                ZeroOneConnectionsCard(
+                                    tiles = heroes,
+                                    spec = spec,
+                                    detailsViewModel = detailsViewModel,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                )
+                            }
+                            if (showSliders) sliders(true, Modifier.weight(1f).fillMaxHeight())
                         }
-                        if (showSliders) sliders(true, Modifier.weight(1f).fillMaxHeight())
                     }
                 }
-                if (showMedia) {
-                    media(
-                        Modifier.fillMaxWidth()
-                            .height(StripHeight)
-                            .dualShadePart(rank = 1.3f, key = "zo_blocks_media")
-                    )
+                val mediaStrip: @Composable () -> Unit = {
+                    if (showMedia) {
+                        media(
+                            Modifier.fillMaxWidth()
+                                .height(StripHeight)
+                                .dualShadePart(rank = 1.3f, key = "zo_blocks_media")
+                        )
+                    }
                 }
-                devicesAndRinger()
-                wideRow()
-                tilePages(true, Modifier.dualShadePart(rank = 2.4f, key = "zo_blocks_tiles"))
+                for (section in sections) {
+                    key(section) {
+                        when (section) {
+                            ZeroOneCcSection.INFO -> infoBlock()
+                            ZeroOneCcSection.CONNECTIVITY -> topRow()
+                            ZeroOneCcSection.MEDIA -> mediaStrip()
+                            ZeroOneCcSection.RINGER -> devicesAndRinger()
+                            ZeroOneCcSection.WIDE_TILES -> wideRow()
+                            ZeroOneCcSection.TILE_GRID ->
+                                tilePages(true, Modifier.dualShadePart(rank = 2.4f, key = "zo_blocks_tiles"))
+                            else -> Unit
+                        }
+                    }
+                }
             }
 
             // The connections beside the player, the ringer and a tile beside the sliders
             ZeroOneQsPreset.ORIGIN_OS -> {
-                if (heroes.isNotEmpty() || showMedia) {
-                    HalvesRow(spec.bentoHeight, rank = 0.6f, key = "zo_origin_top") {
-                        if (heroes.isNotEmpty()) {
-                            ZeroOneOriginConnections(
-                                tiles = heroes,
+                val topRow: @Composable () -> Unit = {
+                    if (heroes.isNotEmpty() || showMedia) {
+                        HalvesRow(spec.bentoHeight, rank = 0.6f, key = "zo_origin_top") {
+                            if (heroes.isNotEmpty()) {
+                                ZeroOneOriginConnections(
+                                    tiles = heroes,
+                                    spec = spec,
+                                    detailsViewModel = detailsViewModel,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                )
+                            }
+                            if (showMedia) media(Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
+                }
+                val controlsRow: @Composable () -> Unit = {
+                    val side: @Composable RowScope.() -> Unit = {
+                        if (showRinger) {
+                            ZeroOneRingerButtons(spec, Modifier.weight(1f).fillMaxHeight())
+                        }
+                        sideTiles.forEach { tile ->
+                            ZeroOneHeroConnectivityPill(
+                                tile = tile,
                                 spec = spec,
                                 detailsViewModel = detailsViewModel,
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                             )
                         }
-                        if (showMedia) media(Modifier.weight(1f).fillMaxHeight())
+                    }
+                    if (showSliders) {
+                        HalvesRow(spec.bentoHeight, rank = 1f, key = "zo_origin_sliders") {
+                            if (showRinger || sideTiles.isNotEmpty()) {
+                                Column(
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    verticalArrangement = Arrangement.spacedBy(Gap),
+                                ) {
+                                    if (showRinger) {
+                                        ZeroOneRingerButtons(spec, Modifier.weight(1f).fillMaxWidth())
+                                    }
+                                    sideTiles.forEach { tile ->
+                                        ZeroOneHeroConnectivityPill(
+                                            tile = tile,
+                                            spec = spec,
+                                            detailsViewModel = detailsViewModel,
+                                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                                        )
+                                    }
+                                }
+                            }
+                            sliders(true, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    } else if (showRinger || sideTiles.isNotEmpty()) {
+                        HalvesRow(StripHeight, rank = 1f, key = "zo_origin_side", content = side)
                     }
                 }
-                val side: @Composable RowScope.() -> Unit = {
-                    if (showRinger) {
-                        ZeroOneRingerButtons(spec, Modifier.weight(1f).fillMaxHeight())
-                    }
-                    sideTiles.forEach { tile ->
-                        ZeroOneHeroConnectivityPill(
-                            tile = tile,
-                            spec = spec,
-                            detailsViewModel = detailsViewModel,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                val devicesBlock: @Composable () -> Unit = {
+                    if (showDevices) {
+                        ZeroOneDevicesPill(
+                            spec,
+                            onVolumeSettingsClicked,
+                            Modifier.fillMaxWidth()
+                                .dualShadePart(rank = 1.9f, key = "zo_origin_devices"),
                         )
                     }
                 }
-                if (showSliders) {
-                    HalvesRow(spec.bentoHeight, rank = 1f, key = "zo_origin_sliders") {
-                        if (showRinger || sideTiles.isNotEmpty()) {
-                            Column(
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                verticalArrangement = Arrangement.spacedBy(Gap),
-                            ) {
-                                if (showRinger) {
-                                    ZeroOneRingerButtons(spec, Modifier.weight(1f).fillMaxWidth())
-                                }
-                                sideTiles.forEach { tile ->
-                                    ZeroOneHeroConnectivityPill(
-                                        tile = tile,
-                                        spec = spec,
-                                        detailsViewModel = detailsViewModel,
-                                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                                    )
-                                }
-                            }
+                for (section in sections) {
+                    key(section) {
+                        when (section) {
+                            ZeroOneCcSection.INFO -> infoBlock()
+                            ZeroOneCcSection.CONNECTIVITY -> topRow()
+                            ZeroOneCcSection.CONTROLS -> controlsRow()
+                            ZeroOneCcSection.DEVICES -> devicesBlock()
+                            ZeroOneCcSection.TILE_GRID ->
+                                tilePages(false, Modifier.dualShadePart(rank = 2.4f, key = "zo_origin_tiles"))
+                            else -> Unit
                         }
-                        sliders(true, Modifier.weight(1f).fillMaxHeight())
                     }
-                } else if (showRinger || sideTiles.isNotEmpty()) {
-                    HalvesRow(StripHeight, rank = 1f, key = "zo_origin_side", content = side)
                 }
-                if (showDevices) {
-                    ZeroOneDevicesPill(
-                        spec,
-                        onVolumeSettingsClicked,
-                        Modifier.fillMaxWidth()
-                            .dualShadePart(rank = 1.9f, key = "zo_origin_devices"),
-                    )
-                }
-                tilePages(false, Modifier.dualShadePart(rank = 2.4f, key = "zo_origin_tiles"))
             }
 
             // Pills, the tile card, sliders with a button beside each, one line of media
             ZeroOneQsPreset.ONE_UI -> {
-                heroRow(heroes, "zo_oneui_pills")
-                wideRow()
-                tileCard("zo_oneui_tiles")
-                if (showSliders) {
-                    ZeroOneSlidersWithButtons(
-                        containerViewModel = containerViewModel,
-                        volumeSliderViewModel = volumeSliderViewModel,
-                        spec = spec,
-                        onVolumeSettingsClicked = onVolumeSettingsClicked,
-                        modifier = Modifier.dualShadePart(rank = 1.6f, key = "zo_oneui_sliders"),
-                    )
+                val slidersRow: @Composable () -> Unit = {
+                    if (showSliders) {
+                        ZeroOneSlidersWithButtons(
+                            containerViewModel = containerViewModel,
+                            volumeSliderViewModel = volumeSliderViewModel,
+                            spec = spec,
+                            onVolumeSettingsClicked = onVolumeSettingsClicked,
+                            modifier = Modifier.dualShadePart(rank = 1.6f, key = "zo_oneui_sliders"),
+                        )
+                    }
                 }
-                devicesAndRinger()
-                if (showMedia) {
-                    media(
-                        Modifier.fillMaxWidth()
-                            .height(StripHeight)
-                            .dualShadePart(rank = 2.6f, key = "zo_oneui_media")
-                    )
+                val mediaStrip: @Composable () -> Unit = {
+                    if (showMedia) {
+                        media(
+                            Modifier.fillMaxWidth()
+                                .height(StripHeight)
+                                .dualShadePart(rank = 2.6f, key = "zo_oneui_media")
+                        )
+                    }
+                }
+                for (section in sections) {
+                    key(section) {
+                        when (section) {
+                            ZeroOneCcSection.INFO -> infoBlock()
+                            ZeroOneCcSection.CONNECTIVITY -> heroRow(heroes, "zo_oneui_pills")
+                            ZeroOneCcSection.WIDE_TILES -> wideRow()
+                            ZeroOneCcSection.TILE_GRID -> tileCard("zo_oneui_tiles")
+                            ZeroOneCcSection.CONTROLS -> slidersRow()
+                            ZeroOneCcSection.RINGER -> devicesAndRinger()
+                            ZeroOneCcSection.MEDIA -> mediaStrip()
+                            else -> Unit
+                        }
+                    }
                 }
             }
 
             ZeroOneQsPreset.NOTHING_STACK -> {
-                if (showMedia) {
-                    // As in the Nothing layout: 137dp of content, and more for a larger font
-                    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-                    media(
-                        Modifier.fillMaxWidth()
-                            .height(162.dp + 36.dp * (fontScale - 1f))
-                            .dualShadePart(rank = 0.5f, key = "zo_nstack_media")
-                    )
+                val mediaBlock: @Composable () -> Unit = {
+                    if (showMedia) {
+                        // As in the Nothing layout: 137dp of content, and more for a larger font
+                        val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                        media(
+                            Modifier.fillMaxWidth()
+                                .height(162.dp + 36.dp * (fontScale - 1f))
+                                .dualShadePart(rank = 0.5f, key = "zo_nstack_media")
+                        )
+                    }
                 }
                 ZeroOneNothingStack(
+                    sections = sections,
+                    infoBlock = infoBlock,
+                    mediaBlock = mediaBlock,
                     allTiles = allTiles,
                     spec = spec,
                     columns = columns,
@@ -412,28 +469,42 @@ internal fun ContentScope.ZeroOneStackedControlCenterLayout(
             ZeroOneQsPreset.HYPER_STACK -> {
                 val upper = heroes.take(2)
                 val lower = heroes.drop(2)
-                if (showMedia) {
-                    HalvesRow(spec.bentoHeight, rank = 0.6f, key = "zo_hstack_media") {
-                        media(Modifier.weight(1f).fillMaxHeight())
-                        if (upper.isNotEmpty()) {
-                            pillColumn(upper, Modifier.weight(1f).fillMaxHeight())
+                val mediaRow: @Composable () -> Unit = {
+                    if (showMedia) {
+                        HalvesRow(spec.bentoHeight, rank = 0.6f, key = "zo_hstack_media") {
+                            media(Modifier.weight(1f).fillMaxHeight())
+                            if (upper.isNotEmpty()) {
+                                pillColumn(upper, Modifier.weight(1f).fillMaxHeight())
+                            }
+                        }
+                    } else {
+                        heroRow(upper, "zo_hstack_upper")
+                    }
+                }
+                val slidersRow: @Composable () -> Unit = {
+                    if (showSliders) {
+                        HalvesRow(spec.bentoHeight, rank = 1f, key = "zo_hstack_sliders") {
+                            if (lower.isNotEmpty()) {
+                                pillColumn(lower, Modifier.weight(1f).fillMaxHeight())
+                            }
+                            sliders(false, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    } else {
+                        heroRow(lower, "zo_hstack_lower")
+                    }
+                }
+                for (section in sections) {
+                    key(section) {
+                        when (section) {
+                            ZeroOneCcSection.INFO -> infoBlock()
+                            ZeroOneCcSection.MEDIA -> mediaRow()
+                            ZeroOneCcSection.CONTROLS -> slidersRow()
+                            ZeroOneCcSection.RINGER -> devicesAndRinger()
+                            ZeroOneCcSection.TILE_GRID -> tileCard("zo_hstack_tiles")
+                            else -> Unit
                         }
                     }
-                } else {
-                    heroRow(upper, "zo_hstack_upper")
                 }
-                if (showSliders) {
-                    HalvesRow(spec.bentoHeight, rank = 1f, key = "zo_hstack_sliders") {
-                        if (lower.isNotEmpty()) {
-                            pillColumn(lower, Modifier.weight(1f).fillMaxHeight())
-                        }
-                        sliders(false, Modifier.weight(1f).fillMaxHeight())
-                    }
-                } else {
-                    heroRow(lower, "zo_hstack_lower")
-                }
-                devicesAndRinger()
-                tileCard("zo_hstack_tiles")
             }
 
             // Drawn by layouts of their own
@@ -707,6 +778,9 @@ private fun ZeroOneVerticalSliderPair(
  */
 @Composable
 private fun ZeroOneNothingStack(
+    sections: List<ZeroOneCcSection>,
+    infoBlock: @Composable () -> Unit,
+    mediaBlock: @Composable () -> Unit,
     allTiles: List<TileViewModel>,
     spec: ZeroOneCcStyleSpec,
     columns: Int,
@@ -752,39 +826,45 @@ private fun ZeroOneNothingStack(
         val circles: @Composable (List<TileViewModel>, Modifier) -> Unit = { tiles, modifier ->
             ZeroOneCircleRow(tiles, circle, spec, detailsViewModel, modifier)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(Gap)) {
-            if (pills.isNotEmpty() || bluetooth != null) {
-                HalvesRow(twoRows, rank = 0.8f, key = "zo_nstack_connections") {
-                    if (pills.isNotEmpty()) {
-                        ZeroOnePillColumn(
-                            tiles = pills,
-                            spec = spec,
-                            detailsViewModel = detailsViewModel,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
+        val connectionsBlock: @Composable () -> Unit = {
+            if (pills.isNotEmpty() || bluetooth != null || single.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(Gap)) {
+                    if (pills.isNotEmpty() || bluetooth != null) {
+                        HalvesRow(twoRows, rank = 0.8f, key = "zo_nstack_connections") {
+                            if (pills.isNotEmpty()) {
+                                ZeroOnePillColumn(
+                                    tiles = pills,
+                                    spec = spec,
+                                    detailsViewModel = detailsViewModel,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                )
+                            }
+                            if (bluetooth != null) {
+                                ZeroOneHeroConnectivityPill(
+                                    tile = bluetooth,
+                                    spec = cardSpec,
+                                    detailsViewModel = detailsViewModel,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    square = true,
+                                )
+                            }
+                        }
                     }
-                    if (bluetooth != null) {
-                        ZeroOneHeroConnectivityPill(
-                            tile = bluetooth,
-                            spec = cardSpec,
-                            detailsViewModel = detailsViewModel,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                            square = true,
-                        )
+                    single.firstOrNull()?.let { tile ->
+                        HalvesRow(circle, rank = 1.2f, key = "zo_nstack_single") {
+                            ZeroOneHeroConnectivityPill(
+                                tile = tile,
+                                spec = spec,
+                                detailsViewModel = detailsViewModel,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                            circles(besideSingle, Modifier.weight(1f))
+                        }
                     }
                 }
             }
-            single.firstOrNull()?.let { tile ->
-                HalvesRow(circle, rank = 1.2f, key = "zo_nstack_single") {
-                    ZeroOneHeroConnectivityPill(
-                        tile = tile,
-                        spec = spec,
-                        detailsViewModel = detailsViewModel,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                    circles(besideSingle, Modifier.weight(1f))
-                }
-            }
+        }
+        val slidersBlock: @Composable () -> Unit = {
             if (showSliders) {
                 HalvesRow(twoRows, rank = 1.6f, key = "zo_nstack_sliders") {
                     sliders(Modifier.weight(1f).fillMaxHeight())
@@ -797,6 +877,8 @@ private fun ZeroOneNothingStack(
                     }
                 }
             }
+        }
+        val ringerBlock: @Composable () -> Unit = {
             if (showRinger || showDevices) {
                 HalvesRow(circle, rank = 2f, key = "zo_nstack_ringer") {
                     if (showRinger) {
@@ -813,6 +895,8 @@ private fun ZeroOneNothingStack(
                     }
                 }
             }
+        }
+        val restBlock: @Composable () -> Unit = {
             if (rest.isNotEmpty()) {
                 ZeroOneTilePages(
                     pages = listOf(rest),
@@ -825,6 +909,21 @@ private fun ZeroOneNothingStack(
                     detailsViewModel = detailsViewModel,
                     modifier = Modifier.dualShadePart(rank = 2.4f, key = "zo_nstack_tiles"),
                 )
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(Gap)) {
+            for (section in sections) {
+                key(section) {
+                    when (section) {
+                        ZeroOneCcSection.INFO -> infoBlock()
+                        ZeroOneCcSection.MEDIA -> mediaBlock()
+                        ZeroOneCcSection.CONNECTIVITY -> connectionsBlock()
+                        ZeroOneCcSection.CONTROLS -> slidersBlock()
+                        ZeroOneCcSection.RINGER -> ringerBlock()
+                        ZeroOneCcSection.TILE_GRID -> restBlock()
+                        else -> Unit
+                    }
+                }
             }
         }
     }
