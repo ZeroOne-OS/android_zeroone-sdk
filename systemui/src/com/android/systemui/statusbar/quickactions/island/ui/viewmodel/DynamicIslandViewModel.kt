@@ -374,13 +374,17 @@ internal constructor(
         if (!isDynamicIslandEnabled) return@derivedStateOf IslandChipClaims.Claims()
         IslandChipClaims.Claims(
             notificationKeys =
-                shownPopupChips.mapNotNullTo(mutableSetOf()) { chip ->
+                shownPopupChips.flatMapTo(mutableSetOf()) { chip ->
                     when (val content = chip.popupContent) {
-                        is PopupContentModel.OngoingCall ->
-                            CallChipViewModel.KEY_PREFIX + content.event.sbn.key
-                        is PopupContentModel.PromotedOngoing -> content.event.sbn.key
-                        is PopupContentModel.Event -> content.event.source?.key
-                        else -> null
+                        // A call that is a promoted notification, as those of the dialer are, gets
+                        // the chip of a notification and not the one for calls.
+                        is PopupContentModel.OngoingCall -> {
+                            val key = content.event.sbn.key
+                            listOf(CallChipViewModel.KEY_PREFIX + key, key)
+                        }
+                        is PopupContentModel.PromotedOngoing -> listOf(content.event.sbn.key)
+                        is PopupContentModel.Event -> listOfNotNull(content.event.source?.key)
+                        else -> emptyList()
                     }
                 },
             screenRecord = shownPopupChips.any { it.chipId == PopupChipId.ScreenRecord },
