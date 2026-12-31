@@ -1302,6 +1302,17 @@ public interface ZeroOneSystemSettings {
     @Readable
     public static final String LOCKSCREEN_BATTERY_INFO = "lockscreen_battery_info";
 
+    /**
+     * Charging power readout shown on the lockscreen while charging when
+     * {@link #LOCKSCREEN_BATTERY_INFO} is enabled:
+     * 0 = current and voltage (default)
+     * 1 = watts
+     * 2 = watts, current and voltage
+     */
+    @Hide
+    @Readable
+    public static final String LOCKSCREEN_BATTERY_INFO_WATT = "lockscreen_battery_info_watt";
+
     @Hide
     public static final String TRANSIENT_TASK_MODE = "transient_task_mode";
 
