@@ -22,6 +22,8 @@ import com.android.settings.core.TogglePreferenceController;
  */
 public class HdCallsPreferenceController extends TogglePreferenceController {
     private static final String TAG = "HdCallsPrefController";
+    // Set by IS_DEVICE_SUPPORT_BLUETOOTH_HD_CALLS in the device tree
+    private static final String PROP_SUPPORTED = "ro.zeroone.bluetooth_hd_calls.supported";
     private static final String PROPERTY = "persist.sys.zeroone.bt_hd_calls";
 
     private final AudioManager mAudioManager;
@@ -33,7 +35,7 @@ public class HdCallsPreferenceController extends TogglePreferenceController {
 
     @Override
     public int getAvailabilityStatus() {
-        return mContext.getResources().getBoolean(R.bool.config_supportBluetoothHdCalls)
+        return SystemProperties.getBoolean(PROP_SUPPORTED, false)
                 ? AVAILABLE
                 : UNSUPPORTED_ON_DEVICE;
     }
