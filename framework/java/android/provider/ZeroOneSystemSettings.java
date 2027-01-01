@@ -2092,4 +2092,41 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String FINGERPRINT_APPS_HOLD_TIME = "fingerprint_apps_hold_time";
+
+    /**
+     * Whether the lock screen gets new wallpapers from the internet.
+     */
+    @Hide
+    public static final String ONLINE_WALLPAPER_ENABLED = "online_wallpaper_enabled";
+
+    /**
+     * Where they are from: 0 picsum.photos, 1 {@link #ONLINE_WALLPAPER_LINKS}.
+     */
+    @Hide
+    public static final String ONLINE_WALLPAPER_SOURCE = "online_wallpaper_source";
+
+    /**
+     * Links to pictures, one in each line. They have to start with https://.
+     */
+    @Hide
+    public static final String ONLINE_WALLPAPER_LINKS = "online_wallpaper_links";
+
+    /**
+     * How long a wallpaper stays at least, in minutes. It changes when the screen goes off; with 0,
+     * the default, each time.
+     */
+    @Hide
+    public static final String ONLINE_WALLPAPER_INTERVAL = "online_wallpaper_interval";
+
+    /**
+     * Whether pictures are only fetched where data costs nothing. The default is 1.
+     */
+    @Hide
+    public static final String ONLINE_WALLPAPER_UNMETERED_ONLY = "online_wallpaper_unmetered_only";
+
+    /**
+     * Any new value changes the wallpaper at once.
+     */
+    @Hide
+    public static final String ONLINE_WALLPAPER_NOW = "online_wallpaper_now";
 }
