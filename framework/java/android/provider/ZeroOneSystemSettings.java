@@ -1289,6 +1289,14 @@ public interface ZeroOneSystemSettings {
     public static final String SCREEN_OFF_ANIMATION = "screen_off_animation";
 
     /**
+     * Whether a double tap on the dark screen shows the ambient display instead of waking the
+     * device. For a touchscreen that reports the double tap as KEYCODE_WAKEUP. 0 = off, 1 = on.
+     */
+    @Hide
+    @Readable
+    public static final String DOZE_TRIGGER_DOUBLETAP = "doze_trigger_doubletap";
+
+    /**
      * Defines the screen-on reveal animation to display (0=off/instant, 1..11=variants).
      */
     @Hide
