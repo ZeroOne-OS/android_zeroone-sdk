@@ -1709,4 +1709,70 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String SHAKE_GESTURE_PAUSE = "shake_gesture_pause";
+
+    /**
+     * What a triple tap on the status bar does: 0 nothing, 1 opens the app in front as a floating
+     * window, 2 takes a screenshot.
+     */
+    @Hide
+    public static final String STATUS_BAR_TRIPLE_TAP_ACTION = "status_bar_triple_tap_action";
+
+    /**
+     * Whether the screen flashes for a screenshot. On by default.
+     */
+    @Hide
+    public static final String SCREENSHOT_FLASH = "screenshot_flash";
+
+    /**
+     * Whether a screenshot is only copied to the clipboard, until it is saved with the button of its
+     * preview.
+     */
+    @Hide
+    public static final String SCREENSHOT_CLIPBOARD_ONLY = "screenshot_clipboard_only";
+
+    /**
+     * Whether a screenshot of an upright phone leaves the status bar out.
+     */
+    @Hide
+    public static final String SCREENSHOT_HIDE_STATUS_BAR = "screenshot_hide_status_bar";
+
+    /**
+     * For how many seconds the preview of a screenshot stays (2-30), or 0 for the default.
+     */
+    @Hide
+    public static final String SCREENSHOT_PREVIEW_TIME = "screenshot_preview_time";
+
+    /**
+     * File format of screenshots: 0 PNG, 1 JPEG.
+     */
+    @Hide
+    public static final String SCREENSHOT_FORMAT = "screenshot_format";
+
+    /**
+     * For how many milliseconds the lock screen stays on, or 0 for the time of the device. It cannot
+     * be longer than SCREEN_OFF_TIMEOUT.
+     */
+    @Hide
+    public static final String LOCKSCREEN_DISPLAY_TIMEOUT = "lockscreen_display_timeout";
+
+    /**
+     * Whether the digits are shuffled when the PIN or PUK of a SIM is asked for.
+     */
+    @Hide
+    public static final String SIM_PIN_SCRAMBLE_LAYOUT = "sim_pin_scramble_layout";
+
+    /**
+     * Whether the page behind a long press on a notification has a button that force stops the app.
+     */
+    @Hide
+    public static final String NOTIFICATION_GUTS_KILL_APP_BUTTON =
+            "notification_guts_kill_app_button";
+
+    /**
+     * Whether flash messages (class 0), which pop up over everything and are not kept, arrive as
+     * normal messages.
+     */
+    @Hide
+    @Readable
+    public static final String DISABLE_FLASH_SMS = "disable_flash_sms";
 }
