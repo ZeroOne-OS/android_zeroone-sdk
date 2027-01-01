@@ -1799,4 +1799,52 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String SCREEN_RECORD_CAMERA_SHAPE = "screen_record_camera_shape";
+
+    /**
+     * Whether a ring around the camera shows how far downloads are.
+     */
+    @Hide
+    public static final String CAMERA_RING_DOWNLOADS = "camera_ring_downloads";
+
+    /**
+     * Whether the ring around the camera shows how much of the song is over.
+     */
+    @Hide
+    public static final String CAMERA_RING_MUSIC = "camera_ring_music";
+
+    /**
+     * Thickness of that ring in dp (1-6). The default is 3.
+     */
+    @Hide
+    public static final String CAMERA_RING_THICKNESS = "camera_ring_thickness";
+
+    /**
+     * Colors of that ring: 0 system, 1 the color of the app, 2 rainbow, 3 own.
+     */
+    @Hide
+    public static final String CAMERA_RING_COLORS = "camera_ring_colors";
+
+    /**
+     * The own color of that ring.
+     */
+    @Hide
+    public static final String CAMERA_RING_OWN_COLOR = "camera_ring_own_color";
+
+    /**
+     * How visible the rest of that ring is, in percent (0-60). The default is 20.
+     */
+    @Hide
+    public static final String CAMERA_RING_TRACK = "camera_ring_track";
+
+    /**
+     * Whether that ring fills clockwise, which is the default.
+     */
+    @Hide
+    public static final String CAMERA_RING_CLOCKWISE = "camera_ring_clockwise";
+
+    /**
+     * Whether that ring closes and fades away when a download is done, which is the default.
+     */
+    @Hide
+    public static final String CAMERA_RING_FLASH = "camera_ring_flash";
 }
