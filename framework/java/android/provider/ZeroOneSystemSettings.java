@@ -1956,4 +1956,53 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String SEPARATE_APP_SOUND_APPS = "separate_app_sound_apps";
+
+    /**
+     * Whether the links of selected and copied text can be copied without tracking codes.
+     */
+    @Hide
+    @Readable
+    public static final String LINK_CLEANER_ENABLED = "link_cleaner_enabled";
+
+    /**
+     * Whether copied text gets a button that cleans its links. The default is 1.
+     */
+    @Hide
+    @Readable
+    public static final String LINK_CLEANER_CLIPBOARD_ACTION = "link_cleaner_clipboard_action";
+
+    /**
+     * Whether known tracking codes are removed from links. The default is 1.
+     */
+    @Hide
+    @Readable
+    public static final String LINK_CLEANER_TRACKERS = "link_cleaner_trackers";
+
+    /**
+     * Whether the codes of link shorteners and marketing tools are removed. The default is 1.
+     */
+    @Hide
+    @Readable
+    public static final String LINK_CLEANER_SHORTENERS = "link_cleaner_shorteners";
+
+    /**
+     * Whether the rules for single sites are applied. The default is 1.
+     */
+    @Hide
+    @Readable
+    public static final String LINK_CLEANER_BUILTIN_RULES = "link_cleaner_builtin_rules";
+
+    /**
+     * Whether short links are followed to where they lead. This asks the site of the link.
+     */
+    @Hide
+    @Readable
+    public static final String LINK_CLEANER_REDIRECTION = "link_cleaner_redirection";
+
+    /**
+     * Whether the cleaned link is opened after it was copied.
+     */
+    @Hide
+    @Readable
+    public static final String LINK_CLEANER_OPEN_IN_BROWSER = "link_cleaner_open_in_browser";
 }
