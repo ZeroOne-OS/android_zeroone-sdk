@@ -28,6 +28,26 @@ public interface ScreenStateAnimator {
     public static final int MODE_FADE = 2;
     public static final int MODE_SCALE_DOWN = 3;
 
+    // The modes from here on turn the screen off, and only ElectronBeam knows them.
+
+    /** A soft-edged circle closes onto the centre. */
+    public static final int MODE_IRIS = 4;
+    /** The colours drain to grey, then the picture fades out. */
+    public static final int MODE_DESATURATE = 5;
+    /** Black shutters slide in from both edges. */
+    public static final int MODE_SHUTTER = 6;
+    /** The picture is sucked into the power button. */
+    public static final int MODE_BLACKHOLE = 7;
+    public static final int MODE_BURN = 8;
+    public static final int MODE_PARTICLE = 9;
+    public static final int MODE_SHATTER = 10;
+    public static final int MODE_NEON = 11;
+    public static final int MODE_HALFTONE = 12;
+    public static final int MODE_FLASH = 13;
+    public static final int MODE_THERMAL = 14;
+    public static final int MODE_PEEL = 15;
+    public static final int MODE_RIPPLE = 16;
+
     public boolean prepare(Context context, int mode);
 
     public default void setAnimationStyles(int screenOffStyle, int screenOnStyle) {}
