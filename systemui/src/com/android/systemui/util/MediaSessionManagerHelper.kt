@@ -26,6 +26,8 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionLegacyHelper
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.TextUtils
@@ -33,6 +35,7 @@ import android.view.KeyEvent
 import android.view.View
 
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.*
 
 class MediaSessionManagerHelper private constructor(private val context: Context) {
@@ -66,12 +69,28 @@ class MediaSessionManagerHelper private constructor(private val context: Context
         }
     }
 
-    private val tickerFlow = flow {
-        while (true) {
-            emit(Unit)
-            delay(1000)
-        }
-    }.flowOn(Dispatchers.Default)
+    /** The sessions whose play state is watched, since any of them can become the one in use. */
+    private var watched = emptyList<MediaController>()
+    private val watcher = object : MediaController.Callback() {
+        override fun onPlaybackStateChanged(state: PlaybackState?) = onSessionsChanged()
+
+        override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) = onSessionsChanged()
+    }
+    private val sessionsChanges = MutableSharedFlow<Unit>(
+        replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+
+    private fun onSessionsChanged() {
+        sessionsChanges.tryEmit(Unit)
+    }
+
+    private fun watch(controllers: List<MediaController>) {
+        val handler = Handler(Looper.getMainLooper())
+        watched.forEach { it.unregisterCallback(watcher) }
+        watched = controllers
+        watched.forEach { it.registerCallback(watcher, handler) }
+        onSessionsChanged()
+    }
 
     init {
         lastSavedPackageName = Settings.System.getString(
@@ -80,7 +99,16 @@ class MediaSessionManagerHelper private constructor(private val context: Context
         )
 
         scope.launch {
-            tickerFlow
+            val controllers = withContext(Dispatchers.IO) {
+                mediaSessionManager.addOnActiveSessionsChangedListener(
+                    { watch(it.orEmpty()) }, null, Handler(Looper.getMainLooper()),
+                )
+                mediaSessionManager.getActiveSessions(null)
+            }
+            watch(controllers)
+        }
+        scope.launch {
+            sessionsChanges
                 .map { fetchActiveController() }
                 .distinctUntilChanged { old, new -> sameSessions(old, new) }
                 .collect { controller ->

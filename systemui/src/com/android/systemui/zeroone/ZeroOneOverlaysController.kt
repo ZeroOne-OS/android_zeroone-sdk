@@ -305,55 +305,9 @@ class ZeroOneOverlaysController @Inject constructor(
     }
 
     /** Fits the ring to the camera hole itself, not to the larger box that apps keep clear. */
-    private fun placeBatteryRing(): RingPlacement? {
-        val info = DisplayInfo()
-        val display = displayManager?.getDisplay(Display.DEFAULT_DISPLAY) ?: return null
-        if (!display.getDisplayInfo(info)) return null
-        // The panel's own density: the ring must not grow with the display size setting
-        val density = DisplayMetrics.DENSITY_DEVICE_STABLE / DisplayMetrics.DENSITY_DEFAULT.toFloat()
-        val bounds = RectF()
-        info.displayCutout?.cutoutPath?.computeBounds(bounds, true)
-        val hole = if (bounds.isEmpty) {
-            Circle(info.logicalWidth / 2f, 18f * density, 11f * density)
-        } else {
-            CameraRingGeometry.hole(
-                bounds.left, bounds.top, bounds.right, bounds.bottom,
-                info.logicalWidth, info.logicalHeight,
-            )
-        }
-        return CameraRingGeometry.place(
-            hole = hole,
-            stroke = (batteryRingThicknessDp * density).coerceAtLeast(2f),
-            tuning = batteryRingTuning,
-            rotation = info.rotation,
-            dpi = info.physicalYDpi,
-        )
-    }
-
-    /**
-     * A window that is only there to be seen.
-     *
-     * It has to be a trusted overlay: the input dispatcher drops every touch on an app below an
-     * untrusted window of another app, even if that window takes no touches and is see-through.
-     */
-    private fun passiveOverlayParams(name: String, width: Int, height: Int) =
-        WindowManager.LayoutParams(
-            width,
-            height,
-            WindowManager.LayoutParams.TYPE_STATUS_BAR_SUB_PANEL,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.TOP or Gravity.LEFT
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            privateFlags = privateFlags or WindowManager.LayoutParams.PRIVATE_FLAG_NO_MOVE_ANIMATION
-            setFitInsetsTypes(0)
-            setTrustedOverlay()
-            title = name
-        }
+    private fun placeBatteryRing(): RingPlacement? =
+        displayManager?.getDisplay(Display.DEFAULT_DISPLAY)
+            ?.let { placeCameraRing(it, batteryRingThicknessDp, batteryRingTuning) }
 
     // ==================== #10 SMART PIXELS AMOLED EXTENDER ====================
 
@@ -540,7 +494,62 @@ class ZeroOneOverlaysController @Inject constructor(
 }
 
 /** [Settings.System.ZEROONE_BATTERY_BAR_MODE]: 1 is the bar, see [StatusBarBatteryBarView]. */
-private const val BATTERY_MODE_RING = 2
+internal const val BATTERY_MODE_RING = 2
+
+/** Places a ring at the camera hole, or [outsideDp] further out if another ring is there. */
+internal fun placeCameraRing(
+    display: Display,
+    thicknessDp: Int,
+    tuning: RingTuning,
+    outsideDp: Int = 0,
+): RingPlacement? {
+    val info = DisplayInfo()
+    if (!display.getDisplayInfo(info)) return null
+    // The panel's own density: the ring must not grow with the display size setting
+    val density = DisplayMetrics.DENSITY_DEVICE_STABLE / DisplayMetrics.DENSITY_DEFAULT.toFloat()
+    val bounds = RectF()
+    info.displayCutout?.cutoutPath?.computeBounds(bounds, true)
+    val hole = if (bounds.isEmpty) {
+        Circle(info.logicalWidth / 2f, 18f * density, 11f * density)
+    } else {
+        CameraRingGeometry.hole(
+            bounds.left, bounds.top, bounds.right, bounds.bottom,
+            info.logicalWidth, info.logicalHeight,
+        )
+    }
+    return CameraRingGeometry.place(
+        hole = hole.copy(radius = hole.radius + outsideDp * density),
+        stroke = (thicknessDp * density).coerceAtLeast(2f),
+        tuning = tuning,
+        rotation = info.rotation,
+        dpi = info.physicalYDpi,
+    )
+}
+
+/**
+ * A window that is only there to be seen.
+ *
+ * It has to be a trusted overlay: the input dispatcher drops every touch on an app below an
+ * untrusted window of another app, even if that window takes no touches and is see-through.
+ */
+internal fun passiveOverlayParams(name: String, width: Int, height: Int) =
+    WindowManager.LayoutParams(
+        width,
+        height,
+        WindowManager.LayoutParams.TYPE_STATUS_BAR_SUB_PANEL,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.TRANSLUCENT,
+    ).apply {
+        gravity = Gravity.TOP or Gravity.LEFT
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        privateFlags = privateFlags or WindowManager.LayoutParams.PRIVATE_FLAG_NO_MOVE_ANIMATION
+        setFitInsetsTypes(0)
+        setTrustedOverlay()
+        title = name
+    }
 
 private class BatteryRingOverlayView(context: Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

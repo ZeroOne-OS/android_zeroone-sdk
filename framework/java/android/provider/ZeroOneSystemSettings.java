@@ -1289,6 +1289,14 @@ public interface ZeroOneSystemSettings {
     public static final String SCREEN_OFF_ANIMATION = "screen_off_animation";
 
     /**
+     * Whether a double tap on the dark screen shows the ambient display instead of waking the
+     * device. For a touchscreen that reports the double tap as KEYCODE_WAKEUP. 0 = off, 1 = on.
+     */
+    @Hide
+    @Readable
+    public static final String DOZE_TRIGGER_DOUBLETAP = "doze_trigger_doubletap";
+
+    /**
      * Defines the screen-on reveal animation to display (0=off/instant, 1..11=variants).
      */
     @Hide
@@ -1669,4 +1677,236 @@ public interface ZeroOneSystemSettings {
     @Hide
     public static final String STATUSBAR_PINKBEAN_NOTIFICATION_ICONS =
             "statusbar_pinkbean_notification_icons";
+
+    /**
+     * What swiping down with three fingers does while {@link #THREE_FINGER_GESTURE} is on, as the
+     * number of the action in DeviceKeysConstants.Action. The default is a screenshot.
+     */
+    @Hide
+    public static final String THREE_FINGER_GESTURE_ACTION = "three_finger_gesture_action";
+
+    /**
+     * Whether shaking the phone with the screen on runs {@link #SHAKE_GESTURE_ACTION}.
+     */
+    @Hide
+    public static final String SHAKE_GESTURE_ENABLED = "shake_gesture_enabled";
+
+    /**
+     * What shaking the phone does, as the number of the action in DeviceKeysConstants.Action. The
+     * default is the flashlight.
+     */
+    @Hide
+    public static final String SHAKE_GESTURE_ACTION = "shake_gesture_action";
+
+    /**
+     * How hard the phone has to be shaken, from 1 (lightly) to 10 (hard). The default is 4.
+     */
+    @Hide
+    public static final String SHAKE_GESTURE_STRENGTH = "shake_gesture_strength";
+
+    /**
+     * For how many milliseconds after a shake the next one is ignored. The default is 1500.
+     */
+    @Hide
+    public static final String SHAKE_GESTURE_PAUSE = "shake_gesture_pause";
+
+    /**
+     * What a triple tap on the status bar does: 0 nothing, 1 opens the app in front as a floating
+     * window, 2 takes a screenshot.
+     */
+    @Hide
+    public static final String STATUS_BAR_TRIPLE_TAP_ACTION = "status_bar_triple_tap_action";
+
+    /**
+     * Whether the screen flashes for a screenshot. On by default.
+     */
+    @Hide
+    public static final String SCREENSHOT_FLASH = "screenshot_flash";
+
+    /**
+     * Whether a screenshot is only copied to the clipboard, until it is saved with the button of its
+     * preview.
+     */
+    @Hide
+    public static final String SCREENSHOT_CLIPBOARD_ONLY = "screenshot_clipboard_only";
+
+    /**
+     * Whether a screenshot of an upright phone leaves the status bar out.
+     */
+    @Hide
+    public static final String SCREENSHOT_HIDE_STATUS_BAR = "screenshot_hide_status_bar";
+
+    /**
+     * For how many seconds the preview of a screenshot stays (2-30), or 0 for the default.
+     */
+    @Hide
+    public static final String SCREENSHOT_PREVIEW_TIME = "screenshot_preview_time";
+
+    /**
+     * File format of screenshots: 0 PNG, 1 JPEG.
+     */
+    @Hide
+    public static final String SCREENSHOT_FORMAT = "screenshot_format";
+
+    /**
+     * For how many milliseconds the lock screen stays on, or 0 for the time of the device. It cannot
+     * be longer than SCREEN_OFF_TIMEOUT.
+     */
+    @Hide
+    public static final String LOCKSCREEN_DISPLAY_TIMEOUT = "lockscreen_display_timeout";
+
+    /**
+     * Whether the digits are shuffled when the PIN or PUK of a SIM is asked for.
+     */
+    @Hide
+    public static final String SIM_PIN_SCRAMBLE_LAYOUT = "sim_pin_scramble_layout";
+
+    /**
+     * Whether the page behind a long press on a notification has a button that force stops the app.
+     */
+    @Hide
+    public static final String NOTIFICATION_GUTS_KILL_APP_BUTTON =
+            "notification_guts_kill_app_button";
+
+    /**
+     * Whether flash messages (class 0), which pop up over everything and are not kept, arrive as
+     * normal messages.
+     */
+    @Hide
+    @Readable
+    public static final String DISABLE_FLASH_SMS = "disable_flash_sms";
+
+    /**
+     * Whether the screen stays on while it is recorded.
+     */
+    @Hide
+    public static final String SCREEN_RECORD_KEEP_AWAKE = "screen_record_keep_awake";
+
+    /**
+     * Whether the picture of the front camera is shown in a recording of the whole screen.
+     */
+    @Hide
+    public static final String SCREEN_RECORD_CAMERA = "screen_record_camera";
+
+    /**
+     * Size of the picture of the front camera in dp (80-220). The default is 120.
+     */
+    @Hide
+    public static final String SCREEN_RECORD_CAMERA_SIZE = "screen_record_camera_size";
+
+    /**
+     * Shape of the picture of the front camera: 0 circle, 1 square with round corners.
+     */
+    @Hide
+    public static final String SCREEN_RECORD_CAMERA_SHAPE = "screen_record_camera_shape";
+
+    /**
+     * Whether a ring around the camera shows how far downloads are.
+     */
+    @Hide
+    public static final String CAMERA_RING_DOWNLOADS = "camera_ring_downloads";
+
+    /**
+     * Whether the ring around the camera shows how much of the song is over.
+     */
+    @Hide
+    public static final String CAMERA_RING_MUSIC = "camera_ring_music";
+
+    /**
+     * Thickness of that ring in dp (1-6). The default is 3.
+     */
+    @Hide
+    public static final String CAMERA_RING_THICKNESS = "camera_ring_thickness";
+
+    /**
+     * Colors of that ring: 0 system, 1 the color of the app, 2 rainbow, 3 own.
+     */
+    @Hide
+    public static final String CAMERA_RING_COLORS = "camera_ring_colors";
+
+    /**
+     * The own color of that ring.
+     */
+    @Hide
+    public static final String CAMERA_RING_OWN_COLOR = "camera_ring_own_color";
+
+    /**
+     * How visible the rest of that ring is, in percent (0-60). The default is 20.
+     */
+    @Hide
+    public static final String CAMERA_RING_TRACK = "camera_ring_track";
+
+    /**
+     * Whether that ring fills clockwise, which is the default.
+     */
+    @Hide
+    public static final String CAMERA_RING_CLOCKWISE = "camera_ring_clockwise";
+
+    /**
+     * Whether that ring closes and fades away when a download is done, which is the default.
+     */
+    @Hide
+    public static final String CAMERA_RING_FLASH = "camera_ring_flash";
+
+    /**
+     * Where an image wallpaper has effects: 0 nowhere, 1 on both screens, 2 only on the home screen,
+     * 3 only on the lock screen. The last two need a wallpaper of its own on each screen.
+     */
+    @Hide
+    public static final String WALLPAPER_EFFECTS = "wallpaper_effects";
+
+    /**
+     * 0 none, 1 black and white, 2 sepia, 3 negative, 4 color fringes, 5 big pixels, 6 few colors,
+     * 7 sharper.
+     */
+    @Hide
+    public static final String WALLPAPER_STYLE = "wallpaper_style";
+
+    /**
+     * How much of {@link #WALLPAPER_STYLE}, in percent. The default is 50.
+     */
+    @Hide
+    public static final String WALLPAPER_STYLE_STRENGTH = "wallpaper_style_strength";
+
+    /**
+     * How blurred the wallpaper is (0-100).
+     */
+    @Hide
+    public static final String WALLPAPER_BLUR = "wallpaper_blur";
+
+    /**
+     * How much darker the wallpaper is, in percent (0-90).
+     */
+    @Hide
+    public static final String WALLPAPER_DIM = "wallpaper_dim";
+
+    /**
+     * How colorful the wallpaper is, in percent (0-200). The default is 100.
+     */
+    @Hide
+    public static final String WALLPAPER_SATURATION = "wallpaper_saturation";
+
+    /**
+     * Contrast of the wallpaper, in percent (50-150). The default is 100.
+     */
+    @Hide
+    public static final String WALLPAPER_CONTRAST = "wallpaper_contrast";
+
+    /**
+     * Color temperature of the wallpaper, from -50 (cold) to 50 (warm).
+     */
+    @Hide
+    public static final String WALLPAPER_WARMTH = "wallpaper_warmth";
+
+    /**
+     * How dark the corners of the wallpaper get, in percent.
+     */
+    @Hide
+    public static final String WALLPAPER_VIGNETTE = "wallpaper_vignette";
+
+    /**
+     * How much film grain the wallpaper has, in percent.
+     */
+    @Hide
+    public static final String WALLPAPER_GRAIN = "wallpaper_grain";
 }
