@@ -2023,4 +2023,17 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String STATUS_BAR_MARGIN_TOP = "status_bar_margin_top";
+
+    /**
+     * How opaque the background of notifications in the shade is, in percent, or -1 for the color
+     * of the system. Only while the blur is on; without it they are opaque.
+     */
+    @Hide
+    public static final String NOTIFICATION_OPACITY = "notification_opacity";
+
+    /**
+     * The same as {@link #NOTIFICATION_OPACITY} on the lock screen.
+     */
+    @Hide
+    public static final String NOTIFICATION_OPACITY_LOCKSCREEN = "notification_opacity_lockscreen";
 }
