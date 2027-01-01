@@ -33,12 +33,16 @@ public final class SurfaceBlurSettings {
     private static volatile int sHeadsUpCornerRadiusDp = DEFAULT_CORNER_RADIUS_DP;
     private static volatile int sVolumeBlurIntensity = DEFAULT_INTENSITY;
     private static volatile int sVolumeOpacity = DEFAULT_OPACITY;
+    private static volatile int sNotificationOpacity = DEFAULT_OPACITY;
+    private static volatile int sLockscreenNotificationOpacity = DEFAULT_OPACITY;
 
     private static final CopyOnWriteArrayList<Runnable> sShadeListeners =
             new CopyOnWriteArrayList<>();
     private static final CopyOnWriteArrayList<Runnable> sHeadsUpListeners =
             new CopyOnWriteArrayList<>();
     private static final CopyOnWriteArrayList<Runnable> sVolumeListeners =
+            new CopyOnWriteArrayList<>();
+    private static final CopyOnWriteArrayList<Runnable> sNotificationListeners =
             new CopyOnWriteArrayList<>();
 
     private SurfaceBlurSettings() {}
@@ -65,6 +69,11 @@ public final class SurfaceBlurSettings {
 
     public static int getVolumeOpacity() {
         return sVolumeOpacity;
+    }
+
+    /** For the notifications that are not heads-up ones. */
+    public static int getNotificationOpacity(boolean onKeyguard) {
+        return onKeyguard ? sLockscreenNotificationOpacity : sNotificationOpacity;
     }
 
     public static int scaleRadius(int baseRadiusPx, int intensityPct) {
@@ -110,6 +119,14 @@ public final class SurfaceBlurSettings {
         sVolumeListeners.remove(listener);
     }
 
+    public static void addNotificationOpacityListener(Runnable listener) {
+        sNotificationListeners.addIfAbsent(listener);
+    }
+
+    public static void removeNotificationOpacityListener(Runnable listener) {
+        sNotificationListeners.remove(listener);
+    }
+
     /** Starts observing all per-surface blur/opacity keys; called once from CentralSurfacesImpl. */
     public static void observe(ContentResolver resolver) {
         Uri shadeOpacityUri = Settings.System.getUriFor(Settings.System.SHADE_BLUR_OPACITY);
@@ -118,6 +135,9 @@ public final class SurfaceBlurSettings {
         Uri headsUpCornerUri = Settings.System.getUriFor(Settings.System.HEADS_UP_CORNER_RADIUS);
         Uri volumeBlurUri = Settings.System.getUriFor(Settings.System.VOLUME_BLUR_INTENSITY);
         Uri volumeOpacityUri = Settings.System.getUriFor(Settings.System.VOLUME_BLUR_OPACITY);
+        Uri notificationUri = Settings.System.getUriFor(Settings.System.NOTIFICATION_OPACITY);
+        Uri lockscreenNotificationUri =
+                Settings.System.getUriFor(Settings.System.NOTIFICATION_OPACITY_LOCKSCREEN);
 
         ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper())) {
             @Override
@@ -125,6 +145,7 @@ public final class SurfaceBlurSettings {
                 boolean notifyShade = false;
                 boolean notifyHeadsUp = false;
                 boolean notifyVolume = false;
+                boolean notifyNotifications = false;
 
                 if (uri == null || uri.equals(shadeOpacityUri)) {
                     int val = clampOpacity(Settings.System.getIntForUser(
@@ -180,6 +201,24 @@ public final class SurfaceBlurSettings {
                         notifyVolume = true;
                     }
                 }
+                if (uri == null || uri.equals(notificationUri)) {
+                    int val = clampOpacity(Settings.System.getIntForUser(
+                            resolver, Settings.System.NOTIFICATION_OPACITY,
+                            DEFAULT_OPACITY, UserHandle.USER_CURRENT));
+                    if (val != sNotificationOpacity) {
+                        sNotificationOpacity = val;
+                        notifyNotifications = true;
+                    }
+                }
+                if (uri == null || uri.equals(lockscreenNotificationUri)) {
+                    int val = clampOpacity(Settings.System.getIntForUser(
+                            resolver, Settings.System.NOTIFICATION_OPACITY_LOCKSCREEN,
+                            DEFAULT_OPACITY, UserHandle.USER_CURRENT));
+                    if (val != sLockscreenNotificationOpacity) {
+                        sLockscreenNotificationOpacity = val;
+                        notifyNotifications = true;
+                    }
+                }
 
                 if (notifyShade && !selfChange) {
                     for (Runnable r : sShadeListeners) {
@@ -196,6 +235,11 @@ public final class SurfaceBlurSettings {
                         r.run();
                     }
                 }
+                if (notifyNotifications && !selfChange) {
+                    for (Runnable r : sNotificationListeners) {
+                        r.run();
+                    }
+                }
             }
         };
 
@@ -205,6 +249,9 @@ public final class SurfaceBlurSettings {
         resolver.registerContentObserver(headsUpCornerUri, false, observer, UserHandle.USER_ALL);
         resolver.registerContentObserver(volumeBlurUri, false, observer, UserHandle.USER_ALL);
         resolver.registerContentObserver(volumeOpacityUri, false, observer, UserHandle.USER_ALL);
+        resolver.registerContentObserver(notificationUri, false, observer, UserHandle.USER_ALL);
+        resolver.registerContentObserver(
+                lockscreenNotificationUri, false, observer, UserHandle.USER_ALL);
         observer.onChange(true, null);
     }
 
