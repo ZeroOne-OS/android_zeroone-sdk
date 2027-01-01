@@ -311,7 +311,15 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/Quick
 frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerSwipeDetector.kt	com.android.systemui.scene.ui.viewmodel.QuickPulldownSwipeDetector	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt	com.android.systemui.shade.domain.interactor.QuickPulldownInteractor	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt	com.android.systemui.shade.shared.model.QuickPulldown	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenrecord/RecordingService.java	com.android.systemui.screenrecord.ZeroOneRecordingExtras	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenrecord/service/ScreenRecordingService.kt	com.android.systemui.screenrecord.ZeroOneRecordingExtras	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ActionIntentCreator.kt	com.android.systemui.screenshot.LensScreenshotReceiver	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/DefaultScreenshotActions.kt	com.android.systemui.screenshot.ZeroOneScreenshotClipboard	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/DefaultScreenshotActions.kt	com.android.systemui.screenshot.ZeroOneScreenshotOptions	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ImageCaptureImpl.kt	com.android.systemui.screenshot.ZeroOneScreenshotOptions	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt	com.android.systemui.screenshot.ZeroOneScreenshotClipboard	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt	com.android.systemui.screenshot.ZeroOneScreenshotOptions	3	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ui/ScreenshotAnimationController.kt	com.android.systemui.screenshot.ZeroOneScreenshotOptions	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/settings/UserSettingsRepositoryModule.kt	com.android.systemui.util.settings.repository.LineageSystemSettingsRepository	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/settings/UserSettingsRepositoryModule.kt	com.android.systemui.util.settings.repository.LineageSystemSettingsRepositoryImpl	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java	com.android.systemui.util.ScrimUtils	2	0
@@ -347,6 +355,8 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notificatio
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java	com.android.systemui.statusbar.notification.row.HeadsUpBlurSetting	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java	com.axion.applocker.AxAppLockerHelper	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRowController.java	com.axion.applocker.AxAppLockerHelper	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationConversationInfo.java	com.android.systemui.statusbar.notification.row.NotificationForceStop	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/NotificationInfo.java	com.android.systemui.statusbar.notification.row.NotificationForceStop	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/AmbientState.java	com.android.systemui.statusbar.notification.stack.PulseSummary	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java	com.android.systemui.statusbar.notification.stack.PulseSummary	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/StackScrollAlgorithm.java	com.android.systemui.statusbar.notification.stack.PulseSummary	1	0
@@ -367,6 +377,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/Keygu
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java	com.android.systemui.statusbar.policy.BurnInProtectionController	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarPolicy.java	com.android.systemui.statusbar.systemstatusicons.policy.data.repository.PolicyIconsRepository	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java	com.android.systemui.statusbar.policy.Offset	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt	com.android.systemui.statusbar.phone.StatusBarTripleTap	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt	com.android.systemui.statusbar.policy.Offset	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java	com.android.systemui.statusbar.SurfaceBlurSettings	1	1
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationActivityStarter.java	com.axion.applocker.AxAppLockerHelper	2	0
@@ -472,7 +483,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/Date
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/DeviceControlsControllerImpl.kt	com.android.systemui.statusbar.policy.TAG	3	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/DeviceProvisionedControllerImpl.kt	com.android.systemui.statusbar.policy.TAG	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/DeviceStateRotationLockSettingControllerLogger.kt	com.android.systemui.statusbar.policy.TAG	6	0
-frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java	com.android.systemui.statusbar.policy.TAG	12	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java	com.android.systemui.statusbar.policy.TAG	13	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/HotspotControllerImpl.java	com.android.systemui.statusbar.policy.TAG	7	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyguardQsUserSwitchController.java	com.android.systemui.statusbar.policy.TAG	8	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/policy/KeyguardStateControllerImpl.java	com.android.systemui.statusbar.policy.TAG	2	0
@@ -528,6 +539,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/volume/panel/componen
 frameworks/base/packages/SystemUI/src/com/android/systemui/volume/ui/navigation/VolumeNavigator.kt	com.android.systemui.volume.panel.component.appvolume.domain.interactor.AppVolumePanelGlobalStateInteractor	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/volume/ui/navigation/VolumeNavigator.kt	com.android.systemui.volume.panel.component.appvolume.ui.composable.AppVolumePanelRoot	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/volume/ui/navigation/VolumeNavigator.kt	com.android.systemui.volume.panel.component.appvolume.ui.viewmodel.AppVolumePanelViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaper.java	com.android.systemui.wallpapers.WallpaperEffects	2	0
 frameworks/base/services/core/java/com/android/server/BatteryService.java	com.android.server.ReverseChargingObserver	3	0
 frameworks/base/services/core/java/com/android/server/BatteryService.java	com.android.server.ZeroOneChargingHistoryRecorder	2	0
 frameworks/base/services/core/java/com/android/server/BatteryService.java	com.android.server.ZeroOneIdleDrainRecorder	2	0
@@ -562,6 +574,7 @@ frameworks/base/services/core/java/com/android/server/display/DisplayPowerContro
 frameworks/base/services/core/java/com/android/server/display/DisplayPowerController.java	com.android.server.display.ZeroOneBrightnessRamp	2	0
 frameworks/base/services/core/java/com/android/server/display/DisplayPowerController.java	com.android.server.display.ZeroOneColorFade	3	0
 frameworks/base/services/core/java/com/android/server/display/DisplayPowerState.java	com.android.server.display.ScreenStateAnimator	1	0
+frameworks/base/services/core/java/com/android/server/display/DisplayPowerState.java	com.android.server.display.ZeroOneScreenAnimator	1	0
 frameworks/base/services/core/java/com/android/server/display/color/ColorDisplayService.java	com.android.server.display.color.AdaptiveToneController	2	0
 frameworks/base/services/core/java/com/android/server/display/color/ColorDisplayService.java	com.android.server.display.color.ZeroOneDisplayBehaviorController	2	0
 frameworks/base/services/core/java/com/android/server/display/mode/DisplayModeDirector.java	com.android.server.display.mode.AppRefreshRateObserver	1	0
@@ -584,7 +597,10 @@ frameworks/base/services/core/java/com/android/server/pm/PackageManagerService.j
 frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	android.pocket.PocketManager	1	0
 frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.internal.util.zeroone.zeroUtils	2	0
 frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.SwipeToScreenshotListener	2	0
+frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.ZeroOneDoubleTapPulse	2	0
+frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.ZeroOneGestureActions	2	0
 frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.ZeroOnePocketMode	2	0
+frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.ZeroOneShakeGesture	2	0
 frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	com.android.server.policy.pocket.PocketLock	1	0
 frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java	com.android.server.power.ZeroOneWakelockBlocker	1	0
 frameworks/base/services/core/java/com/android/server/theming/ThemeOverlayHelper.java	com.android.server.theming.ThemeCustomizations	3	0
