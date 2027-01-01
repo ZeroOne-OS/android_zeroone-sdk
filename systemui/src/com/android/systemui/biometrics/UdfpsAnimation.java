@@ -26,9 +26,6 @@ import android.database.ContentObserver;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.PixelFormat;
-import android.graphics.Point;
-import android.graphics.drawable.AnimationDrawable;
-import android.graphics.drawable.Drawable;
 import android.hardware.fingerprint.FingerprintSensorPropertiesInternal;
 import android.net.Uri;
 import android.os.Handler;
@@ -37,36 +34,37 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import android.util.DisplayUtils;
 import android.util.Log;
+import android.util.MathUtils;
 import android.view.Gravity;
+import android.view.View;
 import android.view.WindowManager;
-import android.widget.ImageView;
 
 import com.android.systemui.Dependency;
 import com.android.systemui.res.R;
-import com.android.systemui.biometrics.AuthController;
 import com.android.systemui.statusbar.policy.KeyguardStateController;
 
-public class UdfpsAnimation extends ImageView {
+public class UdfpsAnimation extends View {
 
     private static final boolean DEBUG = false;
     private static final String LOG_TAG = "UdfpsAnimations";
 
     private Context mContext;
     private int mAnimationSize;
-    private AnimationDrawable recognizingAnim;
+    private final UdfpsFramePlayer mPlayer;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    /** Goes up when another animation is being read, so that the one before is dropped. */
+    private int mLoad;
+    /** The finger is on the sensor. The animation may still have to be read. */
+    private boolean mRequested;
 
     private final WindowManager.LayoutParams mAnimParams = new WindowManager.LayoutParams();
     private WindowManager mWindowManager;
 
     private boolean mIsKeyguard;
 
-    private final int mMaxBurnInOffsetX;
-    private final int mMaxBurnInOffsetY;
-
     private static final String UDFPS_ANIMATIONS_PACKAGE = "org.derpfest.overlay.customization.udfps.animations";
 
     private final KeyguardStateController mKeyguardStateController;
-    private final AuthController mAuthController;
     private final FingerprintSensorPropertiesInternal mProps;
 
     private boolean mAnimationAdded = false;
@@ -92,51 +90,44 @@ public class UdfpsAnimation extends ImageView {
         }
     };
 
-    private final ContentObserver mAnimStyleObserver = new ContentObserver(
-            new Handler(Looper.getMainLooper())) {
+    private final ContentObserver mAnimStyleObserver = new ContentObserver(mHandler) {
         @Override
         public void onChange(boolean selfChange, Uri uri) {
-            updateAnimationStyle();
+            if (Settings.System.getUriFor(Settings.System.UDFPS_ANIM_STYLE).equals(uri)) {
+                updateAnimationStyle();
+            } else {
+                updatePosition();
+            }
         }
     };
 
     public UdfpsAnimation(Context context, WindowManager windowManager,
-           FingerprintSensorPropertiesInternal props, AuthController authController) {
+           FingerprintSensorPropertiesInternal props) {
         super(context);
         mContext = context;
-        mAuthController = authController;
         mProps = props;
 
         mWindowManager = windowManager;
 
         mKeyguardStateController = Dependency.get(KeyguardStateController.class);
 
-        float scaleFactor = getDisplayFactor();
-
-        mMaxBurnInOffsetX = (int) (context.getResources()
-            .getDimensionPixelSize(R.dimen.udfps_burn_in_offset_x) * scaleFactor);
-        mMaxBurnInOffsetY = (int) (context.getResources()
-            .getDimensionPixelSize(R.dimen.udfps_burn_in_offset_y) * scaleFactor);
-
-        mAnimationSize = mContext.getResources().getDimensionPixelSize(R.dimen.udfps_animation_size);
-
-        mAnimParams.height = mAnimationSize;
-        mAnimParams.width = mAnimationSize;
-
         mAnimParams.format = PixelFormat.TRANSLUCENT;
         mAnimParams.type = WindowManager.LayoutParams.TYPE_VOLUME_OVERLAY; // it must be behind Udfps icon
         mAnimParams.flags =  WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                 | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
-        mAnimParams.gravity = Gravity.TOP | Gravity.CENTER;
+        mAnimParams.gravity = Gravity.TOP | Gravity.LEFT;
+        // The place is counted from the edges of the display, not from below the status bar
+        mAnimParams.setFitInsetsTypes(0);
+        mAnimParams.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         mAnimParams.setTitle("UdfpsAnimation");
         // TYPE_VOLUME_OVERLAY is not trusted by type, and the input dispatcher drops every touch
         // that goes to an app below an untrusted window, even when that window is not touchable
         mAnimParams.setTrustedOverlay();
 
+        mPlayer = new UdfpsFramePlayer(this);
         updatePosition();
-
-        setScaleType(ImageView.ScaleType.CENTER_INSIDE);
     }
 
     private void addAnimation() {
@@ -144,99 +135,93 @@ public class UdfpsAnimation extends ImageView {
             IntentFilter filter = new IntentFilter(ACTION_USER_SWITCHED);
             mContext.registerReceiverAsUser(mIntentReceiver, UserHandle.ALL, filter, null, null);
 
-            mContext.getContentResolver().registerContentObserver(
-                    Settings.System.getUriFor(Settings.System.UDFPS_ANIM_STYLE),
-                    false, mAnimStyleObserver, UserHandle.USER_CURRENT);
-
-            updateAnimationStyle();
+            for (String key : new String[] {Settings.System.UDFPS_ANIM_STYLE,
+                    Settings.System.UDFPS_ANIM_SIZE, Settings.System.UDFPS_ANIM_OFFSET}) {
+                mContext.getContentResolver().registerContentObserver(
+                        Settings.System.getUriFor(key), false, mAnimStyleObserver,
+                        UserHandle.USER_ALL);
+            }
 
             mKeyguardStateController.addCallback(keyguardStateCallback);
             mAnimationAdded = true;
+            updateAnimationStyle();
         }
     }
 
     private void updateAnimationStyle() {
-        int value = Settings.System.getIntForUser(mContext.getContentResolver(),
-                Settings.System.UDFPS_ANIM_STYLE, 0, UserHandle.USER_CURRENT);
-        mContext.getMainExecutor().execute(() -> {
-            updateAnimationStyle(value);
+        final int load = ++mLoad;
+        UdfpsFramePlayer.inBackground(() -> {
+            final int style = Settings.System.getIntForUser(mContext.getContentResolver(),
+                    Settings.System.UDFPS_ANIM_STYLE, 0, UserHandle.USER_CURRENT);
+            final UdfpsFramePlayer.Frames frames = style > 0 ? readFrames(style) : null;
+            mHandler.post(() -> {
+                if (load != mLoad || !mAnimationAdded) return;
+                final boolean requested = mRequested;
+                hide();
+                mPlayer.setFrames(frames);
+                updatePosition();
+                if (requested) show();
+            });
         });
     }
 
-    private void updateAnimationStyle(int styleIdx) {
-        setBackground(null);
-        if (recognizingAnim != null) {
-            recognizingAnim.stop();
-            clearAnimation();
-            recognizingAnim = null;
-        }
-        Drawable bgDrawable = getBgDrawable(styleIdx);
-        if (styleIdx != 0 && bgDrawable != null) {
-            setBackground(bgDrawable);
-            recognizingAnim = bgDrawable instanceof AnimationDrawable ? (AnimationDrawable) bgDrawable : null;
-        }
-    }
-
-    private Drawable getBgDrawable(int styleIdx) {
-        Resources mApkResources = null;
+    private UdfpsFramePlayer.Frames readFrames(int style) {
         try {
-            mApkResources = mContext.getPackageManager().getResourcesForApplication(UDFPS_ANIMATIONS_PACKAGE);
-        } catch (PackageManager.NameNotFoundException e) {
-            Log.e(LOG_TAG, "Failed to load package resources", e);
-            return null;
-        }
-        String[] mStyleNames = null;
-        if (mApkResources != null) {
-            int res = mApkResources.getIdentifier("udfps_animation_styles",
-                    "array", UDFPS_ANIMATIONS_PACKAGE);
-            if (res == 0) return null;
-            mStyleNames = mApkResources.getStringArray(res);
-        }
-        if (mStyleNames == null || styleIdx >= mStyleNames.length) {
-            return null;
-        }
-        String drawableName = mStyleNames[styleIdx];
-        if (DEBUG) Log.i(LOG_TAG, "Updating animation style to:" + drawableName);
-        try {
-            int resId = mApkResources.getIdentifier(drawableName, "drawable", UDFPS_ANIMATIONS_PACKAGE);
-            if (DEBUG) Log.i(LOG_TAG, "Got resource id: "+ resId +" from package");
-            if (resId == 0) return null;
-            return mApkResources.getDrawable(resId);
-        } catch (Resources.NotFoundException e) {
-            Log.w(LOG_TAG, "Drawable resource not found: " + drawableName, e);
+            final Resources resources = mContext.getPackageManager()
+                    .getResourcesForApplication(UDFPS_ANIMATIONS_PACKAGE);
+            final int list = resources.getIdentifier("udfps_animation_styles", "array",
+                    UDFPS_ANIMATIONS_PACKAGE);
+            final String[] names = list == 0 ? new String[0] : resources.getStringArray(list);
+            if (style >= names.length) return null;
+            final int id = resources.getIdentifier(names[style], "drawable",
+                    UDFPS_ANIMATIONS_PACKAGE);
+            return id == 0 ? null : UdfpsFramePlayer.Frames.read(resources, id);
+        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException e) {
+            Log.w(LOG_TAG, "Cannot read animation " + style, e);
             return null;
         }
     }
 
     public boolean isAnimationEnabled() {
-        return recognizingAnim != null;
+        return mPlayer.hasFrames();
     }
 
     private float getDisplayFactor() {
         return DisplayUtils.getScaleFactor(mContext);
     }
 
+    /** Puts the middle of the animation on the sensor. */
     public void updatePosition() {
-        Point displaySize = new Point();
-        mWindowManager.getDefaultDisplay().getRealSize(displaySize);
-        boolean isFullResolution = displaySize.y > 3000; 
-        Point udfpsLocation = mAuthController.getUdfpsLocation();
-        float scaleFactor = getDisplayFactor();
-        float udfpsRadius = isFullResolution ? mAuthController.getUdfpsRadius() : mProps.getLocation().sensorRadius;
-        float udfpsLocationY = isFullResolution && udfpsLocation != null ? udfpsLocation.y : mProps.getLocation().sensorLocationY;
-        int animationOffset = (int) (mContext.getResources().getDimensionPixelSize(R.dimen.udfps_animation_offset) * scaleFactor);
-        mAnimParams.y = (int) (udfpsLocationY * scaleFactor) - (int) (udfpsRadius * scaleFactor)
-                        - (mAnimationSize / 2) + animationOffset;
-        if (DEBUG) {
-            Log.d(LOG_TAG, "updatePosition: displaySize=" + displaySize + 
-                           ", isFullResolution=" + isFullResolution + 
-                           ", udfpsLocation=" + udfpsLocation + 
-                           ", udfpsRadius=" + udfpsRadius + 
-                           ", scaleFactor=" + scaleFactor + 
-                           ", udfpsLocationY=" + udfpsLocationY + 
-                           ", animationOffset=" + animationOffset + 
-                           ", mAnimParams.y=" + mAnimParams.y);
+        final Resources resources = mContext.getResources();
+        final int size = setting(Settings.System.UDFPS_ANIM_SIZE, 100, 50, 150);
+        final int lower = setting(Settings.System.UDFPS_ANIM_OFFSET, 0, -50, 50);
+        mAnimationSize =
+                resources.getDimensionPixelSize(R.dimen.udfps_animation_size) * size / 100;
+
+        // The sensor is given in the pixels of the panel, whatever resolution is chosen
+        final float scaleFactor = getDisplayFactor();
+        final float x = mProps.getLocation().sensorLocationX * scaleFactor;
+        final float y = mProps.getLocation().sensorLocationY * scaleFactor
+                + resources.getDimensionPixelSize(R.dimen.udfps_animation_offset) * scaleFactor
+                + lower * resources.getDisplayMetrics().density;
+        mAnimParams.width = mAnimationSize;
+        mAnimParams.height = mAnimationSize;
+        mAnimParams.x = Math.round(x - mAnimationSize / 2f);
+        mAnimParams.y = Math.round(y - mAnimationSize / 2f);
+        if (DEBUG) Log.d(LOG_TAG, "updatePosition: " + mAnimParams);
+
+        if (isWindowAdded()) {
+            try {
+                mWindowManager.updateViewLayout(this, mAnimParams);
+            } catch (RuntimeException e) {
+                Log.e(LOG_TAG, "Error moving animation window", e);
+            }
         }
+    }
+
+    private int setting(String key, int normal, int min, int max) {
+        return MathUtils.constrain(Settings.System.getIntForUser(mContext.getContentResolver(),
+                key, normal, UserHandle.USER_CURRENT), min, max);
     }
 
     /**
@@ -249,26 +234,21 @@ public class UdfpsAnimation extends ImageView {
     }
 
     public void show() {
-        if (!mIsKeyguard || recognizingAnim == null || isWindowAdded()) {
-            return;
-        }
+        if (!mIsKeyguard) return;
+        mRequested = true;
+        if (!mPlayer.hasFrames() || isWindowAdded()) return;
 
         try {
             mWindowManager.addView(this, mAnimParams);
-            recognizingAnim.stop();
-            recognizingAnim.selectDrawable(0);
-            recognizingAnim.start();
+            mPlayer.start();
         } catch (RuntimeException e) {
             Log.e(LOG_TAG, "Error adding animation window", e);
         }
     }
 
     public void hide() {
-        if (recognizingAnim != null) {
-            recognizingAnim.stop();
-            recognizingAnim.selectDrawable(0);
-            clearAnimation();
-        }
+        mRequested = false;
+        mPlayer.stop();
 
         if (!isWindowAdded()) {
             return;
@@ -287,6 +267,9 @@ public class UdfpsAnimation extends ImageView {
             mContext.unregisterReceiver(mIntentReceiver);
             mKeyguardStateController.removeCallback(keyguardStateCallback);
             mAnimationAdded = false;
+            // Nothing of it stays in the memory while the phone is in use
+            mLoad++;
+            mPlayer.setFrames(null);
         }
     }
 
