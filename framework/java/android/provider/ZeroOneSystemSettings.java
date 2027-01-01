@@ -1677,4 +1677,36 @@ public interface ZeroOneSystemSettings {
     @Hide
     public static final String STATUSBAR_PINKBEAN_NOTIFICATION_ICONS =
             "statusbar_pinkbean_notification_icons";
+
+    /**
+     * What swiping down with three fingers does while {@link #THREE_FINGER_GESTURE} is on, as the
+     * number of the action in DeviceKeysConstants.Action. The default is a screenshot.
+     */
+    @Hide
+    public static final String THREE_FINGER_GESTURE_ACTION = "three_finger_gesture_action";
+
+    /**
+     * Whether shaking the phone with the screen on runs {@link #SHAKE_GESTURE_ACTION}.
+     */
+    @Hide
+    public static final String SHAKE_GESTURE_ENABLED = "shake_gesture_enabled";
+
+    /**
+     * What shaking the phone does, as the number of the action in DeviceKeysConstants.Action. The
+     * default is the flashlight.
+     */
+    @Hide
+    public static final String SHAKE_GESTURE_ACTION = "shake_gesture_action";
+
+    /**
+     * How hard the phone has to be shaken, from 1 (lightly) to 10 (hard). The default is 4.
+     */
+    @Hide
+    public static final String SHAKE_GESTURE_STRENGTH = "shake_gesture_strength";
+
+    /**
+     * For how many milliseconds after a shake the next one is ignored. The default is 1500.
+     */
+    @Hide
+    public static final String SHAKE_GESTURE_PAUSE = "shake_gesture_pause";
 }
