@@ -759,6 +759,12 @@ public final class ZeroOneSmartSystemService extends SystemService {
                 am.dispatchMediaKeyEvent(new android.view.KeyEvent(t, t,
                         android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, 0));
             }
+        } else if ("volume".equals(action)) {
+            AudioManager am = mContext.getSystemService(AudioManager.class);
+            if (am != null) {
+                am.adjustSuggestedStreamVolume(AudioManager.ADJUST_SAME,
+                        AudioManager.USE_DEFAULT_STREAM_TYPE, AudioManager.FLAG_SHOW_UI);
+            }
         } else if ("back".equals(action)) {
             injectKey(android.view.KeyEvent.KEYCODE_BACK);
         } else if ("home".equals(action)) {
