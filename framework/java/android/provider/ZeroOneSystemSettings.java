@@ -1847,4 +1847,66 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String CAMERA_RING_FLASH = "camera_ring_flash";
+
+    /**
+     * Where an image wallpaper has effects: 0 nowhere, 1 on both screens, 2 only on the home screen,
+     * 3 only on the lock screen. The last two need a wallpaper of its own on each screen.
+     */
+    @Hide
+    public static final String WALLPAPER_EFFECTS = "wallpaper_effects";
+
+    /**
+     * 0 none, 1 black and white, 2 sepia, 3 negative, 4 color fringes, 5 big pixels, 6 few colors,
+     * 7 sharper.
+     */
+    @Hide
+    public static final String WALLPAPER_STYLE = "wallpaper_style";
+
+    /**
+     * How much of {@link #WALLPAPER_STYLE}, in percent. The default is 50.
+     */
+    @Hide
+    public static final String WALLPAPER_STYLE_STRENGTH = "wallpaper_style_strength";
+
+    /**
+     * How blurred the wallpaper is (0-100).
+     */
+    @Hide
+    public static final String WALLPAPER_BLUR = "wallpaper_blur";
+
+    /**
+     * How much darker the wallpaper is, in percent (0-90).
+     */
+    @Hide
+    public static final String WALLPAPER_DIM = "wallpaper_dim";
+
+    /**
+     * How colorful the wallpaper is, in percent (0-200). The default is 100.
+     */
+    @Hide
+    public static final String WALLPAPER_SATURATION = "wallpaper_saturation";
+
+    /**
+     * Contrast of the wallpaper, in percent (50-150). The default is 100.
+     */
+    @Hide
+    public static final String WALLPAPER_CONTRAST = "wallpaper_contrast";
+
+    /**
+     * Color temperature of the wallpaper, from -50 (cold) to 50 (warm).
+     */
+    @Hide
+    public static final String WALLPAPER_WARMTH = "wallpaper_warmth";
+
+    /**
+     * How dark the corners of the wallpaper get, in percent.
+     */
+    @Hide
+    public static final String WALLPAPER_VIGNETTE = "wallpaper_vignette";
+
+    /**
+     * How much film grain the wallpaper has, in percent.
+     */
+    @Hide
+    public static final String WALLPAPER_GRAIN = "wallpaper_grain";
 }
