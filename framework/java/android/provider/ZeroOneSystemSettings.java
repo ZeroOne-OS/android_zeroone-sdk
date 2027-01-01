@@ -456,6 +456,18 @@ public interface ZeroOneSystemSettings {
     public static final String UDFPS_ANIM_STYLE = "udfps_anim_style";
 
     /**
+     * Size of the animation at the fingerprint sensor, in percent (50-150). The default is 100.
+     */
+    @Hide
+    public static final String UDFPS_ANIM_SIZE = "udfps_anim_size";
+
+    /**
+     * How much lower the animation at the fingerprint sensor is than the sensor, in dp (-50 to 50).
+     */
+    @Hide
+    public static final String UDFPS_ANIM_OFFSET = "udfps_anim_offset";
+
+    /**
      * Whether to show daily data usage in the QS footer.
      */
     @Hide
