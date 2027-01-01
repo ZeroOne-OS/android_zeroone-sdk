@@ -1999,4 +1999,22 @@ public interface ZeroOneSystemSettings {
     @Hide
     @Readable
     public static final String LINK_CLEANER_OPEN_IN_BROWSER = "link_cleaner_open_in_browser";
+
+    /**
+     * How much further from the left edge the status bar starts, in dp (0-40).
+     */
+    @Hide
+    public static final String STATUS_BAR_MARGIN_START = "status_bar_margin_start";
+
+    /**
+     * How much further from the right edge the status bar ends, in dp (0-40).
+     */
+    @Hide
+    public static final String STATUS_BAR_MARGIN_END = "status_bar_margin_end";
+
+    /**
+     * How much lower the contents of the status bar are, in dp (0-16).
+     */
+    @Hide
+    public static final String STATUS_BAR_MARGIN_TOP = "status_bar_margin_top";
 }
