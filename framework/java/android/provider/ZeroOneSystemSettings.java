@@ -2219,4 +2219,79 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String EDGE_LIGHT_POLICE_RIGHT = "edge_light_police_right";
+
+    /**
+     * Two lights that bulge from the left and the right edge, as the edge light of ION did.
+     * 0: no (default), 1: a thin arc, 2: a narrow light that fades inwards, 3: a wide one.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_SIDES = "edge_light_sides";
+
+    /**
+     * Where the color of the left light of {@link #EDGE_LIGHT_SIDES} is from: accent (default),
+     * notification, wallpaper or custom.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_LEFT_COLOR_MODE = "edge_light_left_color_mode";
+
+    /**
+     * Color of the left light of {@link #EDGE_LIGHT_SIDES} in the custom mode.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_LEFT_COLOR = "edge_light_left_color";
+
+    /**
+     * Width of the left light of {@link #EDGE_LIGHT_SIDES} in percent: 0 is nothing, 100 is as
+     * wide as the style allows. 80 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_LEFT_REACH = "edge_light_left_reach";
+
+    /**
+     * How many milliseconds a round of the left light of {@link #EDGE_LIGHT_SIDES} takes.
+     * 2000 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_LEFT_DURATION = "edge_light_left_duration";
+
+    /**
+     * Whether the left light of {@link #EDGE_LIGHT_SIDES} shrinks again instead of starting
+     * anew. 0 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_LEFT_REVERSES = "edge_light_left_reverses";
+
+    /**
+     * Where the color of the right light of {@link #EDGE_LIGHT_SIDES} is from: accent (default),
+     * notification, wallpaper or custom.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_RIGHT_COLOR_MODE = "edge_light_right_color_mode";
+
+    /**
+     * Color of the right light of {@link #EDGE_LIGHT_SIDES} in the custom mode.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_RIGHT_COLOR = "edge_light_right_color";
+
+    /**
+     * Width of the right light of {@link #EDGE_LIGHT_SIDES} in percent: 0 is nothing, 100 is as
+     * wide as the style allows. 80 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_RIGHT_REACH = "edge_light_right_reach";
+
+    /**
+     * How many milliseconds a round of the right light of {@link #EDGE_LIGHT_SIDES} takes.
+     * 2000 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_RIGHT_DURATION = "edge_light_right_duration";
+
+    /**
+     * Whether the right light of {@link #EDGE_LIGHT_SIDES} shrinks again instead of starting
+     * anew. 0 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_RIGHT_REVERSES = "edge_light_right_reverses";
 }
