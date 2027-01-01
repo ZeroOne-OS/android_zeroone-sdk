@@ -10,6 +10,7 @@ import com.android.systemui.statusbar.policy.NetworkSpeedController
 import com.android.systemui.zeroone.CameraProgressRing
 import com.android.systemui.zeroone.FingerprintApps
 import com.android.systemui.zeroone.MotionCuesController
+import com.android.systemui.zeroone.OnlineWallpaper
 import com.android.systemui.zeroone.ZeroOneOverlaysController
 import com.android.systemui.zeroone.charging.ZeroOneChargingController
 import dagger.Binds
@@ -44,6 +45,11 @@ abstract class ZeroStartableModule {
     @IntoMap
     @ClassKey(FingerprintApps::class)
     abstract fun bindFingerprintApps(impl: FingerprintApps): CoreStartable
+
+    @Binds
+    @IntoMap
+    @ClassKey(OnlineWallpaper::class)
+    abstract fun bindOnlineWallpaper(impl: OnlineWallpaper): CoreStartable
 
     @Binds
     @IntoMap
