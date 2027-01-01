@@ -63,8 +63,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.systemui.axdynamicbar.shared.IslandLookColors
+import com.android.systemui.axdynamicbar.shared.LocalIslandShadow
 import com.android.systemui.axdynamicbar.shared.LobedShape
 import com.android.systemui.axdynamicbar.shared.islandLookColors
+import com.android.systemui.axdynamicbar.shared.islandPillShadow
 import com.android.systemui.axdynamicbar.shared.toScaledBitmap
 import com.android.systemui.axdynamicbar.ui.compose.IslandActivity
 import com.android.systemui.axdynamicbar.ui.compose.IslandBadge
@@ -103,6 +105,7 @@ internal fun StatusBarDynamicIslandChip(
 ) {
     val view = LocalView.current
     val colors = islandLookColors(activity.tone, warm = activity.isWarm)
+    val showShadow = LocalIslandShadow.current
     val shape = RoundedCornerShape(50)
     val description =
         listOf(activity.app, activity.value.ifEmpty { activity.title })
@@ -117,6 +120,7 @@ internal fun StatusBarDynamicIslandChip(
         modifier =
             modifier
                 .widthIn(min = size.minWidth, max = size.maxWidth)
+                .islandPillShadow(enabled = showShadow, shape = shape)
                 .clip(shape)
                 .background(colors.pill)
                 .border(width = 1.dp, color = colors.pillBorder, shape = shape)
@@ -216,6 +220,7 @@ internal fun StatusBarDynamicIslandBubble(
 ) {
     val view = LocalView.current
     val colors = islandLookColors(activity.tone, warm = activity.isWarm)
+    val showShadow = LocalIslandShadow.current
     val progress = activity.progress
     val picture = activity.picture
     val description = activity.app.ifEmpty { activity.title }
@@ -223,6 +228,7 @@ internal fun StatusBarDynamicIslandBubble(
         modifier =
             modifier
                 .size(height)
+                .islandPillShadow(enabled = showShadow, shape = CircleShape)
                 .clip(CircleShape)
                 .background(colors.bubble)
                 .border(width = 1.dp, color = colors.pillBorder, shape = CircleShape)

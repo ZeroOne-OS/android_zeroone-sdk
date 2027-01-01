@@ -66,7 +66,9 @@ import com.android.systemui.axdynamicbar.shared.IslandNotifStyle
 import com.android.systemui.axdynamicbar.shared.IslandOpenAnimStyle
 import com.android.systemui.axdynamicbar.shared.IslandPanelHorizontalPadding
 import com.android.systemui.axdynamicbar.shared.LocalExpressiveMedia
+import com.android.systemui.axdynamicbar.shared.LocalIslandShadow
 import com.android.systemui.axdynamicbar.shared.LocalIslandTheme
+import com.android.systemui.axdynamicbar.shared.rememberObservedIslandShadow
 import com.android.systemui.axdynamicbar.ui.compose.ExpandedIslandContent
 import com.android.systemui.axdynamicbar.ui.compose.NotificationAlertCard
 import com.android.systemui.dagger.SysUISingleton
@@ -371,6 +373,7 @@ private fun OverlayContent(viewModel: AxDynamicBarChipViewModel, statusBarHeight
     val openAnimStyle = remember(openAnimStyleId) { IslandOpenAnimStyle.fromId(openAnimStyleId) }
     val islandThemeId by viewModel.islandTheme.collectAsStateWithLifecycle()
     val islandTheme = remember(islandThemeId) { DynamicIslandTheme.fromId(islandThemeId) }
+    val islandShadow = rememberObservedIslandShadow()
 
     val lastAlert = remember { mutableStateOf<IslandEvent.Notification?>(null) }
     if (notifAlert != null) lastAlert.value = notifAlert
@@ -464,6 +467,7 @@ private fun OverlayContent(viewModel: AxDynamicBarChipViewModel, statusBarHeight
 
     CompositionLocalProvider(
         LocalIslandTheme provides islandTheme,
+        LocalIslandShadow provides islandShadow,
         LocalExpressiveMedia provides expressiveMedia,
     ) {
     AnimatedVisibility(

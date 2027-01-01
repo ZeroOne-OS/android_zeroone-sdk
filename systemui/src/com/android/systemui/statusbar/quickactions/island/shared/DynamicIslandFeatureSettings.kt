@@ -42,8 +42,8 @@ object DynamicIslandFeatureSettings {
     const val HEIGHT_SCALE = Settings.System.STATUS_BAR_DYNAMIC_ISLAND_HEIGHT_SCALE
     const val VERTICAL_OFFSET = Settings.System.STATUS_BAR_DYNAMIC_ISLAND_VERTICAL_OFFSET
 
-    /** Room for a time or a name beside the camera. */
-    const val WIDTH_DEFAULT = 172
+    /** Compact default around a single punch-hole; grows up to MaxDynamicIslandWidth with text. */
+    const val WIDTH_DEFAULT = 128
 
     const val SCALE_MIN = 0.7f
     const val SCALE_MAX = 1.4f

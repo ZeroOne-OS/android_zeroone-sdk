@@ -26,6 +26,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -68,6 +69,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
@@ -92,14 +94,18 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.android.systemui.axdynamicbar.model.IslandEvent
+import com.android.systemui.axdynamicbar.shared.CompactPanelShadowElevation
 import com.android.systemui.axdynamicbar.shared.IslandActions
+import com.android.systemui.axdynamicbar.shared.LocalIslandShadow
 import com.android.systemui.axdynamicbar.shared.LocalIslandTheme
 import com.android.systemui.axdynamicbar.shared.ObsidianCapsuleContainer
 import com.android.systemui.axdynamicbar.shared.ObsidianCapsuleCorner
 import com.android.systemui.axdynamicbar.shared.ObsidianMaxWidth
 import com.android.systemui.axdynamicbar.shared.ObsidianPagerIndicator
+import com.android.systemui.axdynamicbar.shared.PillShadowElevation
 import com.android.systemui.axdynamicbar.shared.currentIslandPalette
 import com.android.systemui.axdynamicbar.shared.islandLookColors
+import com.android.systemui.axdynamicbar.shared.rememberObservedIslandShadow
 import com.android.systemui.axdynamicbar.shared.rememberObservedIslandTheme
 import com.android.systemui.axdynamicbar.ui.compose.IslandActivity
 import com.android.systemui.axdynamicbar.ui.compose.IslandActivityCard
@@ -194,9 +200,23 @@ fun StatusBarPopup(
                 gap = (cameraGap - 6.dp).coerceAtLeast(20.dp),
             )
         }
+    val islandShadow = rememberObservedIslandShadow()
+    val hasPager = !isQuick && stackedChips != null && stackedChips.size > 1
+    // Generous shadow margin around the popup window so elevated cards never clip at window edges,
+    // while IslandPopupWindow subtracts the same top/horizontal inset to keep visual alignment exact.
+    val outerHorizontalPad =
+        if (!islandShadow) 8.dp else if (hasPager) 6.dp else CardShadowHorizontalPadding
+    val outerTopPad =
+        if (!islandShadow) CardOuterPadding else if (hasPager) CardOuterPadding else CardShadowTopPadding
+    val outerBottomPad =
+        if (!islandShadow) CardOuterPadding else if (hasPager) CardOuterPadding else CardShadowBottomPadding
+    val visualTopPad = if (islandShadow) CardShadowTopPadding else CardOuterPadding
+    val visualHorizontalPad = if (islandShadow) CardShadowHorizontalPadding else 8.dp
     IslandPopupWindow(
         sideEdge = sideEdge,
         cardTopPx = cardTopPx,
+        cardTopPadding = visualTopPad,
+        cardHorizontalPadding = visualHorizontalPad,
         topMarginPx = topMarginPx,
         chipBoundsInScreen = chipBoundsInScreen,
         sideGapPx = sideGapPx,
@@ -269,13 +289,23 @@ fun StatusBarPopup(
         }
 
         val islandTheme = rememberObservedIslandTheme()
+        val palette = currentIslandPalette(islandTheme)
         // The blur of a live blur theme fills the bounds of the card, so it cannot follow a shape
         // that grows. Those themes keep scaling the whole card.
         val growsFromPill =
             !isBelow &&
                 (sideEdge == null || sideEdge.edge == DynamicIslandEdge.TOP) &&
-                !currentIslandPalette(islandTheme).useLiveBlur
+                !palette.useLiveBlur
         val growth = remember { Animatable(0f) }
+        val isMorphing by remember(growsFromPill) {
+            derivedStateOf { growsFromPill && growth.value < 0.999f }
+        }
+        val popupShadowElevation by animateDpAsState(
+            targetValue = if (isQuick) CompactPanelShadowElevation else palette.shadowElevation,
+            animationSpec = tween(180),
+            label = "island_popup_shadow",
+        )
+        val cardShadowReady = islandShadow && !isMorphing
         val cardCorner = ObsidianCapsuleCorner
         val pillColor =
             with(islandActivityForChip(viewModel, islandActions)) {
@@ -484,10 +514,16 @@ fun StatusBarPopup(
             CompositionLocalProvider(
                 LocalDismissSwipeLock provides swipeLock,
                 LocalIslandTheme provides islandTheme,
+                LocalIslandShadow provides islandShadow,
             ) {
                 Box(
                     modifier =
-                        Modifier.padding(horizontal = 8.dp, vertical = CardOuterPadding)
+                        Modifier.padding(
+                                start = outerHorizontalPad,
+                                top = outerTopPad,
+                                end = outerHorizontalPad,
+                                bottom = outerBottomPad,
+                            )
                             .wrapContentSize()
                             .animateContentSize(
                                 animationSpec = spring(dampingRatio = 0.76f, stiffness = 420f),
@@ -530,6 +566,21 @@ fun StatusBarPopup(
                                                 grown = grown,
                                             )
                                         clip = true
+                                        if (islandShadow && !hasPager) {
+                                            shadowElevation =
+                                                lerp(
+                                                    PillShadowElevation.toPx(),
+                                                    popupShadowElevation.toPx(),
+                                                    grown,
+                                                )
+                                            ambientShadowColor = Color.Black
+                                            spotShadowColor = Color.Black
+                                        } else {
+                                            shadowElevation = 0f
+                                        }
+                                    } else {
+                                        clip = false
+                                        shadowElevation = 0f
                                     }
                                     return@graphicsLayer
                                 }
@@ -564,6 +615,7 @@ fun StatusBarPopup(
                             activity = islandActivityForChip(viewModel, actionsFor(viewModel)),
                             camera = camera,
                             pillHeight = pillHeight,
+                            showShadow = cardShadowReady,
                             onExpand = onExpand,
                         )
                         return@AnimatedContent
@@ -576,26 +628,43 @@ fun StatusBarPopup(
                             }
                         val pagerState =
                             rememberPagerState(initialPage = initialIdx) { stackedChips.size }
+                        val pagerHorizontalInset = if (islandShadow) 16.dp else 0.dp
+                        val pagerTopInset = if (islandShadow) 10.dp else 0.dp
+                        val pagerBottomInset = if (islandShadow) 22.dp else 0.dp
                         Column(
-                            modifier = Modifier.widthIn(min = 336.dp, max = ObsidianMaxWidth),
+                            modifier =
+                                Modifier.widthIn(
+                                    min = 336.dp + pagerHorizontalInset * 2,
+                                    max = ObsidianMaxWidth + pagerHorizontalInset * 2,
+                                ),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             HorizontalPager(
                                 state = pagerState,
                                 userScrollEnabled = !swipeLock.value,
+                                contentPadding = PaddingValues(horizontal = pagerHorizontalInset),
                                 pageSpacing = 10.dp,
                                 verticalAlignment = Alignment.Top,
                                 modifier = Modifier.fillMaxWidth(),
                             ) { page ->
                                 val stackedChip =
                                     stackedChips.getOrNull(page) ?: return@HorizontalPager
-                                IslandPopupBody(
-                                    stackedChip,
-                                    actionsFor(stackedChip),
-                                    mediaColor,
-                                    camera,
-                                )
+                                Box(
+                                    modifier =
+                                        Modifier.padding(
+                                            top = pagerTopInset,
+                                            bottom = pagerBottomInset,
+                                        )
+                                ) {
+                                    IslandPopupBody(
+                                        stackedChip,
+                                        actionsFor(stackedChip),
+                                        mediaColor,
+                                        camera,
+                                        showShadow = cardShadowReady,
+                                    )
+                                }
                             }
                             ObsidianPagerIndicator(
                                 pageCount = stackedChips.size,
@@ -606,7 +675,13 @@ fun StatusBarPopup(
                             )
                         }
                     } else {
-                        IslandPopupBody(viewModel, actionsFor(viewModel), mediaColor, camera)
+                        IslandPopupBody(
+                            viewModel,
+                            actionsFor(viewModel),
+                            mediaColor,
+                            camera,
+                            showShadow = cardShadowReady,
+                        )
                     }
                     }
                 }
@@ -623,6 +698,7 @@ private fun IslandQuickPanel(
     activity: IslandActivity,
     camera: IslandCardCamera?,
     pillHeight: Dp,
+    showShadow: Boolean,
     onExpand: () -> Unit,
 ) {
     val colors = islandLookColors(activity.tone, warm = activity.isWarm)
@@ -637,7 +713,8 @@ private fun IslandQuickPanel(
                     camera?.let { (it.centerY - pillHeight / 2).coerceAtLeast(0.dp) } ?: 6.dp,
                 bottom = 12.dp,
             ),
-        showShadow = false,
+        showShadow = showShadow,
+        shadowElevation = CompactPanelShadowElevation,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             IslandPillRow(
@@ -663,6 +740,7 @@ private fun IslandPopupBody(
     popupActions: IslandActions,
     mediaColor: Int,
     camera: IslandCardCamera?,
+    showShadow: Boolean,
 ) {
     val context = LocalContext.current
     // Something that goes away on its own stays for as long as its card is open.
@@ -712,7 +790,7 @@ private fun IslandPopupBody(
                                 event = eventMedia,
                                 interactor = popupActions,
                                 lyricsModel = if (hasLyrics) model else null,
-                                showShadow = false,
+                                showShadow = showShadow,
                                 camera = camera,
                             )
                         }
@@ -722,7 +800,7 @@ private fun IslandPopupBody(
                         IslandActivityCard(
                             activity = islandActivityForChip(chip, popupActions),
                             camera = camera,
-                            showShadow = false,
+                            showShadow = showShadow,
                         )
     }
 }
@@ -759,6 +837,8 @@ private fun IslandPopupWindow(
     sideEdge: DynamicIslandCutoutEdge?,
     /** Where the card starts when it lies over the camera, or null to open below it. */
     cardTopPx: Float?,
+    cardTopPadding: Dp,
+    cardHorizontalPadding: Dp,
     topMarginPx: Int,
     chipBoundsInScreen: Rect?,
     sideGapPx: Int,
@@ -775,10 +855,20 @@ private fun IslandPopupWindow(
             dismissOnClickOutside = true,
             clippingEnabled = false,
         )
+    val density = Density(LocalContext.current)
+    val cardTopPaddingPx = with(density) { cardTopPadding.toPx() }
+    val cardHorizontalPaddingPx = with(density) { cardHorizontalPadding.roundToPx() }
     val edge = sideEdge
     if (edge != null && edge.edge != DynamicIslandEdge.TOP) {
         val positionProvider =
-            remember(edge.edge, chipBoundsInScreen, sideGapPx, sideMarginPx, topMarginPx) {
+            remember(
+                edge.edge,
+                chipBoundsInScreen,
+                sideGapPx,
+                sideMarginPx,
+                topMarginPx,
+                cardHorizontalPaddingPx,
+            ) {
                 object : PopupPositionProvider {
                     override fun calculatePosition(
                         anchorBounds: IntRect,
@@ -792,8 +882,14 @@ private fun IslandPopupWindow(
                             val x =
                                 when (edge.edge) {
                                     DynamicIslandEdge.RIGHT ->
-                                        chip.left.roundToInt() - sideGapPx - popupContentSize.width
-                                    else -> chip.right.roundToInt() + sideGapPx
+                                        chip.left.roundToInt() -
+                                            sideGapPx -
+                                            popupContentSize.width +
+                                            cardHorizontalPaddingPx
+                                    else ->
+                                        chip.right.roundToInt() +
+                                            sideGapPx -
+                                            cardHorizontalPaddingPx
                                 }.coerceIn(0, maxX)
                             val maxY =
                                 (windowSize.height - popupContentSize.height - sideMarginPx)
@@ -817,15 +913,14 @@ private fun IslandPopupWindow(
         )
     } else {
         val hostView = LocalView.current
-        val density = Density(LocalContext.current)
         val cutoutBottomPx =
             hostView.rootWindowInsets?.displayCutout?.boundingRectTop?.bottom ?: 0
         val belowCutoutGapPx = with(density) { 6.dp.roundToPx() }
-        val cardOuterPaddingPx = with(density) { CardOuterPadding.toPx() }
         val topCenterProvider =
             remember(
                 chipBoundsInScreen,
                 cardTopPx,
+                cardTopPaddingPx,
                 topMarginPx,
                 sideMarginPx,
                 cutoutBottomPx,
@@ -848,7 +943,7 @@ private fun IslandPopupWindow(
                             // Dead centre on the camera, which sits in the middle of the top row.
                             return IntOffset(
                                 x = centerX - popupContentSize.width / 2,
-                                y = (cardTopPx - cardOuterPaddingPx).roundToInt(),
+                                y = (cardTopPx - cardTopPaddingPx).roundToInt(),
                             )
                         }
                         val x =
@@ -861,12 +956,13 @@ private fun IslandPopupWindow(
                                 cutoutBottomPx,
                                 chipBoundsInScreen?.bottom?.roundToInt() ?: 0,
                             )
-                        val y =
+                        val visualY =
                             if (topClearancePx > 0) {
                                 topClearancePx + belowCutoutGapPx
                             } else {
                                 topMarginPx
                             }
+                        val y = (visualY - cardTopPaddingPx).roundToInt().coerceAtLeast(0)
                         return IntOffset(x, y)
                     }
                 }
@@ -903,5 +999,8 @@ internal const val ISLAND_POPUP_CLOSE_MS = 240L
 /** From the top of the card to the middle of the camera. */
 private val CameraFromCardTop = 24.dp
 private val CardOuterPadding = 4.dp
+private val CardShadowHorizontalPadding = 22.dp
+private val CardShadowTopPadding = 14.dp
+private val CardShadowBottomPadding = 28.dp
 private val QuickPanelWidth = 316.dp
 private const val PILL_COLOR_UNTIL = 0.35f

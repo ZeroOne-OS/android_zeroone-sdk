@@ -60,8 +60,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.systemui.axdynamicbar.shared.DynamicIslandTheme
 import com.android.systemui.axdynamicbar.shared.IslandActions
 import com.android.systemui.axdynamicbar.shared.IslandOpenStyle
+import com.android.systemui.axdynamicbar.shared.LocalIslandShadow
 import com.android.systemui.axdynamicbar.shared.LocalIslandTheme
 import com.android.systemui.axdynamicbar.shared.rememberIslandOpenStyle
+import com.android.systemui.axdynamicbar.shared.rememberObservedIslandShadow
 import com.android.systemui.axdynamicbar.shared.rememberObservedIslandTheme
 import com.android.systemui.statusbar.quickactions.island.ui.model.PopupChipId
 import com.android.systemui.statusbar.quickactions.island.ui.model.PopupChipModel
@@ -194,9 +196,13 @@ fun StatusBarDynamicIslandContainer(
     }
 
     val theme = rememberObservedIslandTheme()
+    val islandShadow = rememberObservedIslandShadow()
     val pillSize = rememberIslandPillSize(ink = theme == DynamicIslandTheme.INK)
     val cutoutCenterX = if (sideEdge == null) cutoutSpec.cutoutCenterX else null
-    CompositionLocalProvider(LocalIslandTheme provides theme) {
+    CompositionLocalProvider(
+        LocalIslandTheme provides theme,
+        LocalIslandShadow provides islandShadow,
+    ) {
     Box(
         modifier =
             modifier

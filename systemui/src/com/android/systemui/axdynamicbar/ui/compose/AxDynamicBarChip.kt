@@ -80,11 +80,14 @@ import com.android.systemui.axdynamicbar.shared.SpaceMd
 import com.android.systemui.axdynamicbar.shared.SpaceSm
 import com.android.systemui.axdynamicbar.shared.SpaceXs
 import com.android.systemui.axdynamicbar.shared.DynamicIslandTheme
+import com.android.systemui.axdynamicbar.shared.LocalIslandShadow
 import com.android.systemui.axdynamicbar.shared.LocalIslandTheme
 import com.android.systemui.axdynamicbar.shared.TsBadge
 import com.android.systemui.axdynamicbar.shared.chipAccentColorFor
 import com.android.systemui.axdynamicbar.shared.chipContentColorOn
 import com.android.systemui.axdynamicbar.shared.chipProgressFor
+import com.android.systemui.axdynamicbar.shared.islandPillShadow
+import com.android.systemui.axdynamicbar.shared.rememberObservedIslandShadow
 import com.android.systemui.axdynamicbar.shared.statusBarDynamicChipBorder
 import com.android.systemui.axdynamicbar.shared.statusBarDynamicChipFill
 import com.android.systemui.axdynamicbar.shared.textKeyFor
@@ -111,6 +114,7 @@ fun AxDynamicBarChip(
     val chipStyle by viewModel.chipStyle.collectAsStateWithLifecycle()
     val islandThemeId by viewModel.islandTheme.collectAsStateWithLifecycle()
     val islandTheme = remember(islandThemeId) { DynamicIslandTheme.fromId(islandThemeId) }
+    val islandShadow = rememberObservedIslandShadow()
     val mediaPillGestures by viewModel.interactor.settings.mediaPillGestures.collectAsStateWithLifecycle()
     val torchSwipeDim by viewModel.interactor.settings.torchSwipeDim.collectAsStateWithLifecycle()
     val localContext = LocalContext.current
@@ -280,6 +284,7 @@ fun AxDynamicBarChip(
                 ) {
                     androidx.compose.runtime.CompositionLocalProvider(
                         LocalIslandTheme provides islandTheme,
+                        LocalIslandShadow provides islandShadow,
                     ) {
                     val event = displayEvent
                     val rawAccent = chipAccentColorFor(event)
@@ -313,7 +318,13 @@ fun AxDynamicBarChip(
                             accent = fillColor,
                             contentColor = contentColor,
                             progress = progress,
-                            modifier = Modifier.squishAnimation(toggleCount),
+                            modifier =
+                                Modifier.squishAnimation(toggleCount)
+                                    .islandPillShadow(
+                                        enabled = islandShadow,
+                                        shape = CircleShape,
+                                        elevation = 4.dp,
+                                    ),
                         )
                     } else {
                     Row(
@@ -325,6 +336,11 @@ fun AxDynamicBarChip(
                                 .widthIn(
                                     min = if (event is IslandEvent.Call) CallMinWidth else 0.dp,
                                     max = if (event is IslandEvent.Call) 200.dp else 100.dp,
+                                )
+                                .islandPillShadow(
+                                    enabled = islandShadow,
+                                    shape = ChipShape,
+                                    elevation = 4.dp,
                                 )
                                 .clip(ChipShape)
                                 .background(fillColor)

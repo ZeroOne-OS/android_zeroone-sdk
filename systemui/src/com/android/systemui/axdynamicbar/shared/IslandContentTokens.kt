@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import com.android.systemui.axdynamicbar.model.IslandEvent
 import androidx.compose.ui.graphics.ImageBitmap
@@ -212,9 +213,16 @@ enum class DynamicIslandTheme(val id: Int) {
     }
 }
 
+internal const val KEY_ISLAND_SHADOW = "zeroone_island_shadow"
+
 internal val LocalIslandTheme = compositionLocalOf { DynamicIslandTheme.OBSIDIAN }
 
+internal val LocalIslandShadow = compositionLocalOf { true }
+
 internal val LocalExpressiveMedia = compositionLocalOf { true }
+
+internal val PillShadowElevation = 5.dp
+internal val CompactPanelShadowElevation = 14.dp
 
 /**
  * Selectable notification / heads-up alert presentation variants (persisted in Secure
@@ -283,6 +291,58 @@ internal fun rememberObservedIslandTheme(): DynamicIslandTheme {
     }
     return theme
 }
+
+/**
+ * Observes the drop-shadow toggle (`zeroone_island_shadow`, default on) so pills and all expanded
+ * Dynamic Island styles update immediately when toggled in ZeroOne Hub.
+ */
+@Composable
+internal fun rememberObservedIslandShadow(): Boolean {
+    val context = LocalContext.current
+    fun read(): Boolean =
+        Settings.Secure.getIntForUser(
+            context.contentResolver,
+            KEY_ISLAND_SHADOW,
+            1,
+            UserHandle.USER_CURRENT,
+        ) != 0
+    var enabled by remember(context) { mutableStateOf(read()) }
+    DisposableEffect(context) {
+        val observer =
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    enabled = read()
+                }
+            }
+        context.contentResolver.registerContentObserver(
+            Settings.Secure.getUriFor(KEY_ISLAND_SHADOW),
+            false,
+            observer,
+            UserHandle.USER_ALL,
+        )
+        enabled = read()
+        onDispose { context.contentResolver.unregisterContentObserver(observer) }
+    }
+    return enabled
+}
+
+/** Subtle hardware drop shadow for status-bar island pills and secondary bubbles. */
+internal fun Modifier.islandPillShadow(
+    enabled: Boolean,
+    shape: Shape,
+    elevation: Dp = PillShadowElevation,
+): Modifier =
+    if (enabled) {
+        shadow(
+            elevation = elevation,
+            shape = shape,
+            clip = false,
+            ambientColor = Color.Black,
+            spotColor = Color.Black,
+        )
+    } else {
+        this
+    }
 
 internal data class IslandThemePalette(
     val bg: Color,
@@ -800,8 +860,10 @@ private fun rememberPaletteColor(drawable: Drawable): Color? {
 internal fun Modifier.dynamicIslandSurface(
     accent: Color = MaterialTheme.colorScheme.primary,
     showShadow: Boolean = true,
+    shadowElevation: Dp? = null,
 ): Modifier {
     val theme = LocalIslandTheme.current
+    val effectiveShadow = showShadow && LocalIslandShadow.current
     val isLiquidAcrylic = theme == DynamicIslandTheme.LIQUID_ACRYLIC
     val palette = currentIslandPalette(theme)
     val shape = RoundedCornerShape(palette.cornerRadius)
@@ -839,10 +901,11 @@ internal fun Modifier.dynamicIslandSurface(
 
     val base = this
         .then(
-            if (showShadow) {
+            if (effectiveShadow) {
                 Modifier.shadow(
-                    elevation = palette.shadowElevation,
+                    elevation = shadowElevation ?: palette.shadowElevation,
                     shape = shape,
+                    clip = false,
                     ambientColor = Color.Black,
                     spotColor = Color.Black,
                 )
@@ -924,13 +987,18 @@ internal fun ObsidianCapsuleContainer(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
     showShadow: Boolean = true,
+    shadowElevation: Dp? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     CompositionLocalProvider(LocalObsidianIsland provides true) {
         Box(
             modifier =
                 modifier
-                    .dynamicIslandSurface(accent, showShadow = showShadow)
+                    .dynamicIslandSurface(
+                        accent,
+                        showShadow = showShadow,
+                        shadowElevation = shadowElevation,
+                    )
                     .padding(contentPadding),
             content = content,
         )

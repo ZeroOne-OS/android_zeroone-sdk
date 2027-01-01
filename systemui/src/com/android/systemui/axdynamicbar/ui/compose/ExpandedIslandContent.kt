@@ -150,12 +150,20 @@ fun ExpandedIslandContent(
                                 .swipeUpToCollapse(collapseThresholdPx, onCollapse),
                     ) { page ->
                         val group = notifGroups.getOrNull(page) ?: return@HorizontalPager
-                        NotificationGroupCapsuleItem(
-                            group = group,
-                            expandedGroups = expandedGroups,
-                            interactor = interactor,
-                            wrapSwipeDismiss = false,
-                        )
+                        Box(
+                            modifier =
+                                Modifier.padding(
+                                    top = if (LocalIslandShadow.current) 6.dp else 0.dp,
+                                    bottom = if (LocalIslandShadow.current) 20.dp else 0.dp,
+                                )
+                        ) {
+                            NotificationGroupCapsuleItem(
+                                group = group,
+                                expandedGroups = expandedGroups,
+                                interactor = interactor,
+                                wrapSwipeDismiss = false,
+                            )
+                        }
                     }
                     ObsidianPagerIndicator(
                         pageCount = notifGroups.size,
@@ -199,11 +207,19 @@ fun ExpandedIslandContent(
                             .swipeUpToCollapse(collapseThresholdPx, onCollapse),
                 ) { page ->
                     val event = filteredEvents.getOrNull(page) ?: return@HorizontalPager
-                    SingleObsidianEventCapsule(
-                        event = event,
-                        interactor = interactor,
-                        hapticsViewModelFactory = hapticsViewModelFactory,
-                    )
+                    Box(
+                        modifier =
+                            Modifier.padding(
+                                top = if (LocalIslandShadow.current) 6.dp else 0.dp,
+                                bottom = if (LocalIslandShadow.current) 20.dp else 0.dp,
+                            )
+                    ) {
+                        SingleObsidianEventCapsule(
+                            event = event,
+                            interactor = interactor,
+                            hapticsViewModelFactory = hapticsViewModelFactory,
+                        )
+                    }
                 }
                 ObsidianPagerIndicator(
                     pageCount = filteredEvents.size,

@@ -490,10 +490,17 @@ internal fun AccordMediaSurface(
         hasArt && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val composeBackdropEffect = rememberMediaBackdropRenderEffect()
 
+    val showShadow = LocalIslandShadow.current
     Box(
         modifier =
             modifier
-                .shadow(20.dp, MediaPopupCardShape)
+                .then(
+                    if (showShadow) {
+                        Modifier.shadow(20.dp, MediaPopupCardShape, clip = false, Color.Black, Color.Black)
+                    } else {
+                        Modifier
+                    }
+                )
                 .clip(MediaPopupCardShape)
                 .background(opaqueCardBase),
     ) {
