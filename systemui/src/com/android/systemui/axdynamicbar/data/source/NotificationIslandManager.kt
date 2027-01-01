@@ -540,9 +540,12 @@ constructor(
                             allowHeuristicPromote
                         }
 
-                if (
+                val isNavigationNotif =
                     sbn.isOngoing &&
-                        category == Notification.CATEGORY_NAVIGATION &&
+                        (category == Notification.CATEGORY_NAVIGATION ||
+                            (pkg == MAPS_PACKAGE && explicitlyPromoted))
+                if (
+                    isNavigationNotif &&
                         "navigation" !in disabledTypes &&
                         handleNavigation(sbn, extras)
                 ) {
@@ -1262,30 +1265,64 @@ constructor(
             actionIntent == controls.mute
 
     /**
-     * Shows the next turn. False when the notification has no words of its own to show, which leaves
-     * it to the general ongoing handling.
+     * Shows the next turn. Handles both standard CATEGORY_NAVIGATION updates and Android Live
+     * Update (shortCriticalText) navigation notifications, merging partial updates for the same
+     * navigation app and pruning duplicate PromotedOngoing chips.
      */
     private fun handleNavigation(sbn: StatusBarNotification, extras: Bundle): Boolean {
         val title = extras.getText(Notification.EXTRA_TITLE)?.trim().orEmpty()
         val text = extras.getText(Notification.EXTRA_TEXT)?.trim().orEmpty()
-        if (title.isEmpty() && text.isEmpty()) return false
+        val shortCritical =
+            try {
+                sbn.notification?.shortCriticalText?.toString()?.trim().orEmpty()
+            } catch (_: Exception) {
+                extras.getText("android.shortCriticalText")?.trim().orEmpty()
+            }
+        if (title.isEmpty() && text.isEmpty() && shortCritical.isEmpty()) return false
         if (sbn.key in dismissedNavigationKeys) return true
+
+        val prev =
+            _navigationEvents.value.firstOrNull {
+                it.sbn.key == sbn.key || it.sbn.packageName == sbn.packageName
+            }
+        val icon =
+            try {
+                sbn.notification?.getLargeIcon()?.loadDrawable(context)
+                    ?: sbn.notification?.smallIcon?.loadDrawable(context)
+            } catch (_: Exception) {
+                null
+            }
+                ?: prev?.turnIcon
+        val side =
+            extras.getText(Notification.EXTRA_SUB_TEXT)?.trim().orEmpty().ifEmpty {
+                prev?.side.orEmpty()
+            }
+        val actions = extractNotificationActions(sbn).ifEmpty { prev?.actions.orEmpty() }
+        val resolvedTitle = title.ifEmpty { text.ifEmpty { prev?.title.orEmpty().ifEmpty { shortCritical } } }
+        val resolvedText =
+            when {
+                title.isNotEmpty() -> text
+                prev != null && text.isEmpty() -> prev.text
+                else -> ""
+            }
         val event =
             IslandEvent.Navigation(
                 appName = loadAppNameCached(sbn.packageName),
-                title = title.ifEmpty { text },
-                text = if (title.isEmpty()) "" else text,
-                side = extras.getText(Notification.EXTRA_SUB_TEXT)?.trim().orEmpty(),
-                turnIcon =
-                    try {
-                        sbn.notification?.getLargeIcon()?.loadDrawable(context)
-                    } catch (_: Exception) {
-                        null
-                    },
+                title = resolvedTitle,
+                text = resolvedText,
+                shortText = shortCritical.ifEmpty { prev?.shortText.orEmpty() },
+                side = side,
+                turnIcon = icon,
                 sbn = sbn,
-                actions = extractNotificationActions(sbn),
+                actions = actions,
             )
-        _navigationEvents.update { list -> list.filter { it.sbn.key != sbn.key } + event }
+        _navigationEvents.update { list ->
+            list.filter { it.sbn.key != sbn.key && it.sbn.packageName != sbn.packageName } + event
+        }
+        // Prevent the same navigation app from also appearing as a separate PromotedOngoing card.
+        _promotedOngoingEvents.update { list ->
+            list.filter { it.sbn.key != sbn.key && it.sbn.packageName != sbn.packageName }
+        }
         return true
     }
 
@@ -1407,6 +1444,32 @@ constructor(
             } catch (_: Exception) {
                 extras.getText("android.shortCriticalText") ?: ""
             }
+        // If this app already owns an active Navigation event, keep it unified instead of spawning
+        // a second card; refresh its short distance & turn icon from the Live Update if present.
+        if (_navigationEvents.value.any { it.sbn.packageName == pkg }) {
+            val icon =
+                try {
+                    sbn.notification?.getLargeIcon()?.loadDrawable(context)
+                        ?: sbn.notification?.smallIcon?.loadDrawable(context)
+                } catch (_: Exception) {
+                    null
+                }
+            if (shortCritical.isNotBlank() || icon != null) {
+                _navigationEvents.update { list ->
+                    list.map { nav ->
+                        if (nav.sbn.packageName == pkg) {
+                            nav.copy(
+                                shortText = shortCritical.trim().ifEmpty { nav.shortText },
+                                turnIcon = icon ?: nav.turnIcon,
+                            )
+                        } else {
+                            nav
+                        }
+                    }
+                }
+            }
+            return
+        }
         val title = extras.getText("android.title") ?: ""
         val text = extras.getText("android.text") ?: ""
         val appName = resolveAppName(pkg)
@@ -1726,6 +1789,7 @@ constructor(
 private fun Bundle.getText(key: String): String? = getCharSequence(key)?.toString()
 
 private const val DIALER_PACKAGE = "com.android.dialer"
+private const val MAPS_PACKAGE = "com.google.android.apps.maps"
 
 /** The tag of the system's own battery warnings, from PowerNotificationWarnings. */
 private const val LOW_BATTERY_TAG = "low_battery"

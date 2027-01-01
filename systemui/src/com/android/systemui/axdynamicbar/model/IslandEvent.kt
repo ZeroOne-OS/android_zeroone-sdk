@@ -231,12 +231,16 @@ sealed class IslandEvent(open val priority: Int, val id: String) : Comparable<Is
         val appName: String,
         val title: String,
         val text: String,
+        /** Short distance/status for the pill (e.g. "90 m", "1,0 km"), from shortCriticalText or title. */
+        val shortText: String = "",
         /** Usually the time and distance that are left. */
         val side: String = "",
         val turnIcon: Drawable? = null,
         val sbn: StatusBarNotification,
         val actions: List<NotificationAction> = emptyList(),
-    ) : IslandEvent(priority = 77, id = "navigation_${sbn.key}")
+    ) : IslandEvent(priority = 77, id = "navigation_${sbn.key}") {
+        override fun withoutDrawables() = copy(turnIcon = null)
+    }
 
     data class MissedCall(
         val appName: String,

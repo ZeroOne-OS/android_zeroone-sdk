@@ -15,8 +15,21 @@
  */
 package com.android.systemui.axdynamicbar.ui.compose
 
+import android.graphics.drawable.Drawable
 import android.service.notification.StatusBarNotification
 import android.text.format.DateFormat
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BatteryAlert
@@ -55,26 +68,41 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.WifiTethering
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.internal.R as InternalR
 import com.android.settingslib.R as SettingsLibR
 import com.android.systemui.axdynamicbar.model.IslandEvent
 import com.android.systemui.axdynamicbar.model.RecordingState
 import com.android.systemui.axdynamicbar.shared.IslandActions
+import com.android.systemui.axdynamicbar.shared.IslandLookColors
 import com.android.systemui.axdynamicbar.shared.IslandTone
 import com.android.systemui.axdynamicbar.shared.NotificationActionType
 import com.android.systemui.axdynamicbar.shared.classify
 import com.android.systemui.axdynamicbar.shared.formatCountdownLong
+import com.android.systemui.axdynamicbar.shared.islandLookColors
+import com.android.systemui.axdynamicbar.shared.toScaledBitmap
 import com.android.systemui.res.R
 import com.android.systemui.statusbar.quickactions.island.shared.toSendAction
 import com.android.systemui.util.icuMessageFormat
@@ -331,39 +359,223 @@ private fun tripActivity(event: IslandEvent.Trip, actions: IslandActions): Islan
     )
 }
 
+private data class NavigationDisplay(
+    val distance: String,
+    val instruction: String,
+    val detail: String,
+)
+
+private val NavDistancePrefixRegex =
+    Regex("""^(\d+(?:[.,]\d+)?\s*(?:km|m|mi|ft|yd)\.?)(?:\s*[·•\-—–:]\s*|\s+)(.+)$""", RegexOption.IGNORE_CASE)
+private val NavDistanceOnlyRegex =
+    Regex("""^\d+(?:[.,]\d+)?\s*(?:km|m|mi|ft|yd)\.?$""", RegexOption.IGNORE_CASE)
+
+private fun parseNavigationDisplay(event: IslandEvent.Navigation): NavigationDisplay {
+    val rawTitle = event.title.trim()
+    val rawText = event.text.trim()
+    val rawShort = event.shortText.trim()
+
+    val titleMatch = NavDistancePrefixRegex.matchEntire(rawTitle)
+    val distance: String
+    val instruction: String
+    when {
+        rawShort.isNotEmpty() -> {
+            distance = rawShort
+            instruction =
+                if (titleMatch != null) titleMatch.groupValues[2].trim()
+                else rawTitle.removePrefix(rawShort).trimStart(' ', '·', '•', '-', '—', '–', ':')
+        }
+        titleMatch != null -> {
+            distance = titleMatch.groupValues[1].trim()
+            instruction = titleMatch.groupValues[2].trim()
+        }
+        NavDistanceOnlyRegex.matches(rawTitle) && rawText.isNotEmpty() -> {
+            distance = rawTitle
+            instruction = rawText
+        }
+        NavDistanceOnlyRegex.matches(rawText) -> {
+            distance = rawText
+            instruction = rawTitle
+        }
+        else -> {
+            distance = ""
+            instruction = rawTitle.ifEmpty { rawText }
+        }
+    }
+    val detail =
+        rawText
+            .takeIf { it.isNotEmpty() && it != instruction && it != distance && it != rawTitle }
+            .orEmpty()
+    return NavigationDisplay(
+        distance = distance,
+        instruction = instruction.ifEmpty { distance },
+        detail = detail,
+    )
+}
+
 @Composable
 private fun navigationActivity(
     event: IslandEvent.Navigation,
     actions: IslandActions,
 ): IslandActivity {
-    val buttons = appButtons(event.actions, event.sbn.packageName)
+    val parsed = remember(event.title, event.text, event.shortText) { parseNavigationDisplay(event) }
+    val appButtons = appButtons(event.actions, event.sbn.packageName)
+    val mappedButtons =
+        appButtons.mapIndexed { index, item ->
+            if (index == appButtons.lastIndex) {
+                item.button.copy(
+                    icon = item.button.icon ?: Icons.Filled.Close,
+                    role = IslandButtonRole.END,
+                )
+            } else {
+                item.button
+            }
+        }
+    val open = event.sbn.openAction(actions)
+    val openBtn = openButton(open)?.copy(role = IslandButtonRole.NORMAL)
+    val buttons =
+        when {
+            mappedButtons.size == 1 && openBtn != null -> listOf(openBtn, mappedButtons.first())
+            mappedButtons.isEmpty() && openBtn != null -> listOf(openBtn.copy(role = IslandButtonRole.MAIN))
+            else -> mappedButtons
+        }
+    val pillValue = parsed.distance.ifBlank { parsed.instruction }
     return IslandActivity(
         tone = IslandTone.INFO,
         symbol = Icons.Filled.Navigation,
         lobes = 4,
-        value = event.title,
+        picture = event.turnIcon,
+        value = pillValue,
         app = event.appName,
         side = event.side,
-        title = event.title,
-        isLongTitle = event.title.length > 14,
-        sub = event.text,
-        lead =
-            event.turnIcon?.let { IslandLead.Picture(it) }
-                ?: IslandLead.Symbol(Icons.Filled.Navigation),
-        // The last button of a navigation notification ends the trip.
-        buttons =
-            buttons.mapIndexed { index, item ->
-                if (index == buttons.lastIndex) {
-                    item.button.copy(
-                        icon = item.button.icon ?: Icons.Filled.Close,
-                        role = IslandButtonRole.END,
-                    )
-                } else {
-                    item.button
-                }
+        title = "",
+        extra =
+            IslandExtra.Content {
+                NavigationTurnHero(
+                    turnIcon = event.turnIcon,
+                    distance = parsed.distance,
+                    instruction = parsed.instruction,
+                    detail = parsed.detail,
+                    colors = islandLookColors(IslandTone.INFO),
+                    onOpen = open,
+                )
             },
-        onOpen = event.sbn.openAction(actions),
+        buttons = buttons,
+        onOpen = open,
     )
+}
+
+@Composable
+private fun NavigationTurnHero(
+    turnIcon: Drawable?,
+    distance: String,
+    instruction: String,
+    detail: String,
+    colors: IslandLookColors,
+    onOpen: (() -> Unit)? = null,
+) {
+    val tileShape = RoundedCornerShape(18.dp)
+    val tileBg = if (colors.ink) Color(0xFF0E2924) else colors.accent.copy(alpha = 0.16f)
+    val tileBorder = if (colors.ink) Color(0x482DD4BF) else colors.accent.copy(alpha = 0.28f)
+    Row(
+        modifier =
+            Modifier.fillMaxWidth()
+                .then(
+                    if (onOpen != null) {
+                        Modifier.clickable(
+                            interactionSource = null,
+                            indication = null,
+                            onClick = onOpen,
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            modifier =
+                Modifier.size(56.dp)
+                    .clip(tileShape)
+                    .background(tileBg)
+                    .border(1.dp, tileBorder, tileShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (turnIcon != null) {
+                Image(
+                    bitmap = turnIcon.toScaledBitmap(34.dp),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(34.dp),
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.Navigation,
+                    contentDescription = null,
+                    tint = if (colors.ink) Color(0xFF5EEAD4) else colors.accent,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            if (distance.isNotEmpty() && instruction != distance) {
+                Text(
+                    text = distance,
+                    color = colors.text,
+                    style =
+                        TextStyle(
+                            fontSize = 27.sp,
+                            lineHeight = 30.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.5).sp,
+                            fontFeatureSettings = "tnum",
+                        ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = instruction,
+                    color = colors.text.copy(alpha = 0.86f),
+                    style =
+                        TextStyle(
+                            fontSize = 15.sp,
+                            lineHeight = 20.sp,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Text(
+                    text = instruction,
+                    color = colors.text,
+                    style =
+                        TextStyle(
+                            fontSize = 19.sp,
+                            lineHeight = 24.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFeatureSettings = "tnum",
+                        ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (detail.isNotEmpty()) {
+                Text(
+                    text = detail,
+                    color = colors.secondary,
+                    style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
 }
 
 @Composable

@@ -1260,7 +1260,7 @@ internal fun PillEventText(
             }
             MarqueeLabel(label, color, modifier)
         }
-        is IslandEvent.Navigation -> MarqueeLabel(event.title, overrideColor ?: BlueAccent, modifier)
+        is IslandEvent.Navigation -> MarqueeLabel(event.shortText.ifBlank { event.title }, overrideColor ?: BlueAccent, modifier)
         is IslandEvent.MissedCall -> MarqueeLabel(event.title, overrideColor ?: RedAccent, modifier)
         is IslandEvent.LowBattery -> MarqueeLabel("${event.level}%", overrideColor ?: RedAccent, modifier)
         is IslandEvent.Otp ->

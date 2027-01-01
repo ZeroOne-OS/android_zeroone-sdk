@@ -205,7 +205,7 @@ fun StatusBarPopup(
     // Generous shadow margin around the popup window so elevated cards never clip at window edges,
     // while IslandPopupWindow subtracts the same top/horizontal inset to keep visual alignment exact.
     val outerHorizontalPad =
-        if (!islandShadow) 8.dp else if (hasPager) 6.dp else CardShadowHorizontalPadding
+        if (!islandShadow) 8.dp else if (hasPager) 0.dp else CardShadowHorizontalPadding
     val outerTopPad =
         if (!islandShadow) CardOuterPadding else if (hasPager) CardOuterPadding else CardShadowTopPadding
     val outerBottomPad =
@@ -628,9 +628,10 @@ fun StatusBarPopup(
                             }
                         val pagerState =
                             rememberPagerState(initialPage = initialIdx) { stackedChips.size }
-                        val pagerHorizontalInset = if (islandShadow) 16.dp else 0.dp
+                        val pagerHorizontalInset =
+                            if (islandShadow) CardShadowHorizontalPadding else 8.dp
                         val pagerTopInset = if (islandShadow) 10.dp else 0.dp
-                        val pagerBottomInset = if (islandShadow) 22.dp else 0.dp
+                        val pagerBottomInset = if (islandShadow) 26.dp else 0.dp
                         Column(
                             modifier =
                                 Modifier.widthIn(
@@ -643,8 +644,7 @@ fun StatusBarPopup(
                             HorizontalPager(
                                 state = pagerState,
                                 userScrollEnabled = !swipeLock.value,
-                                contentPadding = PaddingValues(horizontal = pagerHorizontalInset),
-                                pageSpacing = 10.dp,
+                                pageSpacing = 0.dp,
                                 verticalAlignment = Alignment.Top,
                                 modifier = Modifier.fillMaxWidth(),
                             ) { page ->
@@ -652,10 +652,14 @@ fun StatusBarPopup(
                                     stackedChips.getOrNull(page) ?: return@HorizontalPager
                                 Box(
                                     modifier =
-                                        Modifier.padding(
-                                            top = pagerTopInset,
-                                            bottom = pagerBottomInset,
-                                        )
+                                        Modifier.fillMaxWidth()
+                                            .padding(
+                                                start = pagerHorizontalInset,
+                                                end = pagerHorizontalInset,
+                                                top = pagerTopInset,
+                                                bottom = pagerBottomInset,
+                                            ),
+                                    contentAlignment = Alignment.TopCenter,
                                 ) {
                                     IslandPopupBody(
                                         stackedChip,
