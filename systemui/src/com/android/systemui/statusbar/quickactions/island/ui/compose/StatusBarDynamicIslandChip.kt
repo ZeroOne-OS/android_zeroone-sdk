@@ -21,10 +21,15 @@ import android.graphics.RectF
 import android.view.DisplayCutout
 import android.view.HapticFeedbackConstants
 import android.view.View
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -37,14 +42,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
@@ -77,6 +85,8 @@ import com.android.systemui.statusbar.quickactions.island.shared.DynamicIslandFe
 import com.android.systemui.statusbar.quickactions.island.shared.DynamicIslandFeatureSettings.observeDynamicIslandVerticalOffset
 import com.android.systemui.statusbar.quickactions.island.shared.DynamicIslandFeatureSettings.observeDynamicIslandWidth
 import kotlin.math.ceil
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /** The height of the pill and how wide it may get, from the settings. */
 @Immutable
@@ -107,6 +117,37 @@ internal fun StatusBarDynamicIslandChip(
     val colors = islandLookColors(activity.tone, warm = activity.isWarm)
     val showShadow = LocalIslandShadow.current
     val shape = RoundedCornerShape(50)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    var bounceNonce by remember { mutableIntStateOf(0) }
+    val scaleX = remember { Animatable(1f) }
+    val scaleY = remember { Animatable(1f) }
+    LaunchedEffect(isPressed) {
+        if (isPressed) {
+            coroutineScope {
+                launch { scaleX.animateTo(0.94f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
+                launch { scaleY.animateTo(0.91f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
+            }
+        } else if (bounceNonce == 0 || scaleX.value < 0.99f) {
+            coroutineScope {
+                launch { scaleX.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 560f)) }
+                launch { scaleY.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 560f)) }
+            }
+        }
+    }
+    LaunchedEffect(bounceNonce) {
+        if (bounceNonce == 0) return@LaunchedEffect
+        // Elastic press-and-rebound so quick taps (especially in Below mode where the pill stays
+        // visible) bounce smoothly like an iOS Dynamic Island capsule.
+        coroutineScope {
+            launch { scaleX.animateTo(0.92f, tween(durationMillis = 55)) }
+            launch { scaleY.animateTo(0.89f, tween(durationMillis = 55)) }
+        }
+        coroutineScope {
+            launch { scaleX.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 500f)) }
+            launch { scaleY.animateTo(1f, spring(dampingRatio = 0.36f, stiffness = 500f)) }
+        }
+    }
     val description =
         listOf(activity.app, activity.value.ifEmpty { activity.title })
             .filter { it.isNotBlank() }
@@ -119,6 +160,10 @@ internal fun StatusBarDynamicIslandChip(
         cameraGap = if (hasCamera) cutoutSpec.embeddedGapWidth else NoCameraGap,
         modifier =
             modifier
+                .graphicsLayer {
+                    this.scaleX = scaleX.value
+                    this.scaleY = scaleY.value
+                }
                 .widthIn(min = size.minWidth, max = size.maxWidth)
                 .islandPillShadow(enabled = showShadow, shape = shape)
                 .clip(shape)
@@ -126,11 +171,15 @@ internal fun StatusBarDynamicIslandChip(
                 .border(width = 1.dp, color = colors.pillBorder, shape = shape)
                 .islandPillProgress(activity, colors)
                 .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
                     onClick = {
+                        bounceNonce++
                         view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
                         onTap()
                     },
                     onLongClick = {
+                        bounceNonce++
                         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                         onLongPress()
                     },
@@ -224,16 +273,39 @@ internal fun StatusBarDynamicIslandBubble(
     val progress = activity.progress
     val picture = activity.picture
     val description = activity.app.ifEmpty { activity.title }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    var bounceNonce by remember { mutableIntStateOf(0) }
+    val bubbleScale = remember { Animatable(1f) }
+    LaunchedEffect(isPressed) {
+        if (isPressed) {
+            bubbleScale.animateTo(0.90f, spring(dampingRatio = 0.7f, stiffness = 900f))
+        } else if (bounceNonce == 0 || bubbleScale.value < 0.99f) {
+            bubbleScale.animateTo(1f, spring(dampingRatio = 0.50f, stiffness = 560f))
+        }
+    }
+    LaunchedEffect(bounceNonce) {
+        if (bounceNonce == 0) return@LaunchedEffect
+        bubbleScale.animateTo(0.88f, tween(durationMillis = 55))
+        bubbleScale.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 500f))
+    }
     Box(
         modifier =
             modifier
+                .graphicsLayer {
+                    scaleX = bubbleScale.value
+                    scaleY = bubbleScale.value
+                }
                 .size(height)
                 .islandPillShadow(enabled = showShadow, shape = CircleShape)
                 .clip(CircleShape)
                 .background(colors.bubble)
                 .border(width = 1.dp, color = colors.pillBorder, shape = CircleShape)
                 .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
                     onClick = {
+                        bounceNonce++
                         view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
                         onTap()
                     }
