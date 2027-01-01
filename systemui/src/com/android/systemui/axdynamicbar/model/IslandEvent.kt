@@ -215,6 +215,10 @@ sealed class IslandEvent(open val priority: Int, val id: String) : Comparable<Is
         val title: String,
         val text: String,
         val eta: String? = null,
+        /** Short status/ETA from Live Update shortCriticalText (e.g. "4 min"). */
+        val shortText: String = "",
+        /** Determinate progress (0..1) when supplied by ProgressStyle / progress notifications. */
+        val progress: Float? = null,
         val stage: Int = 0,
         val driver: String? = null,
         val plate: String? = null,

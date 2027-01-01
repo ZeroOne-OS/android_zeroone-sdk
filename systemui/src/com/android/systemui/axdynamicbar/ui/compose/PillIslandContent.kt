@@ -1252,7 +1252,7 @@ internal fun PillEventText(
             MarqueeLabel(label, overrideColor ?: YellowAccent, modifier)
         }
         is IslandEvent.Trip -> {
-            val label = event.eta ?: event.plate ?: event.appName
+            val label = event.eta ?: event.shortText.ifBlank { event.plate ?: event.appName }
             val color = overrideColor ?: when (event.type) {
                 IslandEvent.TripType.RIDE -> GreenAccent
                 IslandEvent.TripType.FOOD -> OrangeAccent

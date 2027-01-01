@@ -543,7 +543,7 @@ constructor(
                 val isNavigationNotif =
                     sbn.isOngoing &&
                         (category == Notification.CATEGORY_NAVIGATION ||
-                            (pkg == MAPS_PACKAGE && explicitlyPromoted))
+                            ((pkg == MAPS_PACKAGE || pkg == WAZE_PACKAGE) && explicitlyPromoted))
                 if (
                     isNavigationNotif &&
                         "navigation" !in disabledTypes &&
@@ -567,6 +567,18 @@ constructor(
                         extras.getCharSequence("android.bigText")?.toString()?.takeIf { it.isNotEmpty() }
                             ?: extras.getText("android.text")
                             ?: ""
+                    val tripShort =
+                        try {
+                            sbn.notification?.shortCriticalText?.toString()?.trim().orEmpty()
+                        } catch (_: Exception) {
+                            extras.getText("android.shortCriticalText")?.trim().orEmpty()
+                        }
+                    val tripProgress =
+                        if (hasDeterminateProgress) {
+                            (progressRaw.toFloat() / progressMax.toFloat()).coerceIn(0f, 1f)
+                        } else {
+                            null
+                        }
                     val tripActions =
                         allActions
                             .filter { a -> a.remoteInputs.isNullOrEmpty() && a.actionIntent != null && !a.isContextual }
@@ -577,12 +589,40 @@ constructor(
                             sbn = sbn,
                             title = tripTitle,
                             text = tripText,
+                            shortText = tripShort,
+                            progress = tripProgress,
                             appName = loadAppNameCached(pkg),
                             appIcon = loadAppIconCached(pkg),
                             actions = tripActions,
                         )
                     if (parsedTrip != null) {
-                        _tripEvents.update { list -> list.filter { it.sbn.key != sbn.key } + parsedTrip }
+                        val prevTrip =
+                            _tripEvents.value.firstOrNull {
+                                it.sbn.key == sbn.key || it.sbn.packageName == pkg
+                            }
+                        val mergedTrip =
+                            if (prevTrip != null) {
+                                parsedTrip.copy(
+                                    title = tripTitle.ifBlank { prevTrip.title },
+                                    text = tripText.ifBlank { prevTrip.text },
+                                    eta = parsedTrip.eta ?: prevTrip.eta,
+                                    shortText = parsedTrip.shortText.ifBlank { prevTrip.shortText },
+                                    progress = parsedTrip.progress ?: prevTrip.progress,
+                                    stage = maxOf(prevTrip.stage, parsedTrip.stage),
+                                    driver = parsedTrip.driver ?: prevTrip.driver,
+                                    plate = parsedTrip.plate ?: prevTrip.plate,
+                                    actions = parsedTrip.actions.ifEmpty { prevTrip.actions },
+                                )
+                            } else {
+                                parsedTrip
+                            }
+                        _tripEvents.update { list ->
+                            list.filter { it.sbn.key != sbn.key && it.sbn.packageName != pkg } + mergedTrip
+                        }
+                        // Prevent ride/delivery Live Updates from spawning a duplicate PromotedOngoing card.
+                        _promotedOngoingEvents.update { list ->
+                            list.filter { it.sbn.key != sbn.key && it.sbn.packageName != pkg }
+                        }
                         return
                     }
                 }
@@ -1470,6 +1510,37 @@ constructor(
             }
             return
         }
+        // If this app already owns an active Trip event (e.g. Gojek/Grab/Uber/ShopeeFood),
+        // keep it unified and refresh shortText/progress from the Live Update instead of duplicating.
+        if (_tripEvents.value.any { it.sbn.packageName == pkg }) {
+            val progressRaw = extras.getInt("android.progress", -1)
+            val progressMax = extras.getInt("android.progressMax", 0)
+            val progress =
+                if (progressRaw >= 0 && progressMax > 0)
+                    (progressRaw.toFloat() / progressMax.toFloat()).coerceIn(0f, 1f)
+                else null
+            if (shortCritical.isNotBlank() || progress != null) {
+                _tripEvents.update { list ->
+                    list.map { trip ->
+                        if (trip.sbn.packageName == pkg) {
+                            trip.copy(
+                                shortText = shortCritical.trim().ifEmpty { trip.shortText },
+                                eta = shortCritical.trim().takeIf { it.isNotEmpty() && it.length <= 12 } ?: trip.eta,
+                                progress = progress ?: trip.progress,
+                            )
+                        } else {
+                            trip
+                        }
+                    }
+                }
+            }
+            return
+        }
+        // Skip duplicating an already-captured Live Sports notification.
+        if (_sportsEvents.value.any { it.sbn?.key == sbn.key }) {
+            return
+        }
+
         val title = extras.getText("android.title") ?: ""
         val text = extras.getText("android.text") ?: ""
         val appName = resolveAppName(pkg)
@@ -1790,6 +1861,7 @@ private fun Bundle.getText(key: String): String? = getCharSequence(key)?.toStrin
 
 private const val DIALER_PACKAGE = "com.android.dialer"
 private const val MAPS_PACKAGE = "com.google.android.apps.maps"
+private const val WAZE_PACKAGE = "com.waze"
 
 /** The tag of the system's own battery warnings, from PowerNotificationWarnings. */
 private const val LOW_BATTERY_TAG = "low_battery"

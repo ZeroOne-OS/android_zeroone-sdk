@@ -105,13 +105,15 @@ internal object IslandTripAndOtpParser {
         sbn: StatusBarNotification,
         title: String,
         text: String,
+        shortText: String = "",
+        progress: Float? = null,
         appName: String,
         appIcon: Drawable?,
         actions: List<IslandEvent.NotificationAction>,
     ): IslandEvent.Trip? {
         val pkg = sbn.packageName ?: return null
-        val combined = "$title $text".trim()
-        if (combined.length < 4) return null
+        val combined = listOf(title, text, shortText).filter { it.isNotBlank() }.joinToString(" ").trim()
+        if (combined.length < 2) return null
 
         val type =
             when {
@@ -152,6 +154,7 @@ internal object IslandTripAndOtpParser {
         val eta =
             ETA_MINUTES.find(combined)?.let { "${it.groupValues[1]} min" }
                 ?: ETA_CLOCK.find(combined)?.groupValues?.getOrNull(1)
+                ?: shortText.trim().takeIf { it.isNotEmpty() && it.length <= 12 }
 
         val plate =
             PLATE_ID.find(combined)?.groupValues?.getOrNull(1)
@@ -162,9 +165,11 @@ internal object IslandTripAndOtpParser {
         return IslandEvent.Trip(
             type = type,
             appName = appName,
-            title = title.ifBlank { appName },
+            title = title.ifBlank { shortText.ifBlank { appName } },
             text = text,
             eta = eta,
+            shortText = shortText.trim(),
+            progress = progress?.coerceIn(0f, 1f),
             stage = stage.coerceIn(0, 3),
             driver = driver,
             plate = plate,

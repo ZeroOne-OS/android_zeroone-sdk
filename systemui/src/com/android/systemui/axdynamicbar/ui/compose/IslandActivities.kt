@@ -27,8 +27,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -326,37 +328,257 @@ private fun missedCallActivity(
 @Composable
 private fun tripActivity(event: IslandEvent.Trip, actions: IslandActions): IslandActivity {
     val open = event.sbn.openAction(actions)
+    val tone =
+        when (event.type) {
+            IslandEvent.TripType.RIDE -> IslandTone.CALL
+            IslandEvent.TripType.FOOD -> IslandTone.WARM
+            IslandEvent.TripType.PACKAGE -> IslandTone.INFO
+        }
     val symbol =
         when (event.type) {
             IslandEvent.TripType.RIDE -> Icons.Filled.DirectionsCar
             IslandEvent.TripType.FOOD -> Icons.Filled.Fastfood
             IslandEvent.TripType.PACKAGE -> Icons.Filled.LocalShipping
         }
+    val stageLabel = tripStageLabel(event.type, event.stage)
     val eta = event.eta
-    val details =
-        listOfNotNull(
-                event.title.takeIf { eta != null },
-                event.text.takeIf { it.isNotBlank() },
-            )
-            .distinct()
-            .joinToString("\n")
+    val pillValue = eta ?: event.shortText.ifBlank { event.plate ?: stageLabel }
+    val appBtns = appButtons(event.actions, event.sbn.packageName).map { it.button }
+    val openBtn = openButton(open)?.copy(role = IslandButtonRole.NORMAL)
+    val buttons =
+        when {
+            appBtns.isEmpty() && openBtn != null -> listOf(openBtn.copy(role = IslandButtonRole.MAIN))
+            appBtns.size == 1 && openBtn != null -> listOf(appBtns.first(), openBtn)
+            else -> appBtns.take(2)
+        }
     return IslandActivity(
-        tone =
-            if (event.type == IslandEvent.TripType.RIDE) IslandTone.INFO else IslandTone.WARM,
+        tone = tone,
         symbol = symbol,
-        value = eta ?: event.plate ?: event.appName,
+        picture = event.appIcon,
+        value = pillValue,
         app = event.appName,
-        side = event.vehicle ?: event.plate ?: event.driver.orEmpty(),
-        title = eta ?: event.title,
-        isLongTitle = eta == null,
-        sub = details,
-        lead = IslandLead.Symbol(symbol),
-        extra = IslandExtra.Steps(done = event.stage + 1, total = 4),
-        buttons =
-            appButtons(event.actions, event.sbn.packageName).map { it.button } +
-                listOfNotNull(openButton(open)),
+        side = eta ?: event.vehicle ?: stageLabel,
+        title = "",
+        extra =
+            IslandExtra.Content {
+                TripCardHero(
+                    event = event,
+                    symbol = symbol,
+                    stageLabel = stageLabel,
+                    colors = islandLookColors(tone),
+                    onOpen = open,
+                )
+            },
+        buttons = buttons,
         onOpen = open,
     )
+}
+
+private fun tripStageLabel(type: IslandEvent.TripType, stage: Int): String =
+    when (type) {
+        IslandEvent.TripType.RIDE ->
+            when (stage) {
+                0 -> "Finding driver"
+                1 -> "On the way"
+                2 -> "Arriving"
+                else -> "In progress"
+            }
+        IslandEvent.TripType.FOOD ->
+            when (stage) {
+                0 -> "Confirmed"
+                1 -> "Preparing"
+                2 -> "Delivering"
+                else -> "Arriving"
+            }
+        IslandEvent.TripType.PACKAGE ->
+            when (stage) {
+                0 -> "Confirmed"
+                1 -> "Packed"
+                2 -> "Out for delivery"
+                else -> "Delivered"
+            }
+    }
+
+@Composable
+private fun TripCardHero(
+    event: IslandEvent.Trip,
+    symbol: ImageVector,
+    stageLabel: String,
+    colors: IslandLookColors,
+    onOpen: (() -> Unit)? = null,
+) {
+    val tileShape = RoundedCornerShape(16.dp)
+    val (inkTileBg, inkTileBorder) =
+        when (event.type) {
+            IslandEvent.TripType.RIDE -> Color(0xFF0D2619) to Color(0x485FE08A)
+            IslandEvent.TripType.FOOD -> Color(0xFF2A1D0D) to Color(0x48FFB74D)
+            IslandEvent.TripType.PACKAGE -> Color(0xFF0E2030) to Color(0x487CC4FF)
+        }
+    val tileBg = if (colors.ink) inkTileBg else colors.accent.copy(alpha = 0.16f)
+    val tileBorder = if (colors.ink) inkTileBorder else colors.accent.copy(alpha = 0.28f)
+    val headline = event.title.ifBlank { event.text.ifBlank { stageLabel } }
+    val subtitle = event.text.takeIf { it.isNotBlank() && it != headline }.orEmpty()
+    val metaLine =
+        listOfNotNull(
+                event.driver?.takeIf { it.isNotBlank() },
+                event.vehicle?.takeIf { it.isNotBlank() },
+            )
+            .distinct()
+            .joinToString(" · ")
+    val plate = event.plate?.takeIf { it.isNotBlank() }
+
+    Column(
+        modifier =
+            Modifier.fillMaxWidth()
+                .then(
+                    if (onOpen != null) {
+                        Modifier.clickable(
+                            interactionSource = null,
+                            indication = null,
+                            onClick = onOpen,
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(vertical = 2.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier =
+                    Modifier.size(52.dp)
+                        .clip(tileShape)
+                        .background(tileBg)
+                        .border(1.dp, tileBorder, tileShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (event.appIcon != null) {
+                    Image(
+                        bitmap = event.appIcon.toScaledBitmap(32.dp),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)),
+                    )
+                } else {
+                    Icon(
+                        imageVector = symbol,
+                        contentDescription = null,
+                        tint = colors.accent,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    text = headline,
+                    color = colors.text,
+                    style =
+                        TextStyle(
+                            fontSize = 17.sp,
+                            lineHeight = 22.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFeatureSettings = "tnum",
+                        ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle.isNotEmpty()) {
+                    Text(
+                        text = subtitle,
+                        color = colors.secondary,
+                        style = TextStyle(fontSize = 13.sp, lineHeight = 17.sp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (plate != null || metaLine.isNotEmpty()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(top = 2.dp),
+                    ) {
+                        if (plate != null) {
+                            val plateShape = RoundedCornerShape(6.dp)
+                            Box(
+                                modifier =
+                                    Modifier.clip(plateShape)
+                                        .background(colors.track)
+                                        .border(1.dp, tileBorder, plateShape)
+                                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = plate,
+                                    color = colors.text,
+                                    style =
+                                        TextStyle(
+                                            fontSize = 11.sp,
+                                            lineHeight = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 0.3.sp,
+                                            fontFeatureSettings = "tnum",
+                                        ),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        if (metaLine.isNotEmpty()) {
+                            Text(
+                                text = metaLine,
+                                color = colors.secondary,
+                                style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        val progress = event.progress
+        if (progress != null) {
+            Box(
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .height(6.dp)
+                        .clip(CircleShape)
+                        .background(colors.track),
+            ) {
+                Box(
+                    modifier =
+                        Modifier.fillMaxWidth(progress.coerceIn(0.05f, 1f))
+                            .height(6.dp)
+                            .clip(CircleShape)
+                            .background(colors.accent),
+                )
+            }
+        } else {
+            val activeSteps = (event.stage + 1).coerceIn(1, 4)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                for (step in 1..4) {
+                    Box(
+                        modifier =
+                            Modifier.weight(1f)
+                                .height(5.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (step <= activeSteps) colors.accent else colors.track
+                                ),
+                    )
+                }
+            }
+        }
+    }
 }
 
 private data class NavigationDisplay(
