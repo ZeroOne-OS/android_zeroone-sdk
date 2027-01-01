@@ -576,17 +576,15 @@ internal fun MediaCard(
         // The glow of the themes that have one follows the cover.
         accent = rememberMediaColors(event).accent,
         showShadow = showShadow,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .animateContentSize(
-                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 460f),
-                ),
+        modifier = Modifier.fillMaxWidth().wrapContentHeight(),
         contentPadding = islandCardPadding(look.ink, camera),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+                Modifier.fillMaxWidth()
+                    .animateContentSize(
+                        animationSpec = spring(dampingRatio = 0.82f, stiffness = 460f),
+                    ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             IslandTopRow(
@@ -737,18 +735,31 @@ private fun MediaCardButtons(
     showInlineLyrics: Boolean,
     onToggleLyrics: () -> Unit,
 ) {
+    val leftAction = event.customActions.firstOrNull()
+    val rightAction = event.customActions.getOrNull(1)
+    // Keep both 44dp end slots stable once the player advertises any custom/lyrics action so
+    // brief PlaybackState updates (e.g. Spotify dropping custom1 on pause/skip) never shift
+    // the transport buttons sideways and snap them back.
+    var hadEndSlots by remember(event.packageName) { mutableStateOf(false) }
+    if (leftAction != null || rightAction != null || hasLyrics) {
+        hadEndSlots = true
+    }
     Row(
         modifier = Modifier.fillMaxWidth().height(48.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        event.customActions.firstOrNull()?.let { action ->
-            MediaEndButton(onClick = { action.perform(interactor) }) {
-                CustomActionIcon(
-                    ca = action,
-                    tint = look.secondary,
-                    modifier = Modifier.size(MediaEndIconSize),
-                )
+        if (hadEndSlots) {
+            if (leftAction != null) {
+                MediaEndButton(onClick = { leftAction.perform(interactor) }) {
+                    CustomActionIcon(
+                        ca = leftAction,
+                        tint = look.secondary,
+                        modifier = Modifier.size(MediaEndIconSize),
+                    )
+                }
+            } else {
+                Spacer(Modifier.size(44.dp))
             }
         }
         MediaTransportButton(
@@ -776,23 +787,26 @@ private fun MediaCardButtons(
             isMain = false,
             onClick = interactor::skipNext,
         )
-        val lastAction = event.customActions.getOrNull(1)
-        if (hasLyrics) {
-            MediaEndButton(onClick = onToggleLyrics) {
-                Icon(
-                    imageVector = Icons.Filled.MusicNote,
-                    contentDescription = null,
-                    tint = if (showInlineLyrics) look.accent else look.secondary,
-                    modifier = Modifier.size(MediaEndIconSize),
-                )
-            }
-        } else if (lastAction != null) {
-            MediaEndButton(onClick = { lastAction.perform(interactor) }) {
-                CustomActionIcon(
-                    ca = lastAction,
-                    tint = look.secondary,
-                    modifier = Modifier.size(MediaEndIconSize),
-                )
+        if (hadEndSlots) {
+            if (hasLyrics) {
+                MediaEndButton(onClick = onToggleLyrics) {
+                    Icon(
+                        imageVector = Icons.Filled.MusicNote,
+                        contentDescription = null,
+                        tint = if (showInlineLyrics) look.accent else look.secondary,
+                        modifier = Modifier.size(MediaEndIconSize),
+                    )
+                }
+            } else if (rightAction != null) {
+                MediaEndButton(onClick = { rightAction.perform(interactor) }) {
+                    CustomActionIcon(
+                        ca = rightAction,
+                        tint = look.secondary,
+                        modifier = Modifier.size(MediaEndIconSize),
+                    )
+                }
+            } else {
+                Spacer(Modifier.size(44.dp))
             }
         }
     }

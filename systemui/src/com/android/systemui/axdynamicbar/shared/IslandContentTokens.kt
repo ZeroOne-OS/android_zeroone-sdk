@@ -903,7 +903,7 @@ internal fun Modifier.dynamicIslandSurface(
         .then(
             if (effectiveShadow) {
                 Modifier.shadow(
-                    elevation = shadowElevation ?: palette.shadowElevation,
+                    elevation = (shadowElevation ?: palette.shadowElevation).coerceAtMost(18.dp),
                     shape = shape,
                     clip = false,
                     ambientColor = Color.Black,

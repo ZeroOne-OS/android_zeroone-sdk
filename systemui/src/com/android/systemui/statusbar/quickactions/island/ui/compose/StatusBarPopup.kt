@@ -518,15 +518,15 @@ fun StatusBarPopup(
             ) {
                 Box(
                     modifier =
-                        Modifier.padding(
+                        Modifier.wrapContentSize()
+                            .animateContentSize(
+                                animationSpec = spring(dampingRatio = 0.76f, stiffness = 420f),
+                            )
+                            .padding(
                                 start = outerHorizontalPad,
                                 top = outerTopPad,
                                 end = outerHorizontalPad,
                                 bottom = outerBottomPad,
-                            )
-                            .wrapContentSize()
-                            .animateContentSize(
-                                animationSpec = spring(dampingRatio = 0.76f, stiffness = 420f),
                             )
                             .onGloballyPositioned { coordinates ->
                                 popupBoundsInScreen = coordinates.boundsInScreen(popupView)
@@ -999,8 +999,8 @@ internal const val ISLAND_POPUP_CLOSE_MS = 240L
 /** From the top of the card to the middle of the camera. */
 private val CameraFromCardTop = 24.dp
 private val CardOuterPadding = 4.dp
-private val CardShadowHorizontalPadding = 22.dp
-private val CardShadowTopPadding = 14.dp
-private val CardShadowBottomPadding = 28.dp
+private val CardShadowHorizontalPadding = 20.dp
+private val CardShadowTopPadding = 16.dp
+private val CardShadowBottomPadding = 32.dp
 private val QuickPanelWidth = 316.dp
 private const val PILL_COLOR_UNTIL = 0.35f

@@ -114,14 +114,20 @@ fun ExpandedIslandContent(
     val scope = rememberCoroutineScope()
     val collapseThresholdPx = with(LocalDensity.current) { 42.dp.toPx() }
 
+    val showShadow = LocalIslandShadow.current
     val capsuleModifier =
         Modifier
             .widthIn(max = ObsidianMaxWidth)
             .fillMaxWidth()
             .wrapContentHeight()
-            .padding(horizontal = IslandPanelHorizontalPadding, vertical = 4.dp)
             .animateContentSize(
                 animationSpec = spring(dampingRatio = 0.80f, stiffness = 460f),
+            )
+            .padding(
+                start = IslandPanelHorizontalPadding,
+                end = IslandPanelHorizontalPadding,
+                top = if (showShadow) 10.dp else 4.dp,
+                bottom = if (showShadow) 24.dp else 4.dp,
             )
 
     CompositionLocalProvider(LocalDismissSwipeLock provides swipeLock) {
