@@ -423,6 +423,7 @@ class ZeroOneOverlaysController @Inject constructor(
             "torch" -> toggleTorch()
             "camera" -> openCamera()
             "play_pause" -> togglePlayback()
+            "volume" -> showVolumePanel()
         }
     }
 
@@ -468,6 +469,16 @@ class ZeroOneOverlaysController @Inject constructor(
                     KeyEvent(now, now, action, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, 0)
                 )
             }
+        }
+    }
+
+    private fun showVolumePanel() {
+        runCatching {
+            context.getSystemService(AudioManager::class.java)?.adjustSuggestedStreamVolume(
+                AudioManager.ADJUST_SAME,
+                AudioManager.USE_DEFAULT_STREAM_TYPE,
+                AudioManager.FLAG_SHOW_UI,
+            )
         }
     }
 
