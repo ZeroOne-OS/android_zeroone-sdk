@@ -2265,4 +2265,31 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String EDGE_LIGHT_RIGHT_REVERSES = "edge_light_right_reverses";
+
+    /**
+     * Look of the power menu, one of the styles of
+     * {@code com.android.internal.powermenu.PowerMenuLook}. 0 (default) is the menu of Android.
+     */
+    @Hide
+    public static final String POWER_MENU_STYLE = "power_menu_style";
+
+    /**
+     * What is behind the power menu of {@link #POWER_MENU_STYLE}: 0 the screen blurred (default),
+     * 1 the screen darkened, 2 black.
+     */
+    @Hide
+    public static final String POWER_MENU_BACKGROUND = "power_menu_background";
+
+    /**
+     * Color of the power menu of {@link #POWER_MENU_STYLE}. 0 (default) is the color of the theme.
+     */
+    @Hide
+    public static final String POWER_MENU_COLOR = "power_menu_color";
+
+    /**
+     * Whether the power menu of {@link #POWER_MENU_STYLE} asks for a second tap before it restarts
+     * or powers off. 0 by default.
+     */
+    @Hide
+    public static final String POWER_MENU_CONFIRM = "power_menu_confirm";
 }
