@@ -2167,10 +2167,17 @@ public interface ZeroOneSystemSettings {
 
     /**
      * Emergency lights as the edge light, one of the styles of
-     * com.android.internal.graphics.PoliceLight. 0 (default) for none.
+     * com.android.internal.graphics.PolicePatterns. 0 (default) for none.
      */
     @Hide
     public static final String EDGE_LIGHT_POLICE_STYLE = "edge_light_police_style";
+
+    /**
+     * Where the emergency lights are. 0: along the edges (default), 1: a light bar above, 2: a
+     * light bar below, 3: both bars.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_POLICE_PLACE = "edge_light_police_place";
 
     /**
      * Color of the emergency lights on the left side.

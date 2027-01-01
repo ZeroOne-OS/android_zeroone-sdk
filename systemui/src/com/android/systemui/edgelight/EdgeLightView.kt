@@ -26,6 +26,7 @@ import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import com.android.internal.graphics.EdgeLightRenderer
 import com.android.internal.graphics.PoliceLight
+import com.android.internal.graphics.PolicePatterns
 import com.android.internal.graphics.SideLight
 import com.android.systemui.doze.util.getBurnInOffset
 import com.android.systemui.res.R
@@ -183,8 +184,10 @@ class EdgeLightView(context: Context) : FrameLayout(context) {
             mode == Mode.STEADY && time < STEADY_DELAY_MS -> STEADY_DELAY_MS - time
             mode == Mode.STEADY && time < STEADY_DELAY_MS + FADE_MS -> STEADY_FRAME_MS
             look.isPolice -> {
-                val left = PoliceLight.untilNextFrame(look.police, scaled(time))
-                (left * 100L / look.speed).coerceIn(MIN_FRAME_MS, MAX_POLICE_FRAME_MS)
+                val smooth = PolicePatterns.isSmooth(look.police, scaled(time))
+                val left = PolicePatterns.untilNextFrame(look.police, scaled(time))
+                if (mode == Mode.PULSE && smooth) MIN_FRAME_MS
+                else (left * 100L / look.speed).coerceIn(MIN_FRAME_MS, MAX_POLICE_FRAME_MS)
             }
             mode == Mode.PULSE -> PULSE_FRAME_MS
             moves -> STEADY_FRAME_MS
@@ -215,6 +218,7 @@ class EdgeLightView(context: Context) : FrameLayout(context) {
             policeLight.setShape(if (look.isSides) sideLight else null)
             policeLight.setBounds(
                 width.toFloat(), height.toFloat(), cornerRadii[0], stroke, look.style != "default")
+            policeLight.setPlace(look.policePlace)
             policeLight.setColors(look.policeLeft, look.policeRight)
             policeLight.setGlow(look.glow / 100f)
             policeLight.draw(canvas, look.police, time)

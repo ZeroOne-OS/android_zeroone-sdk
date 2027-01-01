@@ -24,6 +24,7 @@ import android.os.UserHandle
 import android.provider.Settings
 import com.android.internal.graphics.EdgeLightRenderer
 import com.android.internal.graphics.PoliceLight
+import com.android.internal.graphics.PolicePatterns
 import com.android.internal.graphics.SideLight
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -61,8 +62,10 @@ data class EdgeLightLook(
     val size: Int = 30,
     val density: Int = 50,
     val backwards: Boolean = false,
-    /** A style of [PoliceLight], which goes before the style, the effect and the color. */
-    val police: Int = PoliceLight.OFF,
+    /** A style of [PolicePatterns], which goes before the style, the effect and the color. */
+    val police: Int = PolicePatterns.OFF,
+    /** Along the edges or as a light bar, one of the PLACE_ constants of [PoliceLight]. */
+    val policePlace: Int = PoliceLight.PLACE_EDGES,
     val policeLeft: Int = Color.RED,
     val policeRight: Int = POLICE_BLUE,
     /** A style of [SideLight]. It goes before the style too, and police lights take its shape. */
@@ -74,7 +77,7 @@ data class EdgeLightLook(
         get() = SideLight.isStyle(sides)
 
     val isPolice: Boolean
-        get() = PoliceLight.isStyle(police)
+        get() = PolicePatterns.isStyle(police)
 }
 
 /** One of the two lights of [SideLight]. */
@@ -137,7 +140,9 @@ class EdgeLightSettingsRepository(context: Context) {
             size = int(Settings.System.EDGE_LIGHT_DESIGN_SIZE, 30).coerceIn(5, 100),
             density = int(Settings.System.EDGE_LIGHT_DESIGN_DENSITY, 50).coerceIn(10, 100),
             backwards = on(Settings.System.EDGE_LIGHT_BACKWARDS, false),
-            police = int(Settings.System.EDGE_LIGHT_POLICE_STYLE, PoliceLight.OFF),
+            police = int(Settings.System.EDGE_LIGHT_POLICE_STYLE, PolicePatterns.OFF),
+            policePlace = int(Settings.System.EDGE_LIGHT_POLICE_PLACE, PoliceLight.PLACE_EDGES)
+                .coerceIn(PoliceLight.PLACE_EDGES, PoliceLight.PLACE_TOP_AND_BOTTOM),
             policeLeft = int(Settings.System.EDGE_LIGHT_POLICE_LEFT, Color.RED),
             policeRight = int(Settings.System.EDGE_LIGHT_POLICE_RIGHT, POLICE_BLUE),
             sides = int(Settings.System.EDGE_LIGHT_SIDES, SideLight.OFF),
@@ -190,6 +195,7 @@ class EdgeLightSettingsRepository(context: Context) {
             Settings.System.EDGE_LIGHT_DESIGN_DENSITY,
             Settings.System.EDGE_LIGHT_BACKWARDS,
             Settings.System.EDGE_LIGHT_POLICE_STYLE,
+            Settings.System.EDGE_LIGHT_POLICE_PLACE,
             Settings.System.EDGE_LIGHT_POLICE_LEFT,
             Settings.System.EDGE_LIGHT_POLICE_RIGHT,
             Settings.System.EDGE_LIGHT_SIDES,

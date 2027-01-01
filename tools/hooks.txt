@@ -713,7 +713,8 @@ packages/apps/Settings/src/com/android/settings/wifi/tether/WifiTetherSettings.j
 packages/apps/ZeroOneHub/src/org/zeroone/hub/data/ChargingHistoryStore.kt	com.android.server.ZeroOneChargingHistoryRecorder	1	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/data/HubSettings.kt	com.android.internal.util.VerifiedBootState	2	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.EdgeLightRenderer	1	0
-packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.PoliceLight	3	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.PoliceLight	2	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.PolicePatterns	2	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.SideLight	3	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/SettingsStyleScreen.kt	org.zeroone.settings.ZeroOneHome	1	0
 unknown	android.Manifest
