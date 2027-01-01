@@ -118,6 +118,12 @@ public interface ZeroOneSystemSettings {
     public static final String SHADE_BLUR_OPACITY = "shade_blur_opacity";
 
     /**
+     * Whether to hide the rounded notification container scrim in the shade (0 = show, 1 = hide).
+     */
+    @Hide
+    public static final String SHADE_HIDE_NOTIFICATION_SCRIM = "shade_hide_notification_scrim";
+
+    /**
      * Blur radius intensity percentage for heads-up notifications (0-200, 100 = default).
      * Setting this to 0 drops the blur region on heads-up notifications.
      */

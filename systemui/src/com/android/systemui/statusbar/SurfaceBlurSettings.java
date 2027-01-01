@@ -28,6 +28,7 @@ public final class SurfaceBlurSettings {
     public static final int DEFAULT_CORNER_RADIUS_DP = -1;
 
     private static volatile int sShadeOpacity = DEFAULT_OPACITY;
+    private static volatile boolean sHideNotificationScrim = false;
     private static volatile int sHeadsUpBlurIntensity = DEFAULT_INTENSITY;
     private static volatile int sHeadsUpOpacity = DEFAULT_OPACITY;
     private static volatile int sHeadsUpCornerRadiusDp = DEFAULT_CORNER_RADIUS_DP;
@@ -45,6 +46,10 @@ public final class SurfaceBlurSettings {
 
     public static int getShadeOpacity() {
         return sShadeOpacity;
+    }
+
+    public static boolean isHideNotificationScrim() {
+        return sHideNotificationScrim;
     }
 
     public static int getHeadsUpBlurIntensity() {
@@ -113,6 +118,8 @@ public final class SurfaceBlurSettings {
     /** Starts observing all per-surface blur/opacity keys; called once from CentralSurfacesImpl. */
     public static void observe(ContentResolver resolver) {
         Uri shadeOpacityUri = Settings.System.getUriFor(Settings.System.SHADE_BLUR_OPACITY);
+        Uri hideNotifScrimUri = Settings.System.getUriFor(
+                Settings.System.SHADE_HIDE_NOTIFICATION_SCRIM);
         Uri headsUpBlurUri = Settings.System.getUriFor(Settings.System.HEADS_UP_BLUR_INTENSITY);
         Uri headsUpOpacityUri = Settings.System.getUriFor(Settings.System.HEADS_UP_BLUR_OPACITY);
         Uri headsUpCornerUri = Settings.System.getUriFor(Settings.System.HEADS_UP_CORNER_RADIUS);
@@ -132,6 +139,15 @@ public final class SurfaceBlurSettings {
                             DEFAULT_OPACITY, UserHandle.USER_CURRENT));
                     if (val != sShadeOpacity) {
                         sShadeOpacity = val;
+                        notifyShade = true;
+                    }
+                }
+                if (uri == null || uri.equals(hideNotifScrimUri)) {
+                    boolean val = Settings.System.getIntForUser(
+                            resolver, Settings.System.SHADE_HIDE_NOTIFICATION_SCRIM,
+                            0, UserHandle.USER_CURRENT) != 0;
+                    if (val != sHideNotificationScrim) {
+                        sHideNotificationScrim = val;
                         notifyShade = true;
                     }
                 }
@@ -200,6 +216,7 @@ public final class SurfaceBlurSettings {
         };
 
         resolver.registerContentObserver(shadeOpacityUri, false, observer, UserHandle.USER_ALL);
+        resolver.registerContentObserver(hideNotifScrimUri, false, observer, UserHandle.USER_ALL);
         resolver.registerContentObserver(headsUpBlurUri, false, observer, UserHandle.USER_ALL);
         resolver.registerContentObserver(headsUpOpacityUri, false, observer, UserHandle.USER_ALL);
         resolver.registerContentObserver(headsUpCornerUri, false, observer, UserHandle.USER_ALL);

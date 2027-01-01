@@ -148,9 +148,13 @@ class BlurSettings : Fragment() {
             return if (raw < 0) DEFAULT_CORNER_RADIUS_DP else raw.coerceIn(0, MAX_CORNER_RADIUS_DP)
         }
 
+        fun readHideNotificationScrim(): Boolean =
+            Settings.System.getInt(cr, Settings.System.SHADE_HIDE_NOTIFICATION_SCRIM, 0) != 0
+
         var blursEnabled by remember { mutableStateOf(readBlursEnabled()) }
         var shadeIntensity by remember { mutableIntStateOf(readIntensity(Settings.System.BLUR_INTENSITY)) }
         var shadeOpacity by remember { mutableIntStateOf(readOpacity(Settings.System.SHADE_BLUR_OPACITY)) }
+        var hideNotifScrim by remember { mutableStateOf(readHideNotificationScrim()) }
 
         var headsUpBlur by remember { mutableStateOf(readHeadsUpBlur()) }
         var headsUpIntensity by remember {
@@ -176,6 +180,7 @@ class BlurSettings : Fragment() {
                     blursEnabled = readBlursEnabled()
                     shadeIntensity = readIntensity(Settings.System.BLUR_INTENSITY)
                     shadeOpacity = readOpacity(Settings.System.SHADE_BLUR_OPACITY)
+                    hideNotifScrim = readHideNotificationScrim()
                     headsUpBlur = readHeadsUpBlur()
                     headsUpIntensity = readIntensity(Settings.System.HEADS_UP_BLUR_INTENSITY)
                     headsUpOpacity = readOpacity(Settings.System.HEADS_UP_BLUR_OPACITY)
@@ -188,6 +193,7 @@ class BlurSettings : Fragment() {
                 Settings.Global.getUriFor(Settings.Global.DISABLE_WINDOW_BLURS),
                 Settings.System.getUriFor(Settings.System.BLUR_INTENSITY),
                 Settings.System.getUriFor(Settings.System.SHADE_BLUR_OPACITY),
+                Settings.System.getUriFor(Settings.System.SHADE_HIDE_NOTIFICATION_SCRIM),
                 Settings.System.getUriFor(Settings.System.HEADS_UP_BLUR),
                 Settings.System.getUriFor(Settings.System.HEADS_UP_BLUR_INTENSITY),
                 Settings.System.getUriFor(Settings.System.HEADS_UP_BLUR_OPACITY),
@@ -203,6 +209,7 @@ class BlurSettings : Fragment() {
         val hasCustomValues =
             shadeIntensity != DEFAULT_BLUR_INTENSITY ||
                 shadeOpacity != DEFAULT_OPACITY ||
+                hideNotifScrim ||
                 !headsUpBlur ||
                 headsUpIntensity != DEFAULT_BLUR_INTENSITY ||
                 headsUpOpacity != DEFAULT_OPACITY ||
@@ -233,6 +240,8 @@ class BlurSettings : Fragment() {
             ).forEach { Settings.System.putInt(cr, it, DEFAULT_OPACITY) }
             headsUpCornerRadius = DEFAULT_CORNER_RADIUS_DP
             Settings.System.putInt(cr, Settings.System.HEADS_UP_CORNER_RADIUS, DEFAULT_CORNER_RADIUS_DP)
+            hideNotifScrim = false
+            Settings.System.putInt(cr, Settings.System.SHADE_HIDE_NOTIFICATION_SCRIM, 0)
         }
 
         val default = stringResource(R.string.zeroone_blur_opacity_default)
@@ -293,6 +302,19 @@ class BlurSettings : Fragment() {
                         DEFAULT_SHADE_OPACITY_UI,
                         blursEnabled,
                     ) { shadeOpacity = it }
+                    ZeroOneSwitchRow(
+                        title = stringResource(R.string.zeroone_blur_hide_notif_scrim_title),
+                        summary = stringResource(R.string.zeroone_blur_hide_notif_scrim_summary),
+                        checked = hideNotifScrim,
+                        onCheckedChange = {
+                            hideNotifScrim = it
+                            Settings.System.putInt(
+                                cr,
+                                Settings.System.SHADE_HIDE_NOTIFICATION_SCRIM,
+                                if (it) 1 else 0,
+                            )
+                        },
+                    )
                 }
             }
             item(key = "headsup") {
