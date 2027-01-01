@@ -479,8 +479,24 @@ public interface ZeroOneSystemSettings {
     @Hide
     public static final String QS_SHOW_DATA_USAGE = "qs_show_data_usage";
 
+    /**
+     * The fingerprint icon: 0 the one of Android, -1 {@link #UDFPS_ICON_PICTURE}, otherwise its place
+     * in the array udfps_icons of the package UdfpsIcons.
+     */
     @Hide
     public static final String UDFPS_ICON = "udfps_icon";
+
+    /**
+     * The file with the picture of the user for the fingerprint icon.
+     */
+    @Hide
+    public static final String UDFPS_ICON_PICTURE = "udfps_icon_picture";
+
+    /**
+     * Whether the ambient display shows {@link #UDFPS_ICON} too.
+     */
+    @Hide
+    public static final String UDFPS_ICON_AOD = "udfps_icon_aod";
 
     /**
      * Whether the phone vibrates on call connect

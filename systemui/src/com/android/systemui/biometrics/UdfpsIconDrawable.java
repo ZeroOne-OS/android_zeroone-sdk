@@ -19,81 +19,92 @@ package com.android.systemui.biometrics;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
-import android.database.ContentObserver;
 import android.graphics.ColorFilter;
+import android.graphics.ImageDecoder;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
-import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.res.ResourcesCompat;
 
-import com.android.internal.util.zeroone.zeroUtils;
-import com.android.systemui.res.R;
+import java.io.File;
+import java.io.IOException;
 
 /**
  * Abstract base class for drawable displayed when the finger is not touching the
  * sensor area.
  */
 public abstract class UdfpsIconDrawable extends Drawable {
+    private static final String TAG = "UdfpsIconDrawable";
+    private static final String ICONS_PACKAGE = "org.derpfest.udfps.icons";
 
-    private final String udfpsResourcesPackage = "org.derpfest.udfps.icons";
+    /** {@link Settings.System#UDFPS_ICON} for the picture of the user */
+    private static final int OWN_PICTURE = -1;
 
     @NonNull private final Context mContext;
     private Drawable mUdfpsDrawable;
-    private Resources udfpsRes;
-    private String[] mUdfpsIcons;
-
-    private final ContentObserver mContentObserver = new ContentObserver(
-            new Handler(Looper.getMainLooper())) {
-        @Override
-        public void onChange(boolean selfChange, Uri uri) {
-            int selectedIcon = Settings.System.getIntForUser(mContext.getContentResolver(),
-                    Settings.System.UDFPS_ICON, 0, UserHandle.USER_CURRENT);
-            if (mUdfpsDrawable != null) {
-                mUdfpsDrawable.setCallback(null);  // Clear previous drawable callback to avoid leaks
-                mUdfpsDrawable = null;
-            }
-            mUdfpsDrawable = selectedIcon == 0 ? null
-                    : loadDrawable(udfpsRes, mUdfpsIcons[selectedIcon]);
-            invalidateSelf();
-        }
-    };
+    /** What {@link #mUdfpsDrawable} was made from */
+    private String mLoaded;
 
     public UdfpsIconDrawable(@NonNull Context context) {
         mContext = context;
-        init();
+        load();
     }
 
-    private void init() {
-        if (zeroUtils.isPackageInstalled(mContext, udfpsResourcesPackage)) {
-            try {
-                PackageManager pm = mContext.getPackageManager();
-                udfpsRes = pm.getResourcesForApplication(udfpsResourcesPackage);
-                int res = udfpsRes.getIdentifier("udfps_icons", "array", udfpsResourcesPackage);
-                mUdfpsIcons = udfpsRes.getStringArray(res);
-                Uri uri = Settings.System.getUriFor(Settings.System.UDFPS_ICON);
-                mContext.getContentResolver().registerContentObserver(
-                        uri, false, mContentObserver, UserHandle.USER_CURRENT);
-                // Load initial value
-                int selectedIcon = Settings.System.getIntForUser(mContext.getContentResolver(),
-                        Settings.System.UDFPS_ICON, 0, UserHandle.USER_CURRENT);
-                mUdfpsDrawable = selectedIcon == 0 ? null
-                        : loadDrawable(udfpsRes, mUdfpsIcons[selectedIcon]);
-            } catch (PackageManager.NameNotFoundException e) {
-                Log.e("UdfpsIconDrawable", "UDFPS package not found", e);
-            }
+    /**
+     * Gets the icon that is chosen now.
+     *
+     * @return false if there is none to show, and the icon of Android has to stay
+     */
+    public boolean load() {
+        final int icon = Settings.System.getIntForUser(mContext.getContentResolver(),
+                Settings.System.UDFPS_ICON, 0, UserHandle.USER_CURRENT);
+        final String picture = icon != OWN_PICTURE ? null : Settings.System.getStringForUser(
+                mContext.getContentResolver(), Settings.System.UDFPS_ICON_PICTURE,
+                UserHandle.USER_CURRENT);
+        final String wanted = picture != null ? picture : String.valueOf(icon);
+        if (mUdfpsDrawable == null || !wanted.equals(mLoaded)) {
+            mLoaded = wanted;
+            mUdfpsDrawable = picture != null ? readPicture(picture) : icon > 0 ? readIcon(icon) : null;
+            if (mUdfpsDrawable != null) mUdfpsDrawable.setBounds(getBounds());
+            invalidateSelf();
+        }
+        return mUdfpsDrawable != null;
+    }
+
+    @Nullable
+    private Drawable readIcon(int icon) {
+        try {
+            final Resources resources =
+                    mContext.getPackageManager().getResourcesForApplication(ICONS_PACKAGE);
+            final int list = resources.getIdentifier("udfps_icons", "array", ICONS_PACKAGE);
+            final String[] names = list == 0 ? new String[0] : resources.getStringArray(list);
+            // A backup can come from a version with more icons
+            if (icon >= names.length) return null;
+            final int id = resources.getIdentifier(names[icon], "drawable", ICONS_PACKAGE);
+            return id == 0 ? null : resources.getDrawable(id, null);
+        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException e) {
+            Log.w(TAG, "Cannot read icon " + icon, e);
+            return null;
         }
     }
 
-    public void destroy() {
-        mContext.getContentResolver().unregisterContentObserver(mContentObserver);
+    @Nullable
+    private static Drawable readPicture(String path) {
+        try {
+            return ImageDecoder.decodeDrawable(ImageDecoder.createSource(new File(path)));
+        } catch (IOException | RuntimeException e) {
+            Log.w(TAG, "Cannot read the picture", e);
+            return null;
+        }
+    }
+
+    Drawable getUdfpsDrawable() {
+        return mUdfpsDrawable;
     }
 
     @Override
@@ -104,36 +115,8 @@ public abstract class UdfpsIconDrawable extends Drawable {
         invalidateSelf();
     }
 
-    Drawable getUdfpsDrawable() {
-        return mUdfpsDrawable;
-    }
-
-    private Drawable loadDrawable(Resources res, String resName) {
-        if (res == null || resName == null) {
-            return null;
-        }
-        int resId = res.getIdentifier(resName, "drawable", udfpsResourcesPackage);
-        return resId != 0 ? ResourcesCompat.getDrawable(res, resId, null) : null;
-    }
-
     @Override
-    public void setBounds(int left, int top, int right, int bottom) {
-        if (mUdfpsDrawable != null) {
-            mUdfpsDrawable.setBounds(left , top, right, bottom);
-        }
-        invalidateSelf();
-    }
-
-    @Override
-    public void setBounds(Rect bounds) {
-        if (mUdfpsDrawable != null) {
-            mUdfpsDrawable.setBounds(bounds);
-        }
-        invalidateSelf();
-    }
-
-    @Override
-    protected void onBoundsChange(Rect bounds) {
+    protected void onBoundsChange(@NonNull Rect bounds) {
         if (mUdfpsDrawable != null) {
             mUdfpsDrawable.setBounds(bounds);
         }
@@ -147,6 +130,6 @@ public abstract class UdfpsIconDrawable extends Drawable {
 
     @Override
     public int getOpacity() {
-        return 0;
+        return PixelFormat.TRANSLUCENT;
     }
 }
