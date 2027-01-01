@@ -120,32 +120,32 @@ internal fun StatusBarDynamicIslandChip(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     var bounceNonce by remember { mutableIntStateOf(0) }
+    var handledBounce by remember { mutableIntStateOf(0) }
     val scaleX = remember { Animatable(1f) }
     val scaleY = remember { Animatable(1f) }
-    LaunchedEffect(isPressed) {
-        if (isPressed) {
+    LaunchedEffect(isPressed, bounceNonce) {
+        if (bounceNonce != handledBounce) {
+            handledBounce = bounceNonce
+            // Elastic press-and-rebound so quick taps (especially in Below mode where the pill stays
+            // visible) bounce smoothly like an iOS Dynamic Island capsule.
             coroutineScope {
-                launch { scaleX.animateTo(0.94f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
-                launch { scaleY.animateTo(0.91f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
+                launch { scaleX.animateTo(0.91f, tween(durationMillis = 55)) }
+                launch { scaleY.animateTo(0.88f, tween(durationMillis = 55)) }
             }
-        } else if (bounceNonce == 0 || scaleX.value < 0.99f) {
             coroutineScope {
-                launch { scaleX.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 560f)) }
-                launch { scaleY.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 560f)) }
+                launch { scaleX.animateTo(1f, spring(dampingRatio = 0.36f, stiffness = 500f)) }
+                launch { scaleY.animateTo(1f, spring(dampingRatio = 0.34f, stiffness = 500f)) }
             }
-        }
-    }
-    LaunchedEffect(bounceNonce) {
-        if (bounceNonce == 0) return@LaunchedEffect
-        // Elastic press-and-rebound so quick taps (especially in Below mode where the pill stays
-        // visible) bounce smoothly like an iOS Dynamic Island capsule.
-        coroutineScope {
-            launch { scaleX.animateTo(0.92f, tween(durationMillis = 55)) }
-            launch { scaleY.animateTo(0.89f, tween(durationMillis = 55)) }
-        }
-        coroutineScope {
-            launch { scaleX.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 500f)) }
-            launch { scaleY.animateTo(1f, spring(dampingRatio = 0.36f, stiffness = 500f)) }
+        } else if (isPressed) {
+            coroutineScope {
+                launch { scaleX.animateTo(0.93f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
+                launch { scaleY.animateTo(0.90f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
+            }
+        } else {
+            coroutineScope {
+                launch { scaleX.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 520f)) }
+                launch { scaleY.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 520f)) }
+            }
         }
     }
     val description =
@@ -276,18 +276,18 @@ internal fun StatusBarDynamicIslandBubble(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     var bounceNonce by remember { mutableIntStateOf(0) }
+    var handledBounce by remember { mutableIntStateOf(0) }
     val bubbleScale = remember { Animatable(1f) }
-    LaunchedEffect(isPressed) {
-        if (isPressed) {
+    LaunchedEffect(isPressed, bounceNonce) {
+        if (bounceNonce != handledBounce) {
+            handledBounce = bounceNonce
+            bubbleScale.animateTo(0.88f, tween(durationMillis = 55))
+            bubbleScale.animateTo(1f, spring(dampingRatio = 0.36f, stiffness = 500f))
+        } else if (isPressed) {
             bubbleScale.animateTo(0.90f, spring(dampingRatio = 0.7f, stiffness = 900f))
-        } else if (bounceNonce == 0 || bubbleScale.value < 0.99f) {
-            bubbleScale.animateTo(1f, spring(dampingRatio = 0.50f, stiffness = 560f))
+        } else {
+            bubbleScale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 520f))
         }
-    }
-    LaunchedEffect(bounceNonce) {
-        if (bounceNonce == 0) return@LaunchedEffect
-        bubbleScale.animateTo(0.88f, tween(durationMillis = 55))
-        bubbleScale.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 500f))
     }
     Box(
         modifier =
