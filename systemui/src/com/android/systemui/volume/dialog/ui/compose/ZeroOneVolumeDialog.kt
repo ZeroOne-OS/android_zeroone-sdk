@@ -1733,6 +1733,14 @@ private fun Modifier.volumeFrostedBlur(
 ): Modifier {
     val view = LocalView.current
     val density = LocalDensity.current
+    var blurSettingsVersion by remember { mutableIntStateOf(0) }
+    DisposableEffect(Unit) {
+        val listener = Runnable { blurSettingsVersion++ }
+        SurfaceBlurSettings.addVolumeBlurListener(listener)
+        onDispose { SurfaceBlurSettings.removeVolumeBlurListener(listener) }
+    }
+    @Suppress("UNUSED_EXPRESSION")
+    blurSettingsVersion
     val baseRadiusPx = with(density) {
         dimensionResource(R.dimen.volume_dialog_background_surface_blur_radius).roundToPx()
     }
@@ -1778,19 +1786,32 @@ private fun Modifier.volumeFrostedBlur(
     SideEffect {
         if (!active) {
             blurDrawable?.setBlurRadius(0)
+            blurDrawable?.setVisible(false, false)
             cache.radius = 0
+        } else {
+            blurDrawable?.setVisible(true, false)
         }
     }
     val clipped = clip(shape)
     if (!active) {
-        return clipped.background(fallbackFillColor)
+        val resolvedFallback = Color(
+            SurfaceBlurSettings.applyOpacity(
+                fallbackFillColor.toArgb(),
+                SurfaceBlurSettings.getVolumeOpacity(),
+            )
+        )
+        return clipped.background(resolvedFallback)
     }
     val drawable = blurDrawable!!
-    val fillArgb = blurFillColor.toArgb()
+    val fillArgb = SurfaceBlurSettings.applyOpacity(
+        blurFillColor.toArgb(),
+        SurfaceBlurSettings.getVolumeOpacity(),
+    )
     return clipped.drawBehind {
         val w = size.width.toInt()
         val h = size.height.toInt()
         val cornerPx = cornerRadius.toPx()
+        drawable.setVisible(true, false)
         if (cache.colorArgb != fillArgb) {
             drawable.setColor(fillArgb)
             cache.colorArgb = fillArgb
