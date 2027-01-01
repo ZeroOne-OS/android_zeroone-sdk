@@ -2030,4 +2030,46 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String NOTIFICATION_OPACITY_LOCKSCREEN = "notification_opacity_lockscreen";
+
+    /**
+     * Whether dots at the edges of the screen move with the vehicle, against travel sickness.
+     */
+    @Hide
+    public static final String MOTION_CUES_ENABLED = "motion_cues_enabled";
+
+    /**
+     * Color of the dots. The default is gray.
+     */
+    @Hide
+    public static final String MOTION_CUES_COLOR = "motion_cues_color";
+
+    /**
+     * How opaque the dots are, in percent (10-100). The default is 80.
+     */
+    @Hide
+    public static final String MOTION_CUES_OPACITY = "motion_cues_opacity";
+
+    /**
+     * How big the dots are, in dp (4-24). The default is 10.
+     */
+    @Hide
+    public static final String MOTION_CUES_SIZE = "motion_cues_size";
+
+    /**
+     * How many dots there are: 0 few, 1 normal, 2 many. The default is 1.
+     */
+    @Hide
+    public static final String MOTION_CUES_DENSITY = "motion_cues_density";
+
+    /**
+     * How small a movement counts (1-10). The default is 5.
+     */
+    @Hide
+    public static final String MOTION_CUES_SENSITIVITY = "motion_cues_sensitivity";
+
+    /**
+     * How far the dots move, in percent (25-300). The default is 100.
+     */
+    @Hide
+    public static final String MOTION_CUES_STRENGTH = "motion_cues_strength";
 }
