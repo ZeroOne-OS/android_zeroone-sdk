@@ -2072,4 +2072,24 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String MOTION_CUES_STRENGTH = "motion_cues_strength";
+
+    /**
+     * Whether apps open from the fingerprint sensor: the finger stays on it at the unlock, slides
+     * to an app and lets go.
+     */
+    @Hide
+    public static final String FINGERPRINT_APPS_ENABLED = "fingerprint_apps_enabled";
+
+    /**
+     * Up to five packages for {@link #FINGERPRINT_APPS_ENABLED}, separated by |, from the left to
+     * the right.
+     */
+    @Hide
+    public static final String FINGERPRINT_APPS = "fingerprint_apps";
+
+    /**
+     * How long the finger has to stay after the unlock, in ms (200-1500). The default is 400.
+     */
+    @Hide
+    public static final String FINGERPRINT_APPS_HOLD_TIME = "fingerprint_apps_hold_time";
 }
