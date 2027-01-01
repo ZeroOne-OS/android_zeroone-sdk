@@ -15,670 +15,236 @@
  */
 package com.android.systemui.edgelight
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.LinearGradient
-import android.graphics.Matrix
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.PathMeasure
-import android.graphics.RectF
-import android.graphics.Shader
-import android.graphics.SweepGradient
+import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.RoundedCorner
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
+import com.android.internal.graphics.EdgeLightRenderer
+import com.android.internal.graphics.PoliceLight
+import com.android.systemui.doze.util.getBurnInOffset
 import com.android.systemui.res.R
-import kotlin.math.sin
-import kotlin.math.cos
-import kotlin.math.PI
-import kotlin.random.Random
 
+/**
+ * The light along the edges of the screen. It either runs once for a pulse of the ambient display,
+ * or stays on ([steady]) with the always-on display.
+ */
 class EdgeLightView(context: Context) : FrameLayout(context) {
+    private enum class Mode { OFF, PULSE, STEADY }
 
-    var userStrokeWidth: Int = 8
-        set(value) {
-            field = value.coerceIn(2, 32)
-            edgePaint.strokeWidth = field * resources.displayMetrics.density
-            invalidate()
-        }
-
-    var edgeStyle: String = STYLE_DEFAULT
-        set(value) {
-            field = value
-            if (useRainbowGradient) updateRainbowGradient()
-            invalidate()
-        }
-
-    var animationEffect: String = EFFECT_NONE
-    var onPulseFinished: (() -> Unit)? = null
-
-    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.BUTT
-    }
-
-    private val totalPulseDuration =
+    private val renderer = EdgeLightRenderer()
+    private val policeLight = PoliceLight()
+    private val clock = Handler(Looper.getMainLooper())
+    private val nextFrame = Runnable { showFrame() }
+    private val density = resources.displayMetrics.density
+    private val pulseDuration =
         resources.getInteger(R.integer.doze_pulse_duration_visible).toLong()
+    private val fallbackRadius =
+        runCatching {
+            resources.getDimension(
+                resources.getIdentifier("rounded_corner_radius", "dimen", "android"))
+        }.getOrDefault(32f * density)
+    private val cornerRadii = FloatArray(8) { fallbackRadius }
 
-    var userPulseCount: Int = 3
+    private var mode = Mode.OFF
+    private var startedAt = 0L
+
+    var look = EdgeLightLook()
         set(value) {
-            field = value.coerceIn(1, 5)
+            if (field == value) return
+            field = value
+            redraw()
         }
 
-    private val fadeFraction = 0.2f
-    private val MIN_SEGMENTS = 3
-
-    private var pulseAnimator: ValueAnimator? = null
-    private var rainbowAnimator: ValueAnimator? = null
-    private var effectAnimator: ValueAnimator? = null
-    private var rainbowRotation: Float = 0f
-    private var effectProgress: Float = 0f
-
-    private val sparkles = mutableListOf<Sparkle>()
-
-    private val roundedPath = Path()
-    private val roundedRect = RectF()
-    private var cornerRadius: Float = 0f
-    private var pathLength: Float = 0f
-
-    private var useRainbowGradient = false
-
-    var visible: Boolean
-        get() = isVisible
-        set(value) { isVisible = value }
-
-    var paintColor: Int
-        get() = edgePaint.color
+    var color = Color.WHITE
         set(value) {
-            if (value != COLOR_RAINBOW) {
-                useRainbowGradient = false
-                edgePaint.shader = null
-                edgePaint.color = value
-                edgePaint.alpha = 255
-            } else {
-                useRainbowGradient = true
-                updateRainbowGradient()
-            }
-            invalidate()
+            if (field == value) return
+            field = value
+            redraw()
         }
 
-    var pulseRunning: Boolean
-        get() = pulseAnimator?.isRunning == true
+    var rainbow = false
         set(value) {
-            if (value && !pulseRunning) {
-                startPulse()
-                startEffectAnimation()
-                startRainbowAnimation()
-            } else if (!value) {
-                stopRainbowAnimation()
-                stopEffectAnimation()
-                stopPulse()
-                visible = false
-            }
+            if (field == value) return
+            field = value
+            redraw()
         }
+
+    var pulseCount = 3
+    var onPulseFinished: (() -> Unit)? = null
+    var onAttached: (() -> Unit)? = null
+
+    val pulseRunning: Boolean
+        get() = mode == Mode.PULSE
+
+    val steady: Boolean
+        get() = mode == Mode.STEADY
+
+    /** Whether the picture moves, so that something has to draw it all the time. */
+    val moves: Boolean
+        get() = look.isPolice || rainbow || look.effect != "none" ||
+            EdgeLightRenderer.isDesign(look.style)
 
     init {
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         isClickable = false
         isFocusable = false
         setWillNotDraw(false)
-        visible = false
-
-        cornerRadius = try {
-            resources.getDimension(
-                resources.getIdentifier("rounded_corner_radius", "dimen", "android")
-            )
-        } catch (e: Exception) {
-            32f * resources.displayMetrics.density
-        }
-
-        edgePaint.strokeWidth = userStrokeWidth * resources.displayMetrics.density
+        isVisible = false
     }
 
-    private fun startPulse() {
-        visible = true
+    /** Lights up once. Does nothing while the light is on anyway. */
+    fun startPulse() {
+        if (mode != Mode.OFF) return
+        mode = Mode.PULSE
+        begin()
+    }
+
+    /** Turns the light on until [stop]. A pulse that is running just goes on. */
+    fun startSteady() {
+        if (mode == Mode.STEADY) return
+        val running = mode == Mode.PULSE
+        mode = Mode.STEADY
+        if (running) {
+            // It is there already, so no fading in
+            startedAt -= STEADY_DELAY_MS + FADE_MS
+            redraw()
+        } else {
+            begin()
+        }
+    }
+
+    fun stop() {
+        clock.removeCallbacks(nextFrame)
+        mode = Mode.OFF
+        isVisible = false
+    }
+
+    private fun begin() {
+        startedAt = SystemClock.uptimeMillis()
         alpha = 0f
+        isVisible = true
+        redraw()
+    }
 
-        val totalSegments = maxOf(userPulseCount, MIN_SEGMENTS)
-        val active = BooleanArray(totalSegments)
+    private fun redraw() {
+        if (mode == Mode.OFF) return
+        clock.removeCallbacks(nextFrame)
+        showFrame()
+    }
 
-        for (i in 0 until userPulseCount) {
-            val idx = (((i + 0.5f) * totalSegments) / userPulseCount).toInt()
-                .coerceIn(0, totalSegments - 1)
-            active[idx] = true
+    private fun showFrame() {
+        val time = SystemClock.uptimeMillis() - startedAt
+        if (mode == Mode.PULSE && time >= pulseDuration) {
+            stop()
+            onPulseFinished?.invoke()
+            return
+        }
+        alpha = alphaAt(time)
+        invalidate()
+        clock.postDelayed(nextFrame, untilNextFrame(time))
+    }
+
+    private fun alphaAt(time: Long): Float =
+        when {
+            mode == Mode.STEADY ->
+                ((time - STEADY_DELAY_MS) / FADE_MS.toFloat()).coerceIn(0f, 1f)
+            look.isPolice -> 1f
+            else -> EdgeLightRenderer.pulseAlpha(time / pulseDuration.toFloat(), pulseCount)
         }
 
-        pulseAnimator = ValueAnimator.ofFloat(0f, totalSegments.toFloat()).apply {
-            duration = totalPulseDuration
-            addUpdateListener { animator ->
-                val progress = animator.animatedValue as Float
-                val segmentIndex = progress.toInt().coerceIn(0, totalSegments - 1)
-                val fraction = progress - segmentIndex
-
-                if (active[segmentIndex]) {
-                    alpha = when {
-                        fraction < fadeFraction -> fraction / fadeFraction
-                        fraction > 1f - fadeFraction -> (1f - fraction) / fadeFraction
-                        else -> 1f
-                    }
-                } else {
-                    alpha = 0f
-                }
+    /** The always-on display is there for hours, so nothing is drawn more often than needed. */
+    private fun untilNextFrame(time: Long): Long =
+        when {
+            mode == Mode.STEADY && time < STEADY_DELAY_MS -> STEADY_DELAY_MS - time
+            mode == Mode.STEADY && time < STEADY_DELAY_MS + FADE_MS -> STEADY_FRAME_MS
+            look.isPolice -> {
+                val left = PoliceLight.untilNextFrame(look.police, scaled(time))
+                (left * 100L / look.speed).coerceIn(MIN_FRAME_MS, MAX_POLICE_FRAME_MS)
             }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    visible = false
-                    pulseAnimator = null
-                    stopRainbowAnimation()
-                    stopEffectAnimation()
-                    onPulseFinished?.invoke()
-                }
-
-                override fun onAnimationCancel(animation: Animator) {
-                    visible = false
-                    pulseAnimator = null
-                    stopRainbowAnimation()
-                    stopEffectAnimation()
-                    onPulseFinished?.invoke()
-                }
-            })
-            repeatCount = 0
-            start()
+            mode == Mode.PULSE -> PULSE_FRAME_MS
+            moves -> STEADY_FRAME_MS
+            else -> BURN_IN_FRAME_MS
         }
-    }
 
-    private fun stopPulse() {
-        pulseAnimator?.cancel()
-        pulseAnimator = null
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        stopRainbowAnimation()
-        stopEffectAnimation()
-        stopPulse()
-    }
+    private fun scaled(time: Long): Long = time.coerceAtLeast(0) * look.speed / 100
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (mode == Mode.OFF) return
+        val time = scaled(SystemClock.uptimeMillis() - startedAt)
+        val stroke = look.strokeWidth * density
+        val save = canvas.save()
+        if (mode == Mode.STEADY) {
+            val reach = (BURN_IN_DP * density).toInt()
+            canvas.translate(
+                (getBurnInOffset(reach * 2, true) - reach).toFloat(),
+                (getBurnInOffset(reach * 2, false) - reach).toFloat(),
+            )
+        }
+        if (look.isPolice) {
+            policeLight.setBounds(
+                width.toFloat(), height.toFloat(), cornerRadii[0], stroke, look.style != "default")
+            policeLight.setColors(look.policeLeft, look.policeRight)
+            policeLight.setGlow(look.glow / 100f)
+            policeLight.draw(canvas, look.police, time)
+        } else {
+            renderer.configure(
+                look.style, look.effect, stroke, look.length, look.size, look.density,
+                if (look.backwards) 1 else 0, look.glow * MAX_SPREAD / 100f, look.glow / 100f)
+            renderer.setColor(color, rainbow)
+            renderer.setBounds(width.toFloat(), height.toFloat(), cornerRadii)
+            renderer.draw(canvas, (time % CYCLE_MS) / CYCLE_MS.toFloat())
+        }
+        canvas.restoreToCount(save)
+    }
 
-        when (edgeStyle) {
-            STYLE_ROUNDED -> drawRoundedEdges(canvas)
-            else -> drawDefaultEdges(canvas)
+    private fun readCorners() {
+        val display = display ?: return
+        CORNERS.forEachIndexed { index, position ->
+            val radius = display.getRoundedCorner(position)?.radius?.toFloat() ?: fallbackRadius
+            cornerRadii[index * 2] = radius
+            cornerRadii[index * 2 + 1] = radius
         }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (useRainbowGradient) {
-            updateRainbowGradient()
-            invalidate()
-        }
+        readCorners()
     }
 
-    private fun drawDefaultEdges(canvas: Canvas) {
-        val halfStroke = edgePaint.strokeWidth / 2
-        edgePaint.strokeCap = Paint.Cap.BUTT
-
-        when (animationEffect) {
-            EFFECT_BREATHING -> applyBreathingEffect()
-            EFFECT_WAVE -> drawWaveEffect(canvas)
-            EFFECT_SPARKLE -> drawSparkleEffect(canvas)
-            EFFECT_CHASE -> drawChaseEffect(canvas)
-            EFFECT_COMET -> drawCometEffect(canvas)
-            else -> {
-                edgePaint.alpha = 255
-                edgePaint.maskFilter = null
-                canvas.drawLine(halfStroke, 0f, halfStroke, height.toFloat(), edgePaint)
-                canvas.drawLine(width - halfStroke, 0f, width - halfStroke, height.toFloat(), edgePaint)
-            }
-        }
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        readCorners()
+        onAttached?.invoke()
     }
 
-    private fun drawRoundedEdges(canvas: Canvas) {
-        val halfStroke = edgePaint.strokeWidth / 2
-        edgePaint.strokeCap = Paint.Cap.ROUND
-
-        roundedRect.set(
-            halfStroke,
-            halfStroke,
-            width.toFloat() - halfStroke,
-            height.toFloat() - halfStroke
-        )
-
-        roundedPath.reset()
-        roundedPath.addRoundRect(
-            roundedRect,
-            cornerRadius,
-            cornerRadius,
-            Path.Direction.CW
-        )
-
-        when (animationEffect) {
-            EFFECT_BREATHING -> {
-                applyBreathingEffect()
-                canvas.drawPath(roundedPath, edgePaint)
-            }
-            EFFECT_WAVE -> drawWaveEffectRounded(canvas)
-            EFFECT_SPARKLE -> drawSparkleEffectRounded(canvas)
-            EFFECT_CHASE -> drawChaseEffectRounded(canvas)
-            EFFECT_COMET -> drawCometEffectRounded(canvas)
-            else -> {
-                edgePaint.alpha = 255
-                edgePaint.maskFilter = null
-                canvas.drawPath(roundedPath, edgePaint)
-            }
-        }
+    override fun onDetachedFromWindow() {
+        stop()
+        super.onDetachedFromWindow()
     }
 
-    private fun applyBreathingEffect() {
-        val cycle = sin(effectProgress * 2 * PI).toFloat()
-        val normalizedCycle = (cycle + 1f) / 2f
-
-        edgePaint.alpha = (155 + (normalizedCycle * 100)).toInt().coerceIn(0, 255)
-        edgePaint.strokeWidth = (userStrokeWidth * resources.displayMetrics.density) * (0.7f + normalizedCycle * 0.6f)
-        edgePaint.maskFilter = null
-    }
-
-    private fun drawWaveEffect(canvas: Canvas) {
-        val halfStroke = edgePaint.strokeWidth / 2
-        val segments = 50
-        val waveHeight = width * 0.05f
-
-        edgePaint.alpha = 255
-        edgePaint.maskFilter = null
-
-        for (i in 0 until segments) {
-            val y1 = (i.toFloat() / segments) * height
-            val y2 = ((i + 1).toFloat() / segments) * height
-            val offset1 = sin((effectProgress * 2 * PI + (i.toFloat() / segments) * 2 * PI)).toFloat() * waveHeight
-            val offset2 = sin((effectProgress * 2 * PI + ((i + 1).toFloat() / segments) * 2 * PI)).toFloat() * waveHeight
-
-            canvas.drawLine(halfStroke + offset1, y1, halfStroke + offset2, y2, edgePaint)
-        }
-
-        for (i in 0 until segments) {
-            val y1 = (i.toFloat() / segments) * height
-            val y2 = ((i + 1).toFloat() / segments) * height
-            val offset1 = sin((effectProgress * 2 * PI + (i.toFloat() / segments) * 2 * PI)).toFloat() * waveHeight
-            val offset2 = sin((effectProgress * 2 * PI + ((i + 1).toFloat() / segments) * 2 * PI)).toFloat() * waveHeight
-
-            canvas.drawLine(width - halfStroke + offset1, y1, width - halfStroke + offset2, y2, edgePaint)
-        }
-    }
-
-    private fun drawWaveEffectRounded(canvas: Canvas) {
-        edgePaint.alpha = 255
-        edgePaint.maskFilter = null
-
-        val measure = PathMeasure(roundedPath, false)
-        pathLength = measure.length
-        val segments = 100
-        val waveAmplitude = edgePaint.strokeWidth * 0.5f
-
-        val wavePath = Path()
-        for (i in 0..segments) {
-            val distance = (i.toFloat() / segments) * pathLength
-            val pos = FloatArray(2)
-            val tan = FloatArray(2)
-            measure.getPosTan(distance, pos, tan)
-
-            val waveOffset = sin((effectProgress * 2 * PI + (i.toFloat() / segments) * 4 * PI)).toFloat() * waveAmplitude
-            val normalX = -tan[1]
-            val normalY = tan[0]
-
-            val x = pos[0] + normalX * waveOffset
-            val y = pos[1] + normalY * waveOffset
-
-            if (i == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
-        }
-
-        canvas.drawPath(wavePath, edgePaint)
-    }
-
-    private fun drawSparkleEffect(canvas: Canvas) {
-        val halfStroke = edgePaint.strokeWidth / 2
-        edgePaint.alpha = 100
-        edgePaint.maskFilter = null
-
-        canvas.drawLine(halfStroke, 0f, halfStroke, height.toFloat(), edgePaint)
-        canvas.drawLine(width - halfStroke, 0f, width - halfStroke, height.toFloat(), edgePaint)
-
-        sparkles.removeAll { it.lifetime <= 0f }
-
-        if (sparkles.size < 15 && Random.nextFloat() < 0.3f) {
-            val isLeft = Random.nextBoolean()
-            sparkles.add(
-                Sparkle(
-                    x = if (isLeft) halfStroke else width - halfStroke,
-                    y = Random.nextFloat() * height,
-                    lifetime = 1f,
-                    maxSize = edgePaint.strokeWidth * (2f + Random.nextFloat() * 2f)
-                )
-            )
-        }
-
-        val sparklePaint = Paint(edgePaint).apply { strokeCap = Paint.Cap.ROUND }
-        sparkles.forEach { sparkle ->
-            sparkle.lifetime -= 0.03f
-            val alpha = (sparkle.lifetime * 255).toInt().coerceIn(0, 255)
-            val size = sparkle.maxSize * sin(sparkle.lifetime * PI).toFloat()
-
-            sparklePaint.alpha = alpha
-            sparklePaint.strokeWidth = size
-            canvas.drawPoint(sparkle.x, sparkle.y, sparklePaint)
-        }
-    }
-
-    private fun drawSparkleEffectRounded(canvas: Canvas) {
-        edgePaint.alpha = 100
-        edgePaint.maskFilter = null
-        canvas.drawPath(roundedPath, edgePaint)
-
-        val measure = PathMeasure(roundedPath, false)
-        pathLength = measure.length
-
-        sparkles.removeAll { it.lifetime <= 0f }
-
-        if (sparkles.size < 20 && Random.nextFloat() < 0.3f) {
-            val distance = Random.nextFloat() * pathLength
-            val pos = FloatArray(2)
-            measure.getPosTan(distance, pos, null)
-
-            sparkles.add(
-                Sparkle(
-                    x = pos[0],
-                    y = pos[1],
-                    lifetime = 1f,
-                    maxSize = edgePaint.strokeWidth * (2f + Random.nextFloat() * 2f)
-                )
-            )
-        }
-
-        val sparklePaint = Paint(edgePaint).apply { strokeCap = Paint.Cap.ROUND }
-        sparkles.forEach { sparkle ->
-            sparkle.lifetime -= 0.03f
-            val alpha = (sparkle.lifetime * 255).toInt().coerceIn(0, 255)
-            val size = sparkle.maxSize * sin(sparkle.lifetime * PI).toFloat()
-
-            sparklePaint.alpha = alpha
-            sparklePaint.strokeWidth = size
-            canvas.drawPoint(sparkle.x, sparkle.y, sparklePaint)
-        }
-    }
-
-    private fun drawChaseEffect(canvas: Canvas) {
-        val halfStroke = edgePaint.strokeWidth / 2
-        val segmentLength = height * 0.15f
-        val numChasers = 3
-
-        edgePaint.alpha = 50
-        edgePaint.maskFilter = null
-        canvas.drawLine(halfStroke, 0f, halfStroke, height.toFloat(), edgePaint)
-        canvas.drawLine(width - halfStroke, 0f, width - halfStroke, height.toFloat(), edgePaint)
-
-        for (i in 0 until numChasers) {
-            val offset = (effectProgress + i.toFloat() / numChasers) % 1f
-            val centerY = offset * height
-
-            val gradient = LinearGradient(
-                0f, centerY - segmentLength,
-                0f, centerY + segmentLength,
-                intArrayOf(
-                    0x00000000 or (edgePaint.color and 0x00FFFFFF),
-                    edgePaint.color,
-                    0x00000000 or (edgePaint.color and 0x00FFFFFF)
-                ),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP
-            )
-
-            val chaserPaint = Paint(edgePaint).apply {
-                shader = gradient
-                alpha = 255
-            }
-
-            canvas.drawLine(
-                halfStroke,
-                (centerY - segmentLength).coerceAtLeast(0f),
-                halfStroke,
-                (centerY + segmentLength).coerceAtMost(height.toFloat()),
-                chaserPaint
-            )
-            canvas.drawLine(
-                width - halfStroke,
-                (centerY - segmentLength).coerceAtLeast(0f),
-                width - halfStroke,
-                (centerY + segmentLength).coerceAtMost(height.toFloat()),
-                chaserPaint
-            )
-        }
-    }
-
-    private fun drawChaseEffectRounded(canvas: Canvas) {
-        edgePaint.alpha = 50
-        edgePaint.maskFilter = null
-        canvas.drawPath(roundedPath, edgePaint)
-
-        val measure = PathMeasure(roundedPath, false)
-        pathLength = measure.length
-        val segmentLength = pathLength * 0.15f
-        val numChasers = 3
-
-        for (i in 0 until numChasers) {
-            val offset = (effectProgress + i.toFloat() / numChasers) % 1f
-            val centerDistance = offset * pathLength
-
-            val chaserPath = Path()
-            val startDist = (centerDistance - segmentLength).coerceAtLeast(0f)
-            val endDist = (centerDistance + segmentLength).coerceAtMost(pathLength)
-
-            measure.getSegment(startDist, endDist, chaserPath, true)
-
-            val chaserPaint = Paint(edgePaint).apply { alpha = 255 }
-            canvas.drawPath(chaserPath, chaserPaint)
-        }
-    }
-
-    private fun drawCometEffect(canvas: Canvas) {
-        val halfStroke = edgePaint.strokeWidth / 2
-        val tailLength = height * 0.25f
-
-        edgePaint.alpha = 30
-        edgePaint.maskFilter = null
-        canvas.drawLine(halfStroke, 0f, halfStroke, height.toFloat(), edgePaint)
-        canvas.drawLine(width - halfStroke, 0f, width - halfStroke, height.toFloat(), edgePaint)
-
-        val cometY = effectProgress * height
-
-        val gradient = LinearGradient(
-            0f,
-            (cometY - tailLength).coerceAtLeast(0f),
-            0f,
-            cometY,
-            intArrayOf(0x00000000 or (edgePaint.color and 0x00FFFFFF), edgePaint.color),
-            null,
-            Shader.TileMode.CLAMP
-        )
-
-        val cometPaint = Paint(edgePaint).apply {
-            shader = gradient
-            alpha = 255
-            strokeWidth = edgePaint.strokeWidth * 1.5f
-        }
-
-        canvas.drawLine(
-            halfStroke,
-            (cometY - tailLength).coerceAtLeast(0f),
-            halfStroke,
-            cometY,
-            cometPaint
-        )
-        canvas.drawLine(
-            width - halfStroke,
-            (cometY - tailLength).coerceAtLeast(0f),
-            width - halfStroke,
-            cometY,
-            cometPaint
-        )
-    }
-
-    private fun drawCometEffectRounded(canvas: Canvas) {
-        edgePaint.alpha = 30
-        edgePaint.maskFilter = null
-        canvas.drawPath(roundedPath, edgePaint)
-
-        val measure = PathMeasure(roundedPath, false)
-        pathLength = measure.length
-        val tailLength = pathLength * 0.2f
-        val cometDistance = effectProgress * pathLength
-
-        val cometPath = Path()
-        val startDist = (cometDistance - tailLength).coerceAtLeast(0f)
-        measure.getSegment(startDist, cometDistance, cometPath, true)
-
-        val cometPaint = Paint(edgePaint).apply {
-            alpha = 255
-            strokeWidth = edgePaint.strokeWidth * 1.5f
-        }
-        canvas.drawPath(cometPath, cometPaint)
-    }
-
-    private fun updateRainbowGradient() {
-        if (width == 0 || height == 0) {
-            post { _updateRainbowGradient() }
-        } else {
-            _updateRainbowGradient()
-        }
-    }
-
-    private fun _updateRainbowGradient() {
-        edgePaint.shader = when (edgeStyle) {
-            STYLE_ROUNDED -> {
-                val matrix = Matrix()
-                matrix.postRotate(rainbowRotation, width / 2f, height / 2f)
-                SweepGradient(width / 2f, height / 2f, RAINBOW, null).also {
-                    it.setLocalMatrix(matrix)
-                }
-            }
-            else -> {
-                val offset = (rainbowRotation / 360f) * height
-                LinearGradient(
-                    0f, -offset, 0f, height.toFloat() - offset,
-                    RAINBOW, null, Shader.TileMode.REPEAT
-                )
-            }
-        }
-    }
-
-    private fun startRainbowAnimation() {
-        if (!useRainbowGradient || edgePaint.shader == null) return
-        if (animationEffect in MOVING_EFFECT) return
-        if (rainbowAnimator?.isRunning == true) return
-
-        rainbowAnimator = ValueAnimator.ofFloat(0f, 360f).apply {
-            duration = totalPulseDuration
-            repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.RESTART
-            interpolator = android.view.animation.LinearInterpolator()
-            addUpdateListener { animator ->
-                rainbowRotation = animator.animatedValue as Float
-                _updateRainbowGradient()
-                invalidate()
-            }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    rainbowAnimator = null
-                    rainbowRotation = 0f
-                }
-
-                override fun onAnimationCancel(animation: Animator) {
-                    rainbowAnimator = null
-                    rainbowRotation = 0f
-                }
-            })
-            start()
-        }
-    }
-
-    private fun stopRainbowAnimation() {
-        rainbowAnimator?.cancel()
-        rainbowAnimator = null
-        rainbowRotation = 0f
-    }
-
-    private fun startEffectAnimation() {
-        if (animationEffect == EFFECT_NONE) return
-        if (effectAnimator?.isRunning == true) return
-
-        val duration = when (animationEffect) {
-            EFFECT_BREATHING -> 3000L
-            EFFECT_WAVE -> 2000L
-            EFFECT_SPARKLE -> 100L
-            EFFECT_CHASE -> 2500L
-            EFFECT_COMET -> 2000L
-            else -> 2000L
-        }
-
-        effectAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            this.duration = duration
-            repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.RESTART
-            interpolator = android.view.animation.LinearInterpolator()
-            addUpdateListener { animator ->
-                effectProgress = animator.animatedValue as Float
-                invalidate()
-            }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    effectAnimator = null
-                    effectProgress = 0f
-                    sparkles.clear()
-                }
-
-                override fun onAnimationCancel(animation: Animator) {
-                    effectAnimator = null
-                    effectProgress = 0f
-                    sparkles.clear()
-                }
-            })
-            start()
-        }
-    }
-
-    private fun stopEffectAnimation() {
-        effectAnimator?.cancel()
-        effectAnimator = null
-        effectProgress = 0f
-        sparkles.clear()
-    }
-
-    private data class Sparkle(
-        var x: Float,
-        var y: Float,
-        var lifetime: Float,
-        val maxSize: Float
-    )
-
-    companion object {
-        const val STYLE_DEFAULT = "default"
-        const val STYLE_ROUNDED = "rounded"
-        const val COLOR_RAINBOW = -1
-        const val EFFECT_NONE = "none"
-        const val EFFECT_BREATHING = "breathing"
-        const val EFFECT_WAVE = "wave"
-        const val EFFECT_SPARKLE = "sparkle"
-        const val EFFECT_CHASE = "chase"
-        const val EFFECT_COMET = "comet"
-        private val MOVING_EFFECT = arrayOf(EFFECT_WAVE, EFFECT_SPARKLE, EFFECT_CHASE, EFFECT_COMET)
-        private val RAINBOW = intArrayOf(
-            0xFFFF0000.toInt(), 0xFFFF7F00.toInt(), 0xFFFFFF00.toInt(),
-            0xFF00FF00.toInt(), 0xFF0000FF.toInt(), 0xFF4B0082.toInt(),
-            0xFF9400D3.toInt(), 0xFFFF0000.toInt()
+    private companion object {
+        /** One round of the designs at normal speed. */
+        const val CYCLE_MS = 2000L
+        const val MAX_SPREAD = 0.4f
+        /** The screen goes dark first. */
+        const val STEADY_DELAY_MS = 700L
+        const val FADE_MS = 400L
+        const val PULSE_FRAME_MS = 8L
+        const val STEADY_FRAME_MS = 33L
+        const val MIN_FRAME_MS = 16L
+        const val MAX_POLICE_FRAME_MS = 2000L
+        const val BURN_IN_FRAME_MS = 60_000L
+        const val BURN_IN_DP = 2
+        val CORNERS = intArrayOf(
+            RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT,
+            RoundedCorner.POSITION_BOTTOM_RIGHT, RoundedCorner.POSITION_BOTTOM_LEFT,
         )
     }
 }

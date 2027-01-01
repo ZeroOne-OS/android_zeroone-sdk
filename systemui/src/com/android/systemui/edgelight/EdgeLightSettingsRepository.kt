@@ -15,112 +15,146 @@
  */
 package com.android.systemui.edgelight
 
-import android.content.ContentResolver
 import android.content.Context
 import android.database.ContentObserver
 import android.graphics.Color
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.UserHandle
 import android.provider.Settings
+import com.android.internal.graphics.EdgeLightRenderer
+import com.android.internal.graphics.PoliceLight
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 data class EdgeLightSettings(
     val isEnabled: Boolean,
     val inGameEnabled: Boolean,
+    /** When a notification arrives while the phone sleeps. */
+    val onNotification: Boolean,
+    /** When the user checks the phone with a tap, a double tap or by lifting it. */
+    val onCheck: Boolean,
+    /** When a notification arrives while the phone is in use. */
+    val whileInUse: Boolean,
+    /** One of the AOD_ values: whether the light stays on with the always-on display. */
+    val aodMode: Int,
+    /** For how many seconds, 0 for as long as the always-on display is there. */
+    val aodSeconds: Int,
     val colorMode: String,
     val customColor: Int,
     val pulseCount: Int,
-    val strokeWidth: Int,
-    val edgeStyle: String,
-    val animationEffect: String
+    val look: EdgeLightLook,
 )
 
+/** Everything about the picture itself. */
+data class EdgeLightLook(
+    val strokeWidth: Int = 8,
+    val style: String = "default",
+    val effect: String = "none",
+    val speed: Int = 100,
+    val glow: Int = 0,
+    val length: Int = 35,
+    val size: Int = 30,
+    val density: Int = 50,
+    val backwards: Boolean = false,
+    /** A style of [PoliceLight], which goes before the style, the effect and the color. */
+    val police: Int = PoliceLight.OFF,
+    val policeLeft: Int = Color.RED,
+    val policeRight: Int = POLICE_BLUE,
+) {
+    val isPolice: Boolean
+        get() = PoliceLight.isStyle(police)
+}
+
+const val AOD_OFF = 0
+const val AOD_ALWAYS = 1
+const val AOD_WAITING_NOTIFICATIONS = 2
+
+private const val POLICE_BLUE = 0xFF0030FF.toInt()
+
 class EdgeLightSettingsRepository(context: Context) {
+    private val resolver = context.contentResolver
 
-    private val resolver: ContentResolver = context.contentResolver
+    val settingsFlow: Flow<EdgeLightSettings> =
+        callbackFlow {
+            val observer =
+                object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        trySend(currentSettings())
+                    }
+                }
+            KEYS.forEach {
+                resolver.registerContentObserver(
+                    Settings.System.getUriFor(it), false, observer, UserHandle.USER_ALL)
+            }
+            trySend(currentSettings())
+            awaitClose { resolver.unregisterContentObserver(observer) }
+        }.conflate().distinctUntilChanged()
 
-    private val DEFAULT_CUSTOM_COLOR = Color.WHITE
-
-    val settingsFlow: Flow<EdgeLightSettings> = combine(
-        observeSettingInt(SETTING_ENABLED, 0),
-        observeSettingInt(SETTING_IN_GAME, 0),
-        observeSettingString(SETTING_COLOR_MODE, "accent"),
-        observeSettingInt(SETTING_CUSTOM_COLOR, DEFAULT_CUSTOM_COLOR),
-        observeSettingInt(SETTING_PULSE_COUNT, 3),
-        observeSettingInt(SETTING_STROKE_WIDTH, 8),
-        observeSettingString(SETTING_EDGE_STYLE, "default"),
-        observeSettingString(SETTING_ANIMATION_EFFECT, "none")
-    ) { flows: Array<Any?> ->
-        val enabled = flows[0] as Int
-        val inGame = flows[1] as Int
-        val mode = flows[2] as String
-        val color = flows[3] as Int
-        val pulses = flows[4] as Int
-        val width = flows[5] as Int
-        val style = flows[6] as String
-        val effect = flows[7] as String
-
-        val pulsesClamped = pulses.coerceIn(1, 5)
-        val widthClamped = width.coerceIn(2, 32)
-        EdgeLightSettings(
-            enabled == 1,
-            inGame == 1,
-            mode,
-            color,
-            pulsesClamped,
-            widthClamped,
-            style,
-            effect
-        )
-    }.distinctUntilChanged()
-
-    fun currentSettings(): EdgeLightSettings = EdgeLightSettings(
-        isEnabled = Settings.System.getIntForUser(resolver, SETTING_ENABLED, 0, UserHandle.USER_CURRENT) == 1,
-        inGameEnabled = Settings.System.getIntForUser(resolver, SETTING_IN_GAME, 0, UserHandle.USER_CURRENT) == 1,
-        colorMode = Settings.System.getStringForUser(resolver, SETTING_COLOR_MODE, UserHandle.USER_CURRENT) ?: "accent",
-        customColor = Settings.System.getIntForUser(resolver, SETTING_CUSTOM_COLOR, DEFAULT_CUSTOM_COLOR, UserHandle.USER_CURRENT),
-        pulseCount = Settings.System.getIntForUser(resolver, SETTING_PULSE_COUNT, 3, UserHandle.USER_CURRENT),
-        strokeWidth = Settings.System.getIntForUser(resolver, SETTING_STROKE_WIDTH, 8, UserHandle.USER_CURRENT),
-        edgeStyle = Settings.System.getStringForUser(resolver, SETTING_EDGE_STYLE, UserHandle.USER_CURRENT) ?: "default",
-        animationEffect = Settings.System.getStringForUser(resolver, SETTING_ANIMATION_EFFECT, UserHandle.USER_CURRENT) ?: "none"
+    fun currentSettings() = EdgeLightSettings(
+        isEnabled = on(Settings.System.EDGE_LIGHT_ENABLED, false),
+        inGameEnabled = on(Settings.System.EDGE_LIGHT_IN_GAME, false),
+        onNotification = on(Settings.System.EDGE_LIGHT_ON_NOTIFICATION, true),
+        onCheck = on(Settings.System.EDGE_LIGHT_ON_CHECK, true),
+        whileInUse = on(Settings.System.EDGE_LIGHT_WHILE_IN_USE, false),
+        aodMode = int(Settings.System.EDGE_LIGHT_AOD, AOD_OFF),
+        aodSeconds = int(Settings.System.EDGE_LIGHT_AOD_SECONDS, 0).coerceAtLeast(0),
+        colorMode = string(Settings.System.EDGE_LIGHT_COLOR_MODE, "accent"),
+        customColor = int(Settings.System.EDGE_LIGHT_CUSTOM_COLOR, Color.WHITE),
+        pulseCount = int(Settings.System.EDGE_LIGHT_PULSE_COUNT, 3).coerceIn(1, 5),
+        look = EdgeLightLook(
+            strokeWidth = int(Settings.System.EDGE_LIGHT_STROKE_WIDTH, 8).coerceIn(2, 32),
+            style = EdgeLightRenderer.normalizeStyle(
+                string(Settings.System.EDGE_LIGHT_STYLE, "default")),
+            effect = EdgeLightRenderer.normalizeEffect(
+                string(Settings.System.EDGE_LIGHT_ANIMATION_EFFECT, "none")),
+            speed = int(Settings.System.EDGE_LIGHT_SPEED, 100).coerceIn(25, 200),
+            glow = int(Settings.System.EDGE_LIGHT_GLOW, 0).coerceIn(0, 100),
+            length = int(Settings.System.EDGE_LIGHT_DESIGN_LENGTH, 35).coerceIn(5, 100),
+            size = int(Settings.System.EDGE_LIGHT_DESIGN_SIZE, 30).coerceIn(5, 100),
+            density = int(Settings.System.EDGE_LIGHT_DESIGN_DENSITY, 50).coerceIn(10, 100),
+            backwards = on(Settings.System.EDGE_LIGHT_BACKWARDS, false),
+            police = int(Settings.System.EDGE_LIGHT_POLICE_STYLE, PoliceLight.OFF),
+            policeLeft = int(Settings.System.EDGE_LIGHT_POLICE_LEFT, Color.RED),
+            policeRight = int(Settings.System.EDGE_LIGHT_POLICE_RIGHT, POLICE_BLUE),
+        ),
     )
 
-    private fun observeSettingInt(key: String, default: Int): Flow<Int> = callbackFlow {
-        val uri = Settings.System.getUriFor(key)
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean, uri: Uri?) {
-                trySend(Settings.System.getIntForUser(resolver, key, default, UserHandle.USER_CURRENT))
-            }
-        }
-        resolver.registerContentObserver(uri, false, observer)
-        trySend(Settings.System.getIntForUser(resolver, key, default, UserHandle.USER_CURRENT))
-        awaitClose { resolver.unregisterContentObserver(observer) }
-    }.distinctUntilChanged()
+    private fun int(key: String, default: Int): Int =
+        Settings.System.getIntForUser(resolver, key, default, UserHandle.USER_CURRENT)
 
-    private fun observeSettingString(key: String, default: String): Flow<String> = callbackFlow {
-        val uri = Settings.System.getUriFor(key)
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean, uri: Uri?) {
-                trySend(Settings.System.getStringForUser(resolver, key, UserHandle.USER_CURRENT) ?: default)
-            }
-        }
-        resolver.registerContentObserver(uri, false, observer)
-        trySend(Settings.System.getStringForUser(resolver, key, UserHandle.USER_CURRENT) ?: default)
-        awaitClose { resolver.unregisterContentObserver(observer) }
-    }.distinctUntilChanged()
+    private fun on(key: String, default: Boolean): Boolean = int(key, if (default) 1 else 0) == 1
 
-    companion object {
-        private const val SETTING_ENABLED = Settings.System.EDGE_LIGHT_ENABLED
-        private const val SETTING_IN_GAME = Settings.System.EDGE_LIGHT_IN_GAME
-        private const val SETTING_COLOR_MODE = Settings.System.EDGE_LIGHT_COLOR_MODE
-        private const val SETTING_CUSTOM_COLOR = Settings.System.EDGE_LIGHT_CUSTOM_COLOR
-        private const val SETTING_PULSE_COUNT = Settings.System.EDGE_LIGHT_PULSE_COUNT
-        private const val SETTING_STROKE_WIDTH = Settings.System.EDGE_LIGHT_STROKE_WIDTH
-        private const val SETTING_EDGE_STYLE = Settings.System.EDGE_LIGHT_STYLE
-        private const val SETTING_ANIMATION_EFFECT = Settings.System.EDGE_LIGHT_ANIMATION_EFFECT
+    private fun string(key: String, default: String): String =
+        Settings.System.getStringForUser(resolver, key, UserHandle.USER_CURRENT) ?: default
+
+    private companion object {
+        val KEYS = arrayOf(
+            Settings.System.EDGE_LIGHT_ENABLED,
+            Settings.System.EDGE_LIGHT_IN_GAME,
+            Settings.System.EDGE_LIGHT_ON_NOTIFICATION,
+            Settings.System.EDGE_LIGHT_ON_CHECK,
+            Settings.System.EDGE_LIGHT_WHILE_IN_USE,
+            Settings.System.EDGE_LIGHT_AOD,
+            Settings.System.EDGE_LIGHT_AOD_SECONDS,
+            Settings.System.EDGE_LIGHT_COLOR_MODE,
+            Settings.System.EDGE_LIGHT_CUSTOM_COLOR,
+            Settings.System.EDGE_LIGHT_PULSE_COUNT,
+            Settings.System.EDGE_LIGHT_STROKE_WIDTH,
+            Settings.System.EDGE_LIGHT_STYLE,
+            Settings.System.EDGE_LIGHT_ANIMATION_EFFECT,
+            Settings.System.EDGE_LIGHT_SPEED,
+            Settings.System.EDGE_LIGHT_GLOW,
+            Settings.System.EDGE_LIGHT_DESIGN_LENGTH,
+            Settings.System.EDGE_LIGHT_DESIGN_SIZE,
+            Settings.System.EDGE_LIGHT_DESIGN_DENSITY,
+            Settings.System.EDGE_LIGHT_BACKWARDS,
+            Settings.System.EDGE_LIGHT_POLICE_STYLE,
+            Settings.System.EDGE_LIGHT_POLICE_LEFT,
+            Settings.System.EDGE_LIGHT_POLICE_RIGHT,
+        )
     }
 }
