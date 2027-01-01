@@ -2093,4 +2093,94 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String ONLINE_WALLPAPER_NOW = "online_wallpaper_now";
+
+    /**
+     * Whether the edge light is on when a notification arrives while the phone sleeps.
+     * 1 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_ON_NOTIFICATION = "edge_light_on_notification";
+
+    /**
+     * Whether the edge light is on when the user checks the phone with a tap, a double tap or by
+     * lifting it. 1 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_ON_CHECK = "edge_light_on_check";
+
+    /**
+     * Whether the edge light is on when a notification arrives while the phone is in use.
+     * 0 by default.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_WHILE_IN_USE = "edge_light_while_in_use";
+
+    /**
+     * Whether the edge light stays on with the always-on display.
+     * 0: no (default), 1: always, 2: while notifications are waiting.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_AOD = "edge_light_aod";
+
+    /**
+     * For how many seconds {@link #EDGE_LIGHT_AOD} keeps the light on, 0 (default) for as long as
+     * the always-on display is there.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_AOD_SECONDS = "edge_light_aod_seconds";
+
+    /**
+     * Speed of the edge light in percent, 25 to 200.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_SPEED = "edge_light_speed";
+
+    /**
+     * How far the edge light shines into the screen, 0 (default) to 100.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_GLOW = "edge_light_glow";
+
+    /**
+     * Length of the lights in the designs of the edge light, 5 to 100.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_DESIGN_LENGTH = "edge_light_design_length";
+
+    /**
+     * Size of the lights in the designs of the edge light, 5 to 100.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_DESIGN_SIZE = "edge_light_design_size";
+
+    /**
+     * How many lights the designs of the edge light have, 10 to 100.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_DESIGN_DENSITY = "edge_light_design_density";
+
+    /**
+     * Whether the designs of the edge light run the other way round.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_BACKWARDS = "edge_light_backwards";
+
+    /**
+     * Emergency lights as the edge light, one of the styles of
+     * com.android.internal.graphics.PoliceLight. 0 (default) for none.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_POLICE_STYLE = "edge_light_police_style";
+
+    /**
+     * Color of the emergency lights on the left side.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_POLICE_LEFT = "edge_light_police_left";
+
+    /**
+     * Color of the emergency lights on the right side.
+     */
+    @Hide
+    public static final String EDGE_LIGHT_POLICE_RIGHT = "edge_light_police_right";
 }

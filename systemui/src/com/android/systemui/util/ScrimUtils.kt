@@ -149,6 +149,15 @@ class ScrimUtils private constructor() {
         }
     }
 
+    /** Why the ambient display lights up, one of DozeLog.PULSE_REASON_ or REASON_SENSOR_. */
+    @Volatile var pulseReason: Int = -1
+        private set
+
+    fun setPulsing(pulsing: Boolean, reason: Int) {
+        pulseReason = reason
+        setPulsing(pulsing)
+    }
+
     fun setPulsing(pulsing: Boolean) {
         if (mPulsing.getAndSet(pulsing) != pulsing) {
             listeners.notify { it.setPulsing(pulsing) }

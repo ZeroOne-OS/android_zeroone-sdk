@@ -370,6 +370,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/Centr
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.statusbar.phone.ZeroOneStatusBarBrightness	3	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java	com.android.systemui.statusbar.policy.BurnInProtectionController	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkIconDispatcherImpl.java	com.android.systemui.statusbar.phone.StatusBarIconTintHelper	4	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DozeParameters.java	com.android.systemui.edgelight.EdgeLightViewController	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DozeServiceHost.java	com.android.systemui.util.ScrimUtils	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java	com.android.systemui.statusbar.phone.StatusBarIconTintHelper	5	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java	com.android.systemui.statusbar.policy.Offset	2	0
@@ -711,6 +712,8 @@ packages/apps/Settings/src/com/android/settings/wifi/tether/WifiTetherSettings.j
 packages/apps/Settings/src/com/android/settings/wifi/tether/WifiTetherSettings.java	com.android.settings.wifi.tether.WifiTetherHiddenSsidPreferenceController	5	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/data/ChargingHistoryStore.kt	com.android.server.ZeroOneChargingHistoryRecorder	1	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/data/HubSettings.kt	com.android.internal.util.VerifiedBootState	2	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.EdgeLightRenderer	1	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.PoliceLight	3	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/SettingsStyleScreen.kt	org.zeroone.settings.ZeroOneHome	1	0
 unknown	android.Manifest
 unknown	android.annotation.FlaggedApi
