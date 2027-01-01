@@ -26,6 +26,7 @@ import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import com.android.internal.graphics.EdgeLightRenderer
 import com.android.internal.graphics.PoliceLight
+import com.android.internal.graphics.SideLight
 import com.android.systemui.doze.util.getBurnInOffset
 import com.android.systemui.res.R
 
@@ -38,6 +39,7 @@ class EdgeLightView(context: Context) : FrameLayout(context) {
 
     private val renderer = EdgeLightRenderer()
     private val policeLight = PoliceLight()
+    private val sideLight = SideLight()
     private val clock = Handler(Looper.getMainLooper())
     private val nextFrame = Runnable { showFrame() }
     private val density = resources.displayMetrics.density
@@ -67,6 +69,21 @@ class EdgeLightView(context: Context) : FrameLayout(context) {
             redraw()
         }
 
+    /** Of the two lights that have a color each. */
+    var leftColor = Color.WHITE
+        set(value) {
+            if (field == value) return
+            field = value
+            redraw()
+        }
+
+    var rightColor = Color.WHITE
+        set(value) {
+            if (field == value) return
+            field = value
+            redraw()
+        }
+
     var rainbow = false
         set(value) {
             if (field == value) return
@@ -86,7 +103,7 @@ class EdgeLightView(context: Context) : FrameLayout(context) {
 
     /** Whether the picture moves, so that something has to draw it all the time. */
     val moves: Boolean
-        get() = look.isPolice || rainbow || look.effect != "none" ||
+        get() = look.isPolice || look.isSides || rainbow || look.effect != "none" ||
             EdgeLightRenderer.isDesign(look.style)
 
     init {
@@ -155,6 +172,8 @@ class EdgeLightView(context: Context) : FrameLayout(context) {
             mode == Mode.STEADY ->
                 ((time - STEADY_DELAY_MS) / FADE_MS.toFloat()).coerceIn(0f, 1f)
             look.isPolice -> 1f
+            // They come and go by themselves, only the last round may end too early
+            look.isSides -> ((pulseDuration - time) / FADE_MS.toFloat()).coerceIn(0f, 1f)
             else -> EdgeLightRenderer.pulseAlpha(time / pulseDuration.toFloat(), pulseCount)
         }
 
@@ -187,12 +206,22 @@ class EdgeLightView(context: Context) : FrameLayout(context) {
                 (getBurnInOffset(reach * 2, false) - reach).toFloat(),
             )
         }
+        if (look.isSides) {
+            sideLight.setBounds(
+                width.toFloat(), height.toFloat(), look.sides,
+                look.left.reach / 100f, look.right.reach / 100f)
+        }
         if (look.isPolice) {
+            policeLight.setShape(if (look.isSides) sideLight else null)
             policeLight.setBounds(
                 width.toFloat(), height.toFloat(), cornerRadii[0], stroke, look.style != "default")
             policeLight.setColors(look.policeLeft, look.policeRight)
             policeLight.setGlow(look.glow / 100f)
             policeLight.draw(canvas, look.police, time)
+        } else if (look.isSides) {
+            sideLight.draw(
+                canvas, time, leftColor, rightColor, look.left.durationMs, look.right.durationMs,
+                look.left.reverses, look.right.reverses)
         } else {
             renderer.configure(
                 look.style, look.effect, stroke, look.length, look.size, look.density,
@@ -203,6 +232,9 @@ class EdgeLightView(context: Context) : FrameLayout(context) {
         }
         canvas.restoreToCount(save)
     }
+
+    /** A layer of its own, which alpha would need, would keep [SideLight] from the clock below. */
+    override fun hasOverlappingRendering(): Boolean = !look.isSides
 
     private fun readCorners() {
         val display = display ?: return

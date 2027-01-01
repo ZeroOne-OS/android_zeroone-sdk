@@ -150,13 +150,16 @@ constructor(
         view.look = currentSettings.look
         view.pulseCount = currentSettings.pulseCount
         view.rainbow = currentSettings.colorMode == COLOR_MODE_RAINBOW
-        view.color = getColor()
+        view.color = getColor(currentSettings.colorMode, currentSettings.customColor)
+        val (left, right) = currentSettings.look.let { it.left to it.right }
+        view.leftColor = getColor(left.colorMode, left.customColor)
+        view.rightColor = getColor(right.colorMode, right.customColor)
     }
 
-    private fun getColor(): Int {
+    private fun getColor(mode: String, customColor: Int): Int {
         val accent = Utils.getColorAccentDefaultColor(context)
-        return when (currentSettings.colorMode) {
-            COLOR_MODE_CUSTOM -> currentSettings.customColor
+        return when (mode) {
+            COLOR_MODE_CUSTOM -> customColor
             COLOR_MODE_WALLPAPER ->
                 wallpaperManager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
                     ?.primaryColor?.toArgb() ?: accent

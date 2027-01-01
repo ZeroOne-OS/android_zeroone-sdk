@@ -42,7 +42,7 @@ public final class PoliceLight {
     private static final int BEACON_MS = 1600;
     private static final int RUNNING_MS = 900;
     /** How many lights a side has in the styles that move. */
-    private static final int LIGHTS = 24;
+    private static final int LIGHTS = 40;
     private static final int SMOOTH_FRAME_MS = 33;
 
     // Milliseconds, then the light of the left side (upper, lower) and of the right one.
@@ -89,6 +89,8 @@ public final class PoliceLight {
     private float mStroke;
     private boolean mFrame;
     private float mGlow;
+    /** Takes the place of the line along the edge when it is not null. */
+    private SideLight mShape;
     private int mLeftColor = 0xFFFF0000;
     private int mRightColor = 0xFF0030FF;
 
@@ -131,6 +133,11 @@ public final class PoliceLight {
         mGlow = Math.max(0, Math.min(1, glow));
     }
 
+    /** The lights get the shape of a {@link SideLight}, or are lines again with null. */
+    public void setShape(SideLight shape) {
+        mShape = shape;
+    }
+
     /** @param time in milliseconds since the light is on, already with the speed of the user */
     public void draw(Canvas canvas, int style, long time) {
         if (!isStyle(style) || mWidth <= 0 || mHeight <= 0) return;
@@ -146,7 +153,8 @@ public final class PoliceLight {
                 final int[] step = step(stepsOf(shown), time, null);
                 for (int half = 0; half < mHalves.length; half++) {
                     if (step[half + 1] != 0) {
-                        drawLight(canvas, mHalves[half], colorOf(step[half + 1]), 1);
+                        drawLight(canvas, mHalves[half], half / 2, half % 2, 2,
+                                colorOf(step[half + 1]), 1);
                     }
                 }
         }
@@ -196,8 +204,8 @@ public final class PoliceLight {
                 final float place = side == 1 ? down : 1 - down;
                 final float first = beam(place - turn);
                 final float second = beam(place - turn - 0.5f);
-                drawLight(canvas, mLights[side][i], first > second ? mLeftColor : mRightColor,
-                        Math.max(first, second));
+                drawLight(canvas, mLights[side][i], side, i, LIGHTS,
+                        first > second ? mLeftColor : mRightColor, Math.max(first, second));
             }
         }
     }
@@ -215,14 +223,23 @@ public final class PoliceLight {
                 final float place = (side == 0 ? down : 1 - down) * 3 - moved;
                 final float wave = place - (float) Math.floor(place);
                 // Bright at the head, which goes forward, and dark behind it
-                drawLight(canvas, mLights[side][i], side == 0 ? mLeftColor : mRightColor,
-                        Math.max(0, wave * 1.8f - 0.8f));
+                drawLight(canvas, mLights[side][i], side, i, LIGHTS,
+                        side == 0 ? mLeftColor : mRightColor, Math.max(0, wave * 1.8f - 0.8f));
             }
         }
     }
 
-    private void drawLight(Canvas canvas, Path path, int color, float brightness) {
+    /** The light with this index, counted from above, of the {@code count} that a side has. */
+    private void drawLight(Canvas canvas, Path path, int side, int index, int count, int color,
+            float brightness) {
         if (brightness < 0.02f) return;
+        if (mShape != null) {
+            final int save = canvas.save();
+            canvas.clipRect(0, mHeight * index / count, mWidth, mHeight * (index + 1) / count);
+            mShape.draw(canvas, side, color, 1, brightness);
+            canvas.restoreToCount(save);
+            return;
+        }
         mPaint.setColor(color);
         if (mGlow > 0) {
             final float reach = Math.min(mWidth, mHeight) * 0.12f * mGlow;

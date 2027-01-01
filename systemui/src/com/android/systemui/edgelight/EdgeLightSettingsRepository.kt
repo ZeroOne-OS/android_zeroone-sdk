@@ -24,6 +24,7 @@ import android.os.UserHandle
 import android.provider.Settings
 import com.android.internal.graphics.EdgeLightRenderer
 import com.android.internal.graphics.PoliceLight
+import com.android.internal.graphics.SideLight
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -64,16 +65,35 @@ data class EdgeLightLook(
     val police: Int = PoliceLight.OFF,
     val policeLeft: Int = Color.RED,
     val policeRight: Int = POLICE_BLUE,
+    /** A style of [SideLight]. It goes before the style too, and police lights take its shape. */
+    val sides: Int = SideLight.OFF,
+    val left: SideLook = SideLook(),
+    val right: SideLook = SideLook(),
 ) {
+    val isSides: Boolean
+        get() = SideLight.isStyle(sides)
+
     val isPolice: Boolean
         get() = PoliceLight.isStyle(police)
 }
+
+/** One of the two lights of [SideLight]. */
+data class SideLook(
+    val colorMode: String = "accent",
+    val customColor: Int = SIDE_BLUE,
+    /** In percent of what the style allows. */
+    val reach: Int = 80,
+    val durationMs: Int = 2000,
+    /** It shrinks again instead of starting anew. */
+    val reverses: Boolean = false,
+)
 
 const val AOD_OFF = 0
 const val AOD_ALWAYS = 1
 const val AOD_WAITING_NOTIFICATIONS = 2
 
 private const val POLICE_BLUE = 0xFF0030FF.toInt()
+private const val SIDE_BLUE = 0xFF3980FF.toInt()
 
 class EdgeLightSettingsRepository(context: Context) {
     private val resolver = context.contentResolver
@@ -120,6 +140,23 @@ class EdgeLightSettingsRepository(context: Context) {
             police = int(Settings.System.EDGE_LIGHT_POLICE_STYLE, PoliceLight.OFF),
             policeLeft = int(Settings.System.EDGE_LIGHT_POLICE_LEFT, Color.RED),
             policeRight = int(Settings.System.EDGE_LIGHT_POLICE_RIGHT, POLICE_BLUE),
+            sides = int(Settings.System.EDGE_LIGHT_SIDES, SideLight.OFF),
+            left = SideLook(
+                colorMode = string(Settings.System.EDGE_LIGHT_LEFT_COLOR_MODE, "accent"),
+                customColor = int(Settings.System.EDGE_LIGHT_LEFT_COLOR, SIDE_BLUE),
+                reach = int(Settings.System.EDGE_LIGHT_LEFT_REACH, 80).coerceIn(0, 100),
+                durationMs =
+                    int(Settings.System.EDGE_LIGHT_LEFT_DURATION, 2000).coerceIn(500, 10000),
+                reverses = on(Settings.System.EDGE_LIGHT_LEFT_REVERSES, false),
+            ),
+            right = SideLook(
+                colorMode = string(Settings.System.EDGE_LIGHT_RIGHT_COLOR_MODE, "accent"),
+                customColor = int(Settings.System.EDGE_LIGHT_RIGHT_COLOR, SIDE_BLUE),
+                reach = int(Settings.System.EDGE_LIGHT_RIGHT_REACH, 80).coerceIn(0, 100),
+                durationMs =
+                    int(Settings.System.EDGE_LIGHT_RIGHT_DURATION, 2000).coerceIn(500, 10000),
+                reverses = on(Settings.System.EDGE_LIGHT_RIGHT_REVERSES, false),
+            ),
         ),
     )
 
@@ -155,6 +192,17 @@ class EdgeLightSettingsRepository(context: Context) {
             Settings.System.EDGE_LIGHT_POLICE_STYLE,
             Settings.System.EDGE_LIGHT_POLICE_LEFT,
             Settings.System.EDGE_LIGHT_POLICE_RIGHT,
+            Settings.System.EDGE_LIGHT_SIDES,
+            Settings.System.EDGE_LIGHT_LEFT_COLOR_MODE,
+            Settings.System.EDGE_LIGHT_LEFT_COLOR,
+            Settings.System.EDGE_LIGHT_LEFT_REACH,
+            Settings.System.EDGE_LIGHT_LEFT_DURATION,
+            Settings.System.EDGE_LIGHT_LEFT_REVERSES,
+            Settings.System.EDGE_LIGHT_RIGHT_COLOR_MODE,
+            Settings.System.EDGE_LIGHT_RIGHT_COLOR,
+            Settings.System.EDGE_LIGHT_RIGHT_REACH,
+            Settings.System.EDGE_LIGHT_RIGHT_DURATION,
+            Settings.System.EDGE_LIGHT_RIGHT_REVERSES,
         )
     }
 }
