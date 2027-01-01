@@ -1937,4 +1937,17 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String WALLPAPER_GRAIN = "wallpaper_grain";
+
+    /**
+     * Whether the apps of {@link #SEPARATE_APP_SOUND_APPS} play on the speaker while headphones or
+     * a Bluetooth speaker are connected.
+     */
+    @Hide
+    public static final String SEPARATE_APP_SOUND_ENABLED = "separate_app_sound_enabled";
+
+    /**
+     * Packages, separated by |.
+     */
+    @Hide
+    public static final String SEPARATE_APP_SOUND_APPS = "separate_app_sound_apps";
 }
