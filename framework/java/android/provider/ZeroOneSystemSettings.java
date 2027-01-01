@@ -1775,4 +1775,28 @@ public interface ZeroOneSystemSettings {
     @Hide
     @Readable
     public static final String DISABLE_FLASH_SMS = "disable_flash_sms";
+
+    /**
+     * Whether the screen stays on while it is recorded.
+     */
+    @Hide
+    public static final String SCREEN_RECORD_KEEP_AWAKE = "screen_record_keep_awake";
+
+    /**
+     * Whether the picture of the front camera is shown in a recording of the whole screen.
+     */
+    @Hide
+    public static final String SCREEN_RECORD_CAMERA = "screen_record_camera";
+
+    /**
+     * Size of the picture of the front camera in dp (80-220). The default is 120.
+     */
+    @Hide
+    public static final String SCREEN_RECORD_CAMERA_SIZE = "screen_record_camera_size";
+
+    /**
+     * Shape of the picture of the front camera: 0 circle, 1 square with round corners.
+     */
+    @Hide
+    public static final String SCREEN_RECORD_CAMERA_SHAPE = "screen_record_camera_shape";
 }
