@@ -31,6 +31,7 @@ frameworks/base/core/java/android/view/ViewGroup.java	android.view.ZeroOneScroll
 frameworks/base/core/java/android/view/Window.java	android.view.ZeroOneIgnoreSecure	1	0
 frameworks/base/core/java/android/view/inputmethod/InputMethodManager.java	android.util.BoostFramework	1	0
 frameworks/base/core/java/android/widget/AbsListView.java	android.view.ZeroOneScrollAnimation	3	0
+frameworks/base/core/java/android/widget/TextView.java	com.android.internal.linkcleaner.LinkCleaner	3	0
 frameworks/base/core/java/com/android/internal/app/AppLockActivity.java	android.app.AppLockExtras	1	0
 frameworks/base/core/java/com/android/internal/app/AppLockActivity.java	com.android.internal.app.AppLockCredentialActivity	1	0
 frameworks/base/core/java/com/android/internal/app/LockedAppActivity.java	android.app.AppLockExtras	3	0
@@ -139,6 +140,7 @@ frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/volu
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/volume/panel/component/volume/ui/composable/VolumeSlider.kt	com.android.systemui.volume.dialog.sliders.ui.compose.rememberVolumeSliderGradient	1	0
 frameworks/base/packages/SystemUI/pods/auth/biometrics/fingerprint/udfps/src/main/controller/PhoneUdfpsController.java	com.android.systemui.biometrics.MtkUdfpsScrimController	3	0
 frameworks/base/packages/SystemUI/pods/auth/biometrics/fingerprint/udfps/src/main/controller/PhoneUdfpsController.java	com.android.systemui.biometrics.UdfpsAnimation	2	0
+frameworks/base/packages/SystemUI/pods/auth/biometrics/fingerprint/udfps/src/main/controller/PhoneUdfpsController.java	com.android.systemui.zeroone.FingerprintApps	1	0
 frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityContainer.java	com.android.systemui.bouncer.shared.model.TabletPinPosition	7	0
 frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java	android.pocket.PocketManager	3	0
 frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java	com.android.systemui.util.ScrimUtils	3	0
@@ -167,6 +169,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose
 frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.panels.ui.compose.zeroone.zeroOneHorizontalSliderCorner	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.ui.compose.qsGradientMidColor	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt	com.android.systemui.qs.ui.compose.rememberContrastColorOn	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/clipboardoverlay/ClipboardOverlayController.java	com.android.systemui.clipboardoverlay.CleanLinkChip	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/clock/domain/interactor/ClockInteractor.kt	com.android.systemui.util.settings.repository.LineageSystemSettingsRepository	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/clock/domain/interactor/ClockInteractor.kt	com.android.systemui.util.time.ChineseLunarCalendarUtil	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/clock/ui/composable/Clock.kt	com.android.systemui.clock.ui.composable.toAnnotatedString	1	0
@@ -245,7 +248,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/EditMode.kt	com.android.systemui.qs.panels.ui.compose.zeroone.rememberZeroOneQsPreset	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSPanelStyle	1	0
-frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.qs.ui.compose.rememberQsSystemBoolSetting	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.qs.ui.compose.rememberQsSystemBoolSetting	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.shade.ui.composable.LocalDualShadeMotion	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.shade.ui.composable.LocalDualShadePaging	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt	com.android.systemui.shade.ui.composable.dualShadePart	1	0
@@ -308,6 +311,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/Quick
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/QuickSettingsSceneContentViewModel.kt	com.android.systemui.zeroone.header.QsHeaderImageViewModel	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/QuickSettingsShadeOverlayContentViewModel.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/qs/ui/viewmodel/QuickSettingsShadeOverlayContentViewModel.kt	com.android.systemui.zeroone.header.QsHeaderImageViewModel	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/view/SceneWindowRootView.kt	com.android.systemui.zeroone.FingerprintApps	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerSwipeDetector.kt	com.android.systemui.scene.ui.viewmodel.QuickPulldownSwipeDetector	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt	com.android.systemui.shade.domain.interactor.QuickPulldownInteractor	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/scene/ui/viewmodel/SceneContainerViewModel.kt	com.android.systemui.shade.shared.model.QuickPulldown	4	0
@@ -328,7 +332,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/shade/NotificationSha
 frameworks/base/packages/SystemUI/src/com/android/systemui/shade/QuickSettingsControllerImpl.java	com.android.systemui.util.ScrimUtils	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/shade/ShadeModule.kt	com.android.systemui.shade.domain.interactor.QuickPulldownInteractor	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/shade/ShadeModule.kt	com.android.systemui.shade.domain.interactor.QuickPulldownInteractorImpl	1	0
-frameworks/base/packages/SystemUI/src/com/android/systemui/shade/ui/ShadeColors.kt	com.android.systemui.statusbar.SurfaceBlurSettings	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/shade/ui/ShadeColors.kt	com.android.systemui.statusbar.SurfaceBlurSettings	3	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/NotificationListener.java	com.android.systemui.util.ScrimUtils	3	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/NotificationLockscreenUserManagerImpl.java	com.axion.applocker.AxAppLockerHelper	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/StatusBarIconView.java	com.android.systemui.statusbar.notification.icon.PinkBeanNotificationIcons	1	0
@@ -351,6 +355,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notificatio
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PulseImportantOnlySuppressor	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.PulseRecentlyShownSuppressor	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/interruption/VisualInterruptionDecisionProviderImpl.kt	com.android.systemui.statusbar.notification.interruption.ZeroOneNotificationFilter	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ActivatableNotificationView.java	com.android.systemui.statusbar.SurfaceBlurSettings	5	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java	com.android.systemui.statusbar.SurfaceBlurSettings	7	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java	com.android.systemui.statusbar.notification.row.HeadsUpBlurSetting	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java	com.axion.applocker.AxAppLockerHelper	2	0
@@ -373,14 +378,16 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DarkI
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DozeParameters.java	com.android.systemui.edgelight.EdgeLightViewController	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/DozeServiceHost.java	com.android.systemui.util.ScrimUtils	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java	com.android.systemui.statusbar.phone.StatusBarIconTintHelper	5	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java	com.android.systemui.statusbar.phone.StatusBarMargins	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarView.java	com.android.systemui.statusbar.policy.Offset	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java	com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.java	com.android.systemui.statusbar.policy.BurnInProtectionController	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarPolicy.java	com.android.systemui.statusbar.systemstatusicons.policy.data.repository.PolicyIconsRepository	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java	com.android.systemui.statusbar.phone.StatusBarMargins	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java	com.android.systemui.statusbar.policy.Offset	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt	com.android.systemui.statusbar.phone.StatusBarTripleTap	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt	com.android.systemui.statusbar.policy.Offset	2	0
-frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java	com.android.systemui.statusbar.SurfaceBlurSettings	1	1
+frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ScrimController.java	com.android.systemui.statusbar.SurfaceBlurSettings	3	1
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationActivityStarter.java	com.axion.applocker.AxAppLockerHelper	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/DarkIconManager.java	com.android.systemui.statusbar.phone.StatusBarIconControllerImplEx	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/IconManager.java	com.android.systemui.statusbar.StatusBarBluetoothView	7	0
@@ -564,6 +571,7 @@ frameworks/base/services/core/java/com/android/server/am/ProcessList.java	com.an
 frameworks/base/services/core/java/com/android/server/am/ProcessRecord.java	android.util.BoostFramework	6	0
 frameworks/base/services/core/java/com/android/server/am/psc/OomAdjuster.java	android.util.BoostFramework	4	0
 frameworks/base/services/core/java/com/android/server/am/psc/OomAdjusterImpl.java	android.util.BoostFramework	7	0
+frameworks/base/services/core/java/com/android/server/audio/AudioService.java	com.android.server.audio.SeparateAppSoundController	2	0
 frameworks/base/services/core/java/com/android/server/biometrics/AuthService.java	com.android.server.biometrics.sensors.face.sense.SenseUtils	1	0
 frameworks/base/services/core/java/com/android/server/biometrics/BiometricService.java	com.android.server.biometrics.sensors.face.sense.SenseUtils	3	2
 frameworks/base/services/core/java/com/android/server/biometrics/sensors/face/FaceService.java	com.android.server.biometrics.sensors.face.sense.SenseProvider	3	0
