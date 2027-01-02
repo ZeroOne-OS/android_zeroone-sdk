@@ -19,6 +19,10 @@ import com.android.internal.policy.SystemBarUtils
 object ZeroOneScreenshotOptions {
     /** JPEG files of this quality are a fraction of the size, without visible blocks. */
     private const val JPEG_QUALITY = 95
+    /** Characters of an app name in a file name, which has room for 255 bytes in all. */
+    private const val MAX_NAME = 40
+    private val NOT_IN_FILE_NAMES = Regex("[\\p{Cc}\\s/\\\\:*?\"<>|]+")
+    private val DOTS = Regex("\\.{2,}")
 
     private fun read(context: Context, key: String, default: Int): Int =
         Settings.System.getIntForUser(
@@ -50,6 +54,20 @@ object ZeroOneScreenshotOptions {
         val jpeg = read(context, Settings.System.SCREENSHOT_FORMAT, 0) == 1
         exporter.setFormat(if (jpeg) CompressFormat.JPEG else CompressFormat.PNG)
         exporter.setQuality(if (jpeg) JPEG_QUALITY else 100)
+    }
+
+    /**
+     * The name of the app in front as a part of a file name, or null if nothing is left of it. Some
+     * names have a slash or a line break, or are very long, and no screenshot may be lost for that.
+     */
+    @JvmStatic
+    fun fileLabel(name: String?): String? {
+        val clean =
+            name.orEmpty().replace(NOT_IN_FILE_NAMES, " ").replace(DOTS, ".").trim(' ', '.')
+        val end =
+            if (clean.codePointCount(0, clean.length) <= MAX_NAME) clean.length
+            else clean.offsetByCodePoints(0, MAX_NAME)
+        return clean.substring(0, end).trim(' ', '.').ifEmpty { null }
     }
 
     /**
