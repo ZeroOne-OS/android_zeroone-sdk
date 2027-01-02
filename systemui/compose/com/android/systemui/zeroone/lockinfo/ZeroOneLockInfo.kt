@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.android.compose.animation.scene.ElementKey
+import com.android.systemui.ambientpicture.AmbientPictureStage.staysBelowAmbientPicture
 import com.android.systemui.res.R
 import com.android.systemui.zeroone.lockstudio.ZeroOneLockStudioRuntimeState
 import com.android.systemui.zeroone.lockstudio.computeLockStudioInfoTop
@@ -241,7 +242,8 @@ fun ZeroOneLockInfoOverStudio(modifier: Modifier = Modifier) {
                         IntOffset(region.left.roundToInt(), (region.top + top).roundToInt())
                     }
                     .width(with(density) { region.width.toDp() })
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 8.dp)
+                    .staysBelowAmbientPicture(),
         )
     }
 }

@@ -6,6 +6,7 @@ package com.android.systemui.dagger
 
 import com.axion.applocker.AxAppLockerHelper
 import com.android.systemui.CoreStartable
+import com.android.systemui.ambientpicture.AmbientPictureController
 import com.android.systemui.statusbar.policy.NetworkSpeedController
 import com.android.systemui.zeroone.CameraProgressRing
 import com.android.systemui.zeroone.FingerprintApps
@@ -50,6 +51,11 @@ abstract class ZeroStartableModule {
     @IntoMap
     @ClassKey(OnlineWallpaper::class)
     abstract fun bindOnlineWallpaper(impl: OnlineWallpaper): CoreStartable
+
+    @Binds
+    @IntoMap
+    @ClassKey(AmbientPictureController::class)
+    abstract fun bindAmbientPictureController(impl: AmbientPictureController): CoreStartable
 
     @Binds
     @IntoMap
