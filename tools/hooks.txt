@@ -76,6 +76,7 @@ frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyg
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/SmartspaceElementProvider.kt	com.android.systemui.keyguard.ui.composable.elements.FallbackLockscreenDwaController	2	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/StatusBarElementProvider.kt	com.android.systemui.statusbar.policy.NetworkSpeedController	2	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/keyguard/ui/composable/elements/StatusBarElementProvider.kt	com.android.systemui.statusbar.policy.networkspeed.NetworkSpeedStatusBarIcon	1	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/Notifications.kt	com.android.systemui.qs.ui.compose.rememberQsSystemBoolSetting	1	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/NotificationsShadeOverlay.kt	com.android.systemui.shade.ui.composable.DualShadeNotificationRows	1	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/NotificationsShadeOverlay.kt	com.android.systemui.shade.ui.composable.dualShadeControlGesture	3	1
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/notifications/ui/composable/NotificationsShadeOverlay.kt	com.android.systemui.shade.ui.composable.dualShadePart	1	0
