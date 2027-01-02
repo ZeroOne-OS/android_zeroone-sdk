@@ -8,6 +8,7 @@ import com.axion.applocker.AxAppLockerHelper
 import com.android.systemui.CoreStartable
 import com.android.systemui.statusbar.policy.NetworkSpeedController
 import com.android.systemui.zeroone.CameraProgressRing
+import com.android.systemui.zeroone.MotionCuesController
 import com.android.systemui.zeroone.ZeroOneOverlaysController
 import com.android.systemui.zeroone.charging.ZeroOneChargingController
 import dagger.Binds
@@ -42,4 +43,9 @@ abstract class ZeroStartableModule {
     @IntoMap
     @ClassKey(ZeroOneChargingController::class)
     abstract fun bindZeroOneChargingController(impl: ZeroOneChargingController): CoreStartable
+
+    @Binds
+    @IntoMap
+    @ClassKey(MotionCuesController::class)
+    abstract fun bindMotionCuesController(impl: MotionCuesController): CoreStartable
 }
