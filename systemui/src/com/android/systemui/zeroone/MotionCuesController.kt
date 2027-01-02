@@ -60,10 +60,11 @@ class MotionCuesController @Inject constructor(
     private val displayManager by lazy { context.getSystemService(DisplayManager::class.java) }
 
     private var enabled = false
-    private var densityLevel = 1      // 0 = 3/side, 1 = 5/side, 2 = 7/side
-    private var dotSizeDp = 6         // 4..10 dp
+    private var densityLevel = 1      // 0 = 1 col/side (4 rows), 1 = 2 cols/side (4 rows), 2 = 2 cols/side (6 rows)
+    private var dotSizeDp = 8         // 6..12 dp
     private var opacityPct = 80       // 30..100 %
-    private var sensitivity = 1       // 0 = low, 1 = balanced, 2 = high
+    private var sensitivity = 1       // 0 = low, 1 = balanced, 2 = high (reaction threshold)
+    private var rangePct = 100        // 50..150 % (travel distance for turns and braking)
     private var colorMode = 0         // 0 = adaptive contrast, 1 = Monet accent
     private var autoHide = true
 
@@ -177,9 +178,10 @@ class MotionCuesController @Inject constructor(
         val cr = context.contentResolver
         enabled = Settings.System.getIntForUser(cr, KEY_ENABLED, 0, UserHandle.USER_CURRENT) == 1
         densityLevel = Settings.System.getIntForUser(cr, KEY_DENSITY, 1, UserHandle.USER_CURRENT).coerceIn(0, 2)
-        dotSizeDp = Settings.System.getIntForUser(cr, KEY_SIZE, 6, UserHandle.USER_CURRENT).coerceIn(4, 10)
+        dotSizeDp = Settings.System.getIntForUser(cr, KEY_SIZE, 8, UserHandle.USER_CURRENT).coerceIn(6, 12)
         opacityPct = Settings.System.getIntForUser(cr, KEY_OPACITY, 80, UserHandle.USER_CURRENT).coerceIn(30, 100)
         sensitivity = Settings.System.getIntForUser(cr, KEY_SENSITIVITY, 1, UserHandle.USER_CURRENT).coerceIn(0, 2)
+        rangePct = Settings.System.getIntForUser(cr, KEY_RANGE, 100, UserHandle.USER_CURRENT).coerceIn(50, 150)
         colorMode = Settings.System.getIntForUser(cr, KEY_COLOR, 0, UserHandle.USER_CURRENT).coerceIn(0, 1)
         autoHide = Settings.System.getIntForUser(cr, KEY_AUTO_HIDE, 1, UserHandle.USER_CURRENT) == 1
     }
@@ -215,18 +217,12 @@ class MotionCuesController @Inject constructor(
         }
 
         view.applyConfig(
-            dotsPerSide = when (densityLevel) {
-                0 -> 3
-                2 -> 7
-                else -> 5
-            },
+            columnsPerSide = if (densityLevel == 0) 1 else 2,
+            rowsPerColumn = if (densityLevel == 2) 6 else 4,
             dotSizeDp = dotSizeDp,
             opacity = opacityPct / 100f,
-            sensitivityScale = when (sensitivity) {
-                0 -> 0.65f
-                2 -> 1.45f
-                else -> 1.0f
-            },
+            sensitivityLevel = sensitivity,
+            rangeScale = rangePct / 100f,
             useAccent = colorMode == 1,
             autoHide = autoHide,
             rotation = currentRotation(),
@@ -268,6 +264,7 @@ class MotionCuesController @Inject constructor(
         const val KEY_SIZE = "zeroone_motion_cues_size"
         const val KEY_OPACITY = "zeroone_motion_cues_opacity"
         const val KEY_SENSITIVITY = "zeroone_motion_cues_sensitivity"
+        const val KEY_RANGE = "zeroone_motion_cues_range"
         const val KEY_COLOR = "zeroone_motion_cues_color"
         const val KEY_AUTO_HIDE = "zeroone_motion_cues_auto_hide"
 
@@ -277,6 +274,7 @@ class MotionCuesController @Inject constructor(
             KEY_SIZE,
             KEY_OPACITY,
             KEY_SENSITIVITY,
+            KEY_RANGE,
             KEY_COLOR,
             KEY_AUTO_HIDE,
         )
@@ -303,10 +301,12 @@ private class MotionCuesOverlayView(context: Context) : View(context) {
     }
 
     // Configuration
-    private var dotsPerSide = 5
-    private var dotRadiusPx = 3f * density
+    private var columnsPerSide = 2
+    private var rowsPerColumn = 4
+    private var dotRadiusPx = 4f * density
     private var baseOpacity = 0.8f
-    private var sensitivityScale = 1.0f
+    private var sensitivityLevel = 1
+    private var rangeScale = 1.0f
     private var useAccent = false
     private var autoHide = true
     private var displayRotation = Surface.ROTATION_0
@@ -357,19 +357,23 @@ private class MotionCuesOverlayView(context: Context) : View(context) {
     }
 
     fun applyConfig(
-        dotsPerSide: Int,
+        columnsPerSide: Int,
+        rowsPerColumn: Int,
         dotSizeDp: Int,
         opacity: Float,
-        sensitivityScale: Float,
+        sensitivityLevel: Int,
+        rangeScale: Float,
         useAccent: Boolean,
         autoHide: Boolean,
         rotation: Int,
         triggerPreview: Boolean,
     ) {
-        this.dotsPerSide = dotsPerSide.coerceIn(3, 7)
-        this.dotRadiusPx = (dotSizeDp.coerceIn(4, 10) * density) / 2f
+        this.columnsPerSide = columnsPerSide.coerceIn(1, 2)
+        this.rowsPerColumn = rowsPerColumn.coerceIn(3, 6)
+        this.dotRadiusPx = (dotSizeDp.coerceIn(6, 12) * density) / 2f
         this.baseOpacity = opacity.coerceIn(0.3f, 1.0f)
-        this.sensitivityScale = sensitivityScale
+        this.sensitivityLevel = sensitivityLevel.coerceIn(0, 2)
+        this.rangeScale = rangeScale.coerceIn(0.5f, 1.5f)
         this.useAccent = useAccent
         this.autoHide = autoHide
         this.displayRotation = rotation
@@ -461,8 +465,18 @@ private class MotionCuesOverlayView(context: Context) : View(context) {
     }
 
     private fun checkMotionActivity() {
+        val accelWake = when (sensitivityLevel) {
+            0 -> WAKE_ACCEL_LOW
+            2 -> WAKE_ACCEL_HIGH
+            else -> WAKE_ACCEL_BALANCED
+        }
+        val gyroWake = when (sensitivityLevel) {
+            0 -> WAKE_GYRO_LOW
+            2 -> WAKE_GYRO_HIGH
+            else -> WAKE_GYRO_BALANCED
+        }
         val accelMag = hypot(filtAx.toDouble(), hypot(filtAy.toDouble(), filtAz.toDouble())).toFloat()
-        if (accelMag > WAKE_ACCEL_THRESHOLD || abs(filtYaw) > WAKE_GYRO_THRESHOLD) {
+        if (accelMag > accelWake || abs(filtYaw) > gyroWake) {
             lastMotionMs = SystemClock.uptimeMillis()
         }
     }
@@ -479,29 +493,46 @@ private class MotionCuesOverlayView(context: Context) : View(context) {
             visibilityAlpha = (visibilityAlpha - dt * FADE_OUT_SPEED).coerceAtLeast(0f)
         }
 
-        // Apply deadzone so tiny hand tremors don't jitter dots
-        val latAccel = deadzone(filtAx, ACCEL_DEADZONE)
-        val vertAccel = deadzone(filtAy * 0.55f - filtAz * 0.85f, ACCEL_DEADZONE)
-        val yawRate = deadzone(filtYaw, GYRO_DEADZONE)
+        // Sensitivity adjusts deadzone (how small a vehicle motion triggers a visual response)
+        val accelDeadzone = when (sensitivityLevel) {
+            0 -> ACCEL_DEADZONE_LOW
+            2 -> ACCEL_DEADZONE_HIGH
+            else -> ACCEL_DEADZONE_BALANCED
+        }
+        val gyroDeadzone = when (sensitivityLevel) {
+            0 -> GYRO_DEADZONE_LOW
+            2 -> GYRO_DEADZONE_HIGH
+            else -> GYRO_DEADZONE_BALANCED
+        }
+        val sensGain = when (sensitivityLevel) {
+            0 -> 0.85f
+            2 -> 1.2f
+            else -> 1.0f
+        }
+        val gain = sensGain * rangeScale
+
+        val latAccel = deadzone(filtAx, accelDeadzone)
+        val vertAccel = deadzone(filtAy * 0.55f - filtAz * 0.85f, accelDeadzone)
+        val yawRate = deadzone(filtYaw, gyroDeadzone)
 
         // Drive forces in px/s^2 (opposite to inertial acceleration so dots mirror external horizon)
-        val maxLateralPx = MAX_LATERAL_DP * density
-        val targetX = ((-latAccel * 9.5f + yawRate * 14f) * sensitivityScale * density)
+        val maxLateralPx = MAX_LATERAL_DP * rangeScale.coerceAtMost(1.25f) * density
+        val targetX = ((-latAccel * 10.5f + yawRate * 15.5f) * gain * density)
             .coerceIn(-maxLateralPx, maxLateralPx)
 
-        // Critically damped spring toward targetX
+        // Low-latency critically damped spring toward targetX
         val springForceX = (targetX - offsetX) * SPRING_K - velX * SPRING_DAMP
         velX += springForceX * dt
         offsetX = (offsetX + velX * dt).coerceIn(-maxLateralPx, maxLateralPx)
 
-        // Vertical drift speed in px/s; decays cleanly back to rest when vehicle cruises steadily
-        val targetVelY = (vertAccel * 26f * sensitivityScale * density)
-            .coerceIn(-MAX_VERT_SPEED_DP * density, MAX_VERT_SPEED_DP * density)
-        velY += (targetVelY - velY) * min(1f, dt * 6.5f)
+        // Vertical drift speed in px/s; reacts immediately to braking/acceleration and settles cleanly
+        val targetVelY = (vertAccel * 28f * gain * density)
+            .coerceIn(-MAX_VERT_SPEED_DP * rangeScale * density, MAX_VERT_SPEED_DP * rangeScale * density)
+        velY += (targetVelY - velY) * min(1f, dt * 9.5f)
         scrollY += velY * dt
 
         // Gently decay filtered sensor readings toward zero if callbacks pause
-        val decay = (1f - dt * 1.2f).coerceIn(0.85f, 1f)
+        val decay = (1f - dt * 1.3f).coerceIn(0.85f, 1f)
         filtAx *= decay
         filtAy *= decay
         filtAz *= decay
@@ -539,11 +570,10 @@ private class MotionCuesOverlayView(context: Context) : View(context) {
         val leftInset = (sysInsets?.left ?: 0).toFloat()
         val rightInset = (sysInsets?.right ?: 0).toFloat()
         val edgeInset = 14f * density
-        val leftBaseX = leftInset + edgeInset
-        val rightBaseX = w - rightInset - edgeInset
+        val colGap = min(30f * density, w * 0.085f)
 
-        val spacing = railHeight / dotsPerSide
-        // Keep scrollY bounded to [0, spacing) so dots loop seamlessly along the rail
+        val spacing = railHeight / rowsPerColumn
+        // Keep scrollY bounded to [0, spacing) so dots loop seamlessly along each rail
         val wrappedScroll = ((scrollY % spacing) + spacing) % spacing
         val effectiveAlpha = baseOpacity * visibilityAlpha
         val fadeBand = spacing * 0.55f
@@ -551,57 +581,60 @@ private class MotionCuesOverlayView(context: Context) : View(context) {
         val baseCoreAlpha = (Color.alpha(coreColor) * effectiveAlpha).toInt().coerceIn(0, 255)
         val baseRingAlpha = (Color.alpha(ringColor) * effectiveAlpha).toInt().coerceIn(0, 255)
 
-        val dotXLeft = (leftBaseX + offsetX).coerceIn(dotRadiusPx + 2f, w * 0.25f)
-        val dotXRight = (rightBaseX + offsetX).coerceIn(w * 0.75f, w - dotRadiusPx - 2f)
-
-        // Draw one extra slot at top/bottom so entering/exiting dots fade smoothly
-        for (i in -1..dotsPerSide) {
-            // Left column
-            val yLeft = railTop + i * spacing + wrappedScroll
-            if (yLeft in (railTop - dotRadiusPx)..(railBottom + dotRadiusPx)) {
-                val dist = min(yLeft - railTop, railBottom - yLeft)
-                val edgeFade = (dist / fadeBand).coerceIn(0f, 1f)
-                if (edgeFade > 0.01f) {
-                    val cAlpha = (baseCoreAlpha * edgeFade).toInt().coerceIn(0, 255)
-                    val rAlpha = (baseRingAlpha * edgeFade).toInt().coerceIn(0, 255)
-                    corePaint.color = (coreColor and 0x00FFFFFF) or (cAlpha shl 24)
-                    ringPaint.color = (ringColor and 0x00FFFFFF) or (rAlpha shl 24)
-                    canvas.drawCircle(dotXLeft, yLeft, dotRadiusPx, corePaint)
-                    canvas.drawCircle(dotXLeft, yLeft, dotRadiusPx, ringPaint)
-                }
+        fun drawColumn(baseX: Float, minX: Float, maxX: Float, phaseShift: Float, alphaWeight: Float) {
+            val x = (baseX + offsetX).coerceIn(minX, maxX)
+            for (i in -1..rowsPerColumn) {
+                val y = railTop + (i + phaseShift) * spacing + wrappedScroll
+                if (y !in (railTop - dotRadiusPx)..(railBottom + dotRadiusPx)) continue
+                val dist = min(y - railTop, railBottom - y)
+                val edgeFade = (dist / fadeBand).coerceIn(0f, 1f) * alphaWeight
+                if (edgeFade <= 0.01f) continue
+                val cAlpha = (baseCoreAlpha * edgeFade).toInt().coerceIn(0, 255)
+                val rAlpha = (baseRingAlpha * edgeFade).toInt().coerceIn(0, 255)
+                corePaint.color = (coreColor and 0x00FFFFFF) or (cAlpha shl 24)
+                ringPaint.color = (ringColor and 0x00FFFFFF) or (rAlpha shl 24)
+                canvas.drawCircle(x, y, dotRadiusPx, corePaint)
+                canvas.drawCircle(x, y, dotRadiusPx, ringPaint)
             }
+        }
 
-            // Right column (half-slot staggered for balanced peripheral framing)
-            val yRight = railTop + (i + 0.5f) * spacing + wrappedScroll
-            if (yRight in (railTop - dotRadiusPx)..(railBottom + dotRadiusPx)) {
-                val rDist = min(yRight - railTop, railBottom - yRight)
-                val rFade = (rDist / fadeBand).coerceIn(0f, 1f)
-                if (rFade > 0.01f) {
-                    val rcAlpha = (baseCoreAlpha * rFade).toInt().coerceIn(0, 255)
-                    val rrAlpha = (baseRingAlpha * rFade).toInt().coerceIn(0, 255)
-                    corePaint.color = (coreColor and 0x00FFFFFF) or (rcAlpha shl 24)
-                    ringPaint.color = (ringColor and 0x00FFFFFF) or (rrAlpha shl 24)
-                    canvas.drawCircle(dotXRight, yRight, dotRadiusPx, corePaint)
-                    canvas.drawCircle(dotXRight, yRight, dotRadiusPx, ringPaint)
-                }
-            }
+        // Outer peripheral columns (left + right)
+        val leftOuterX = leftInset + edgeInset
+        val rightOuterX = w - rightInset - edgeInset
+        drawColumn(leftOuterX, dotRadiusPx + 2f, w * 0.22f, 0f, 1f)
+        drawColumn(rightOuterX, w * 0.78f, w - dotRadiusPx - 2f, 0.5f, 1f)
+
+        // Inner peripheral columns (2-column grid per side for strong peripheral optical flow)
+        if (columnsPerSide >= 2) {
+            drawColumn(leftOuterX + colGap, dotRadiusPx + 2f, w * 0.26f, 0.5f, INNER_COL_ALPHA)
+            drawColumn(rightOuterX - colGap, w * 0.74f, w - dotRadiusPx - 2f, 0f, INNER_COL_ALPHA)
         }
     }
 
     companion object {
-        private const val ACCEL_LPF = 0.18f
-        private const val GYRO_LPF = 0.24f
-        private const val ACCEL_DEADZONE = 0.18f
-        private const val GYRO_DEADZONE = 0.06f
-        private const val WAKE_ACCEL_THRESHOLD = 0.35f
-        private const val WAKE_GYRO_THRESHOLD = 0.14f
+        // Snappy low-pass cutoff (~2 Hz) rejects hand/road vibration while keeping latency < 50 ms
+        private const val ACCEL_LPF = 0.26f
+        private const val GYRO_LPF = 0.34f
+        private const val ACCEL_DEADZONE_LOW = 0.26f
+        private const val ACCEL_DEADZONE_BALANCED = 0.14f
+        private const val ACCEL_DEADZONE_HIGH = 0.07f
+        private const val GYRO_DEADZONE_LOW = 0.10f
+        private const val GYRO_DEADZONE_BALANCED = 0.05f
+        private const val GYRO_DEADZONE_HIGH = 0.025f
+        private const val WAKE_ACCEL_LOW = 0.50f
+        private const val WAKE_ACCEL_BALANCED = 0.28f
+        private const val WAKE_ACCEL_HIGH = 0.15f
+        private const val WAKE_GYRO_LOW = 0.20f
+        private const val WAKE_GYRO_BALANCED = 0.11f
+        private const val WAKE_GYRO_HIGH = 0.06f
         private const val STILL_TIMEOUT_MS = 4_500L
         private const val PREVIEW_DURATION_MS = 5_000L
-        private const val FADE_IN_SPEED = 4.0f
+        private const val FADE_IN_SPEED = 5.0f
         private const val FADE_OUT_SPEED = 1.25f
         private const val MAX_LATERAL_DP = 18f
-        private const val MAX_VERT_SPEED_DP = 140f
-        private const val SPRING_K = 42f
-        private const val SPRING_DAMP = 11f
+        private const val MAX_VERT_SPEED_DP = 150f
+        private const val SPRING_K = 68f
+        private const val SPRING_DAMP = 14.5f
+        private const val INNER_COL_ALPHA = 0.78f
     }
 }
