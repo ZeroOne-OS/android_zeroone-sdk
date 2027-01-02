@@ -348,6 +348,7 @@ final class ZeroOneDisplayBehaviorController {
         };
         final float[] combined = new float[16];
         Matrix.multiplyMM(combined, 0, rgbMat, 0, satMat, 0);
+        normalizeColorMatrix(combined);
         dtm.setColorMatrix(DisplayTransformManager.LEVEL_COLOR_MATRIX_ZEROONE_COLOR, combined);
     }
 
@@ -443,6 +444,43 @@ final class ZeroOneDisplayBehaviorController {
         };
     }
 
+    /**
+     * Normalizes a column-major 4x4 SurfaceFlinger color matrix to a pure 3x3 linear transform
+     * with every coefficient in [-1, 1] and every RGB white row sum <= 1.0. MediaTek DISP_CCORR
+     * and several vendor HWC color-transform pipelines overflow or blank the panel to white when
+     * handed non-zero translation columns (m[12..14]) or gains > 1.0.
+     */
+    private static float[] normalizeColorMatrix(float[] matrix) {
+        // Pure 3x3 linear transform: zero out translation column and enforce affine bottom row.
+        matrix[3] = 0f;
+        matrix[7] = 0f;
+        matrix[11] = 0f;
+        matrix[12] = 0f;
+        matrix[13] = 0f;
+        matrix[14] = 0f;
+        matrix[15] = 1f;
+
+        float norm = 1.0f;
+        for (int r = 0; r < 3; r++) {
+            final float white = matrix[r] + matrix[4 + r] + matrix[8 + r];
+            norm = Math.max(norm, white);
+        }
+        for (int c = 0; c < 3; c++) {
+            for (int r = 0; r < 3; r++) {
+                norm = Math.max(norm, Math.abs(matrix[c * 4 + r]));
+            }
+        }
+        if (norm > 1.0f) {
+            final float inv = 1.0f / norm;
+            for (int c = 0; c < 3; c++) {
+                for (int r = 0; r < 3; r++) {
+                    matrix[c * 4 + r] *= inv;
+                }
+            }
+        }
+        return matrix;
+    }
+
     private static float[] buildReadingSepiaMatrix() {
         final float[] sat = buildSaturationMatrix(0.32f);
         final float[] warm = new float[] {
@@ -453,34 +491,36 @@ final class ZeroOneDisplayBehaviorController {
         };
         final float[] out = new float[16];
         Matrix.multiplyMM(out, 0, warm, 0, sat, 0);
-        return out;
+        return normalizeColorMatrix(out);
     }
 
     private static float[] buildShadowBoostMatrix() {
-        // Lift dark floor (+0.075) while keeping highlights crisp + slight saturation clarity
-        final float[] sat = buildSaturationMatrix(1.12f);
-        final float[] lift = new float[] {
-            0.93f,  0f,     0f,     0f,
-            0f,     0.93f,  0f,     0f,
-            0f,     0f,     0.93f,  0f,
-            0.075f, 0.075f, 0.075f, 1f,
+        // Crisp cool-neutral clarity: gentle desaturation lifts muddy dark shadows toward
+        // neutral luminance while preserving full brightness and pure 3x3 HWC compatibility.
+        final float[] sat = buildSaturationMatrix(0.88f);
+        final float[] clarity = new float[] {
+            0.94f, 0f,    0f,    0f,
+            0f,    0.99f, 0f,    0f,
+            0f,    0f,    1.00f, 0f,
+            0f,    0f,    0f,    1f,
         };
         final float[] out = new float[16];
-        Matrix.multiplyMM(out, 0, lift, 0, sat, 0);
-        return out;
+        Matrix.multiplyMM(out, 0, clarity, 0, sat, 0);
+        return normalizeColorMatrix(out);
     }
 
     private static float[] buildEsportsVividMatrix() {
-        final float[] sat = buildSaturationMatrix(1.28f);
-        final float[] contrast = new float[] {
-            1.06f,  0f,     0f,     0f,
-            0f,     1.06f,  0f,     0f,
-            0f,     0f,     1.06f,  0f,
-            -0.025f, -0.025f, -0.025f, 1f,
+        // Punchy color separation normalized to pure 3x3 within [-1, 1] for HWC safety.
+        final float[] sat = buildSaturationMatrix(1.22f);
+        final float[] tint = new float[] {
+            1.00f, 0f,    0f,    0f,
+            0f,    1.00f, 0f,    0f,
+            0f,    0f,    0.98f, 0f,
+            0f,    0f,    0f,    1f,
         };
         final float[] out = new float[16];
-        Matrix.multiplyMM(out, 0, contrast, 0, sat, 0);
-        return out;
+        Matrix.multiplyMM(out, 0, tint, 0, sat, 0);
+        return normalizeColorMatrix(out);
     }
 
     private static float[] buildNightGrindMatrix() {
@@ -493,6 +533,6 @@ final class ZeroOneDisplayBehaviorController {
         };
         final float[] out = new float[16];
         Matrix.multiplyMM(out, 0, warm, 0, sat, 0);
-        return out;
+        return normalizeColorMatrix(out);
     }
 }
