@@ -91,6 +91,7 @@ public final class ZeroOnePowerOpsService extends SystemService {
     /** What ZeroOne Hub shows until another delay is chosen; 0 is manual only. */
     private static final int DEFAULT_FREEZE_DELAY_MIN = 5;
 
+    private static final String ZEROENGINE_PACKAGE = "com.fakhrads.zeroengine";
     private static final int PERF_BALANCED = 0;
     private static final int PERF_ECO = 1;
     private static final int PERF_TURBO = 2;
@@ -156,6 +157,7 @@ public final class ZeroOnePowerOpsService extends SystemService {
     private final Set<String> mGamePackages = new HashSet<>();
     private int mAppliedPerfProfile = PERF_BALANCED;
     private boolean mThermalTurboThrottled;
+    private boolean mZeroEngineInstalled;
 
     public ZeroOnePowerOpsService(Context context) {
         super(context);
@@ -181,6 +183,7 @@ public final class ZeroOnePowerOpsService extends SystemService {
             mScreenOn = pm == null || pm.isInteractive();
 
             readInitialBatteryState();
+            mZeroEngineInstalled = isPackageInstalled(ZEROENGINE_PACKAGE);
             reloadAllSettings();
             registerObservers();
             registerReceivers();
@@ -953,8 +956,8 @@ public final class ZeroOnePowerOpsService extends SystemService {
         if (mSleepActive) return;
 
         int target = mGlobalPerfProfile;
-        if (mGamePackages.contains(mForegroundPkg)) {
-            // ZeroEngine sets the speed of games: hold neither Eco nor Turbo over it
+        if (mZeroEngineInstalled || mGamePackages.contains(mForegroundPkg)) {
+            // ZeroEngine owns device performance and per-app profiles when installed
             target = PERF_BALANCED;
         } else if (!TextUtils.isEmpty(mForegroundPkg)
                 && mAppPerfProfiles.containsKey(mForegroundPkg)) {
@@ -996,6 +999,18 @@ public final class ZeroOnePowerOpsService extends SystemService {
     }
 
     // ==================== HELPERS ====================
+
+    private boolean isPackageInstalled(String packageName) {
+        try {
+            PackageManager pm = mContext.getPackageManager();
+            return pm != null && pm.getPackageInfo(packageName, 0) != null;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        } catch (Throwable t) {
+            Slog.w(TAG, "Failed checking package " + packageName, t);
+            return false;
+        }
+    }
 
     private boolean isCallActive() {
         try {
