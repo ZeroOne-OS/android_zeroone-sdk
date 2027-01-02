@@ -322,6 +322,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ActionInte
 frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/DefaultScreenshotActions.kt	com.android.systemui.screenshot.ZeroOneScreenshotClipboard	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/DefaultScreenshotActions.kt	com.android.systemui.screenshot.ZeroOneScreenshotOptions	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ImageCaptureImpl.kt	com.android.systemui.screenshot.ZeroOneScreenshotOptions	1	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ImageExporter.java	com.android.systemui.screenshot.ZeroOneScreenshotOptions	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt	com.android.systemui.screenshot.ZeroOneScreenshotClipboard	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ScreenshotController.kt	com.android.systemui.screenshot.ZeroOneScreenshotOptions	3	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/screenshot/ui/ScreenshotAnimationController.kt	com.android.systemui.screenshot.ZeroOneScreenshotOptions	1	0
