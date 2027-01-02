@@ -200,6 +200,20 @@ final class ZeroOneDisplayBehaviorController {
             }
         }, filter, null, mHandler);
 
+        // Clear any stale in-game visual filter left over from before reboot or a killed overlay:
+        // visual filters are live foreground-session state re-pushed by ZeroEngine on game entry.
+        try {
+            final int userId = ActivityManager.getCurrentUser();
+            final String stale = Settings.System.getStringForUser(
+                    cr, Settings.System.ZEROONE_GAME_VISUAL_FILTER, userId);
+            if (stale != null && !stale.isEmpty()) {
+                Settings.System.putStringForUser(
+                        cr, Settings.System.ZEROONE_GAME_VISUAL_FILTER, "", userId);
+            }
+        } catch (Exception e) {
+            Slog.w(TAG, "Cannot clear stale game visual filter on boot", e);
+        }
+
         reloadAllSettings();
     }
 
