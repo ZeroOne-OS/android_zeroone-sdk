@@ -2292,4 +2292,96 @@ public interface ZeroOneSystemSettings {
      */
     @Hide
     public static final String POWER_MENU_CONFIRM = "power_menu_confirm";
+
+    /**
+     * Picture on the always-on display, one of the styles of
+     * {@code com.android.internal.graphics.AmbientLook}. 0 (default) is none.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_STYLE = "ambient_picture_style";
+
+    /**
+     * Which picture {@link #AMBIENT_PICTURE_STYLE} shows: 0 the wallpaper of the lock screen
+     * (default), 1 one that the user has picked.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_SOURCE = "ambient_picture_source";
+
+    /**
+     * Colors of the picture on the always-on display: 0 its own (default), 1 grey, 2 those of the
+     * theme.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_COLOR = "ambient_picture_color";
+
+    /**
+     * Brightness of the picture on the always-on display in percent: 10-100. 0 (default) is what
+     * suits the style.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_BRIGHTNESS = "ambient_picture_brightness";
+
+    /**
+     * Shape of the window on the always-on display: 0 arch (default), 1 circle, 2 rounded square,
+     * 3 zero and one.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_SHAPE = "ambient_picture_shape";
+
+    /**
+     * Thickness of the lines on the always-on display: 0-2, 1 by default.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_THICKNESS = "ambient_picture_thickness";
+
+    /**
+     * Whether the lines on the always-on display include small details. 0 by default.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_DETAIL = "ambient_picture_detail";
+
+    /**
+     * Distance of the dots on the always-on display in dp: 5-14, 7 by default.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_SPACING = "ambient_picture_spacing";
+
+    /**
+     * Height of the strip on the always-on display in dp: 60-320, 170 by default.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_STRIP_HEIGHT = "ambient_picture_strip_height";
+
+    /**
+     * When the picture is on the always-on display: 0 always (default), 1 only while charging, 2
+     * for ten seconds.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_WHEN = "ambient_picture_when";
+
+    /**
+     * Whether the always-on display goes without the picture from 11 pm to 6 am. 0 by default.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_NIGHT_OFF = "ambient_picture_night_off";
+
+    /**
+     * Whether the always-on display goes without the picture below 20% of battery. 1 by default.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_LOW_BATTERY_OFF =
+            "ambient_picture_low_battery_off";
+
+    /**
+     * Which picture the cutout of the subject belongs to: the id of a wallpaper, -1 the picture
+     * of the user, 0 none.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_SUBJECT = "ambient_picture_subject";
+
+    /**
+     * Goes up when the picture of the user or the cutout is another one.
+     */
+    @Hide
+    public static final String AMBIENT_PICTURE_REVISION = "ambient_picture_revision";
 }

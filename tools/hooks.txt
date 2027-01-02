@@ -112,6 +112,7 @@ frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/u
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.shade.ui.composable.dualShadePart	11	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.shade.ui.composable.rememberDualShadeScrollState	1	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt	com.android.systemui.shade.ui.composable.shadePanelSwipe	6	0
+frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/SceneContainer.kt	com.android.systemui.ambientpicture.AmbientPictureLayer	1	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/SceneContainer.kt	com.android.systemui.scene.ui.viewmodel.QuickPulldownSwipeDetector	1	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/SceneContainer.kt	com.android.systemui.shade.shared.model.QuickPulldown	2	0
 frameworks/base/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/SceneContainerTransitions.kt	com.android.systemui.scene.ui.composable.transitions.betweenShadePanelsTransition	3	0
@@ -186,6 +187,7 @@ frameworks/base/packages/SystemUI/src/com/android/systemui/dagger/SystemUICoreSt
 frameworks/base/packages/SystemUI/src/com/android/systemui/development/ui/compose/BuildNumber.kt	com.android.systemui.qs.footer.ui.viewmodel.FooterActionsDataUsageViewModel	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/deviceentry/domain/interactor/SystemUIDeviceEntryFaceAuthInteractor.kt	android.pocket.PocketManager	3	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/flashlight/ui/dialog/FlashlightDialogDelegate.kt	com.android.systemui.flashlight.ui.viewmodel.FlashlightSliderViewModelLegacy	2	0
+frameworks/base/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialogLite.java	com.android.systemui.globalactions.ZeroOnePowerMenu	5	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardSliceProvider.java	com.android.systemui.keyguard.KeyguardSliceWeather	2	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/binder/AlternateBouncerUdfpsViewBinder.kt	com.android.internal.util.zeroone.zeroUtils	1	0
 frameworks/base/packages/SystemUI/src/com/android/systemui/keyguard/ui/binder/AlternateBouncerUdfpsViewBinder.kt	com.android.systemui.biometrics.UdfpsIconDrawable	1	0
@@ -720,12 +722,22 @@ packages/apps/Settings/src/com/android/settings/system/ShadePanelsFragment.kt	co
 packages/apps/Settings/src/com/android/settings/wifi/factory/WifiFeatureProvider.java	com.google.android.settings.wifi.dpp.WifiDppQrCodeGeneratorFragmentGoogleImpl	1	0
 packages/apps/Settings/src/com/android/settings/wifi/tether/WifiTetherSettings.java	com.android.settings.wifi.tether.WifiTetherClientManagerPreferenceController	4	0
 packages/apps/Settings/src/com/android/settings/wifi/tether/WifiTetherSettings.java	com.android.settings.wifi.tether.WifiTetherHiddenSsidPreferenceController	5	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/data/AmbientPictures.kt	com.android.internal.graphics.AmbientLook	14	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/data/AmbientPictures.kt	com.android.internal.graphics.AmbientPhoto	3	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/data/ChargingHistoryStore.kt	com.android.server.ZeroOneChargingHistoryRecorder	1	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/data/HubSettings.kt	com.android.internal.util.VerifiedBootState	2	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/data/PowerMenuActions.kt	com.android.internal.powermenu.PowerMenuItem	12	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/AmbientPictureScreen.kt	com.android.internal.graphics.AmbientLook	59	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/AmbientPictureScreen.kt	com.android.internal.graphics.AmbientPhoto	3	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/AmbientPictureScreen.kt	com.android.internal.graphics.AmbientPicture	9	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.EdgeLightRenderer	1	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.PoliceLight	2	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.PolicePatterns	2	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/EdgeLightPreview.kt	com.android.internal.graphics.SideLight	3	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/PowerMenuScreen.kt	com.android.internal.powermenu.PowerMenuItem	4	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/PowerMenuScreen.kt	com.android.internal.powermenu.PowerMenuLook	27	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/PowerMenuScreen.kt	com.android.internal.powermenu.PowerMenuView	3	0
+packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/ProfileBackupScreen.kt	com.android.internal.powermenu.PowerMenuLook	1	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/QsStyleScreen.kt	com.android.settings.display.BlurSettings	1	0
 packages/apps/ZeroOneHub/src/org/zeroone/hub/screens/SettingsStyleScreen.kt	org.zeroone.settings.ZeroOneHome	1	0
 unknown	android.Manifest
@@ -735,6 +747,7 @@ unknown	android.annotation.NonNull
 unknown	android.annotation.Nullable
 unknown	android.annotation.PermissionName
 unknown	android.annotation.UserIdInt
+unknown	android.annotation.WorkerThread
 unknown	android.app.AxSandboxManager
 unknown	android.app.AxSandboxManager.AppLockState
 unknown	android.app.role.RoleManager

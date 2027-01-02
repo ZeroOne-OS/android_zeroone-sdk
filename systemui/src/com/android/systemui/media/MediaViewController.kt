@@ -37,6 +37,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageView
 import com.android.internal.graphics.ColorUtils
+import com.android.systemui.ambientpicture.AmbientPictureStage
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.media.MediaScrimState.STATE_SCRIM_HIDDEN
 import com.android.systemui.media.MediaScrimState.STATE_SCRIM_VISIBLE
@@ -280,6 +281,7 @@ class MediaViewController @Inject constructor(
                 .start()
         }
         isAlbumArtVisible = true
+        AmbientPictureStage.setMediaArtShown(true)
     }
 
     private fun updateMediaArt() {
@@ -398,6 +400,7 @@ class MediaViewController @Inject constructor(
         mediaScrim.visibility = View.GONE
         scrimState = STATE_SCRIM_HIDDEN
         isAlbumArtVisible = false
+        AmbientPictureStage.setMediaArtShown(false)
         dismissingKeyguard = false
     }
 
